@@ -6,13 +6,13 @@ AI 활용 기본 과정이 필요한 크루가 회사의 AI 활용 원칙(“AI�
 
 | 경로 | 내용 |
 |---|---|
-| `docs/ceo-report/` | CEO 보고 페이지(`ceo-report.html`, 오프라인에서 열리는 단일 파일)와 A4 인쇄본(`ceo-report.pdf`) |
-| `docs/plan/ceo-plan.md` | CEO 보고 기획안 — 보고 페이지의 내용 정본 |
-| `docs/notice/notice.md` | 과정 안내 공지(신청·일정·장소·녹화·테이크아웃 미션) |
-| `docs/notice/notice-1st-original.md` | 사내 게시판에 처음 게시된 1차 공지 원문 |
-| `docs/handson/handson-spec.md` | 핸즈온 페이지 기획서(단계별 화면·문구·출처) |
-| `docs/handson/quiz.md` | 학습 목표 퀴즈 10문항(Phase 1 진단) |
-| `docs/design/` | 핸즈온 페이지 와이어프레임(`wireframe-v2.png`)과 수료인증뱃지 컬렉션 와이어프레임(`badge-v2-wireframe.png`) |
+| `docs/ceo-report/` | CEO 보고 페이지(`ceo-report.html`)와 부록 "이후 교육 과정 주제 제안"(`ceo-next-topics.html`, 두 페이지는 서로 링크됨, 각각 오프라인에서 열리는 단일 파일). A4 인쇄본은 본문+부록 합본(`ceo-report.pdf`)과 부록 단독(`ceo-next-topics.pdf`) |
+| `plan/ceo-plan.md` | CEO 보고 기획안 — 보고 페이지의 내용 정본 |
+| `notice/notice.md` | 과정 안내 공지(신청·일정·장소·녹화·테이크아웃 미션) |
+| `notice/notice-1st-original.md` | 사내 게시판에 처음 게시된 1차 공지 원문 |
+| `handson/handson-spec.md` | 핸즈온 페이지 기획서(단계별 화면·문구·출처) |
+| `handson/quiz.md` | 학습 목표 퀴즈 10문항(Phase 1 진단) |
+| `design/` | 핸즈온 페이지 와이어프레임(`wireframe-v2.png`)과 수료인증뱃지 컬렉션 와이어프레임(`badge-v2-wireframe.png`) |
 | `site/` | 크루용 페이지 자리(아직 비어 있음) |
 
 ## 판
@@ -21,6 +21,7 @@ AI 활용 기본 과정이 필요한 크루가 회사의 AI 활용 원칙(“AI�
 |---|---|---|
 | CEO 보고 페이지 | v3 | 2026-12-03 |
 | CEO 보고 기획안 | v3.10 | 2026-12-03 |
+| 이후 교육 과정 주제 제안(부록) | v2 | 2026-12-03 |
 | 과정 안내 공지 | v4.4 | 2026-12-03 |
 | 핸즈온 기획서 | v1.11 | 2026-12-03 |
 | 학습 목표 퀴즈 | v3.2 | 2026-12-03 |
@@ -28,8 +29,15 @@ AI 활용 기본 과정이 필요한 크루가 회사의 AI 활용 원칙(“AI�
 
 각 문서 첫머리의 판 기록이 문서별 정본입니다. 문서를 고칠 때는 브랜치를 만들고 PR 로 올립니다.
 
+## 웹페이지
+
+- 공개 주소(GitHub Pages, `main` 브랜치 `/docs`): https://kep-yang-mi.github.io/kep-ai-common-course-v1/ — 첫 화면에서 CEO 보고로 바로 넘어갑니다
+- 공개 주소로 열리는 것은 `docs/` 안의 파일뿐입니다. `docs/` 에는 첫 화면·HTML·PDF 만 두고, 기획·운영 문서와 와이어프레임은 저장소 루트의 `plan/`·`notice/`·`handson/`·`design/` 에 둡니다
+- `docs/.nojekyll`: GitHub Pages 의 Jekyll 변환을 끕니다
+- Pages 는 저장소 관리자가 Settings → Pages 에서 켭니다
+
 ## 운영 메모
 
-- GitHub Pages 는 꺼 둔 상태로 유지합니다(저장소 비공개). 크루용 페이지는 나중에 `site/` 에서 만듭니다.
+- 크루용 페이지는 나중에 `site/` 에서 만듭니다.
 - 공지의 캘린더 등록 링크는 저장소에 두지 않고 사내 게시판 공지를 기준으로 합니다(링크 주소에 주최 계정 정보가 들어 있음).
 - 넣지 않는 것: 미션 정답 키(“문서 속 춘식이를 찾아라”), 계정·토큰 등 인증 정보, 내부 컴퓨터 경로.
