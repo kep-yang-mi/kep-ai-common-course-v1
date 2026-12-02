@@ -103,6 +103,16 @@ section.first{margin-top:var(--spacing-6)}
 .flow li.hl .phase{color:var(--color-on-accent);border-color:var(--color-on-accent-border)}
 .flow li .phase{display:table}
 
+/* 핵심 요약 */
+.summary .sum-lead{font-size:var(--font-size-lg);font-weight:var(--font-weight-semibold);line-height:1.5;margin-bottom:var(--spacing-4)}
+.summary .points .pt{background:var(--color-background-muted);border-radius:var(--radius-element);padding:var(--spacing-4)}
+.summary .pt b{display:block;font-size:var(--font-size-base);font-weight:var(--font-weight-semibold);margin-bottom:var(--spacing-1)}
+.summary .pt p{font-size:var(--font-size-sm);color:var(--color-text-secondary)}
+/* 문서 형식(소제목 + 문단) */
+.doc h3{font-size:var(--text-heading-4-size);font-weight:var(--text-heading-4-weight);margin:var(--spacing-5) 0 var(--spacing-1)}
+.doc h3:first-child{margin-top:0}
+.doc p{font-size:var(--font-size-base);line-height:1.65}
+
 /* 결정 사항 */
 .decide{border:1.5px solid var(--color-accent)}
 .decide ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-3)}
@@ -258,7 +268,7 @@ footer{margin-top:var(--spacing-10);font-size:var(--font-size-xs);color:var(--co
 <header>
   <div class="eyebrow">CEO 보고 · 2026-12-03</div>
   <h1>카카오엔터프라이즈 AI 공통과정 (Pilot) — CEO 보고</h1>
-  <p class="lead">비개발 크루가 회사 AI 원칙을 배우고, AI와 만든 결과를 회사 자산으로 남기는 Pilot 과정입니다. 진단·학습·실습을 거쳐 테이크아웃 미션 2종을 평가하고 수료인증뱃지로 이어집니다. 이번 보고의 결정 사항은 대상 인원, 미션 기한·수료 기준, 제작 담당입니다.</p>
+  <p class="lead">AI 활용 기본 과정이 필요한 크루가 회사 AI 원칙을 배우고, AI와 만든 결과를 회사 자산으로 남기는 Pilot 과정입니다. 진단·학습·실습을 거쳐 테이크아웃 미션 2종을 평가하고 수료인증뱃지로 이어집니다.</p>
   <div class="legend">
     <span>표시 없음 = 확정</span>
     <span><span class="badge b-old">0.1</span> 기존 과정 기록</span>
@@ -267,20 +277,21 @@ footer{margin-top:var(--spacing-10);font-size:var(--font-size-xs);color:var(--co
   </div>
 </header>
 
-<section class="first" aria-labelledby="h-decide">
-  <div class="card decide">
-    <div class="sec-h" style="margin-bottom:var(--spacing-4)"><h2 id="h-decide">이번에 결정할 사항</h2></div>
-    <ol>
-      <li><span class="i">결정 1</span><b>대상 인원</b><span>회차는 12/10·12/17 확정</span></li>
-      <li><span class="i">결정 2</span><b>테이크아웃 미션 기한·수료 기준</b></li>
-      <li><span class="i">결정 3</span><b>새 버전 제작 담당</b></li>
-    </ol>
+<section class="first" aria-labelledby="h-summary">
+  <div class="card decide summary">
+    <div class="sec-h" style="margin-bottom:var(--spacing-3)"><h2 id="h-summary">핵심 요약</h2></div>
+    <p class="sum-lead">12월 10일(목)·17일(목) 양일간, AI 활용 기본 과정이 필요한 크루를 대상으로 AI 공통과정 Pilot을 진행합니다.</p>
+    <div class="points">
+      <div class="pt"><b>원칙을 내 AI에</b><p>회사의 5개 원칙(다섯 가지 질문)을 rules.md로 만들어 크루 각자의 AI 도구에 넣습니다. 회사 계정의 Claude·ChatGPT 두 도구 모두에 적용합니다.</p></div>
+      <div class="pt"><b>협업 결과를 회사 자산으로</b><p>단발성 채팅 대신 프로젝트·스킬·위키(컨플루언스)·캘린더 연동으로 일해, AI와 한 일이 개인 대화창에서 사라지지 않고 위키에 쌓이게 합니다.</p></div>
+      <div class="pt"><b>수료는 시작</b><p>90분 교육·실습 뒤 테이크아웃 미션 2종 → 수료인증뱃지(라이언). 이후 과정 뱃지와 과정 직후 만족도·니즈 조사로 다음 과정까지 이어 갑니다.</p></div>
+    </div>
   </div>
 </section>
 
 <section aria-labelledby="h-road">
-  <div class="sec-h"><h2 id="h-road">로드맵과 이번 과정</h2></div>
-  <p class="road-lead">공통과정 전체는 <b>“4단계 AI 네이티브 육성 로드맵”</b>으로 설계합니다. 이번 Pilot 과정 90분 안에도 같은 4단계를 작게 담습니다.</p>
+  <div class="sec-h"><h2 id="h-road">공통과정 프로그램 소개</h2></div>
+  <p class="road-lead">이번 과정은 진단 → 학습 → 실습 → 평가 4단계로 구성됩니다.</p>
   <ol class="mini" aria-label="이번 과정의 4단계">
     <li><span class="ph">Phase 1 진단</span><span class="now">학습 목표 퀴즈 10문항</span><span class="tm">14:00~14:05</span></li>
     <li><span class="ph">Phase 2 학습</span><span class="now">강의 — 5개 원칙·rules.md·에이전트 방식</span><span class="tm">14:05~14:30</span></li>
@@ -294,32 +305,24 @@ footer{margin-top:var(--spacing-10);font-size:var(--font-size-xs);color:var(--co
     <div class="card stat"><div class="v">5원칙</div><div class="k">AI를 쓰기 전, 다섯 가지 질문</div><div class="s">rules.md로 내 AI 도구에 적용</div></div>
     <div class="card stat"><div class="v">미션 2종</div><div class="k">테이크아웃 미션</div><div class="s">제출·평가 후 수료인증뱃지(라이언)</div></div>
   </div>
-
-  <h3>전체 로드맵 4단계</h3>
-  <ol class="road" aria-label="4단계 AI 네이티브 육성 로드맵">
-    <li class="p1"><div class="ph">Phase 1</div><div class="pn">진단</div><div class="full">온보딩 AI 챌린지 — 현재 역량 점검 &amp; 실전 문제 해결</div></li>
-    <li class="p2"><div class="ph">Phase 2</div><div class="pn">학습</div><div class="full">AI 리터러시·AI 서비스 기획·AI Safety / Agentic AI·Vibe Coding</div></li>
-    <li class="p3"><div class="ph">Phase 3</div><div class="pn">실습</div><div class="full">Hello, AI Krew — 웹 서비스 런칭 해커톤 전초전</div></li>
-    <li class="p4"><div class="ph">Phase 4</div><div class="pn">평가</div><div class="full">온보딩 해커톤 — AI &amp; 동료 하이브리드 심사</div></li>
-  </ol>
 </section>
 
 <section aria-labelledby="h1s">
   <div class="sec-h"><span class="n">1</span><h2 id="h1s">목적 · 대상 · 기대효과</h2></div>
-  <div class="card">
-    <div class="tbl-wrap">
-    <table class="tbl stack">
-      <thead><tr><th scope="col">항목</th><th scope="col">내용</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">성격</th><td>공통과정의 <b>Pilot 프로그램</b></td></tr>
-        <tr><th scope="row">대상</th><td>전사 크루 중 AI 활용 기본 과정 이해가 필요한 <b>비개발 직군</b> — 전원 수강 목표. <span class="badge b-check">확인 필요</span> 인원</td></tr>
-        <tr><th scope="row">도구</th><td>Claude / Claude Code — Claude Team 요금제 · ChatGPT / Codex — ChatGPT Business Standard 요금제 (모두 회사 계정, 개인 계정 금지)</td></tr>
-        <tr><th scope="row">계정</th><td><b>회사 계정</b>. 개인 계정은 쓰지 않습니다</td></tr>
-        <tr><th scope="row">목적</th><td>전사 대상 <b>AI 활용 가이드 제시</b>. 1차 목표는 아래 5개 원칙을 크루에게 전달하는 것</td></tr>
-        <tr><th scope="row">기대효과 <span class="badge b-prop">제안</span></th><td>① 크루 각자의 AI 도구에 회사 원칙이 적용됨 ② AI와 한 일이 개인 대화창에서 사라지지 않고 회사 자산(위키)으로 쌓임 ③ Pilot 결과와 과정 직후 만족도·니즈 조사 결과로 다음 교육 과정(심화·직군별)의 설계 근거 확보</td></tr>
-      </tbody>
-    </table>
-    </div>
+  <div class="card doc">
+    <h3>성격</h3>
+    <p>공통과정의 <b>Pilot 프로그램</b></p>
+    <h3>대상</h3>
+    <p>전사 크루 중 AI 활용 기본 과정 이해가 필요한 <b>크루</b> — 전원 수강 목표. <span class="badge b-check">확인 필요</span> 인원</p>
+    <h3>도구</h3>
+    <p>Claude / Claude Code — Claude Team 요금제 · ChatGPT / Codex — ChatGPT Business Standard 요금제 (모두 회사 계정, 개인 계정 금지)</p>
+    <h3>계정</h3>
+    <p><b>회사 계정</b>. 개인 계정은 쓰지 않습니다</p>
+    <h3>목적</h3>
+    <p>전사 대상 <b>AI 활용 가이드 제시</b>. 1차 목표는 아래 5개 원칙을 크루에게 전달하는 것</p>
+    <h3>기대효과 <span class="badge b-prop">제안</span></h3>
+    <p>① 크루 각자의 AI 도구에 회사 원칙이 적용됨 ② AI와 한 일이 개인 대화창에서 사라지지 않고 회사 자산(위키)으로 쌓임 ③ Pilot 결과와 과정 직후 만족도·니즈 조사 결과로 다음 교육 과정(심화·직군별)의 설계 근거 확보</p>
+  </div>
   </div>
 
   <h3>5개 원칙 — AI를 쓰기 전, 다섯 가지 질문</h3>
@@ -453,15 +456,6 @@ footer{margin-top:var(--spacing-10);font-size:var(--font-size-xs);color:var(--co
         <li><b>실습 시간</b>: 핸즈온 30분 안에 원칙 넣기·위키 실습을 마치지 못하는 크루는 개별 실습 30분(선택)에서 이어 갑니다. 캘린더는 개별 실습 또는 테이크아웃 미션, 스킬 직접 만들기는 테이크아웃 미션입니다. 실제 소요 시간은 리허설로 확인합니다. <span class="badge b-check">확인 필요</span></li>
       </ul>
     </div>
-  </div>
-</section>
-
-<section aria-labelledby="h-points">
-  <div class="sec-h"><h2 id="h-points">보고 핵심 3가지</h2></div>
-  <div class="points">
-    <div class="card"><b>원칙을 내 AI에</b><p>회사의 5개 원칙(다섯 가지 질문)을 rules.md로 만들어 크루 각자의 AI 도구에 넣습니다. 회사 계정의 Claude·ChatGPT 두 도구 모두에 적용합니다.</p></div>
-    <div class="card"><b>협업 결과를 회사 자산으로</b><p>단발성 채팅 대신 프로젝트·스킬·위키(컨플루언스)·캘린더 연동으로 일해, AI와 한 일이 개인 대화창에서 사라지지 않고 위키에 쌓이게 합니다.</p></div>
-    <div class="card"><b>수료는 시작</b><p>90분 교육·실습 뒤 테이크아웃 미션 2종 → 수료인증뱃지(라이언). 이후 과정 뱃지와 과정 직후 만족도·니즈 조사로 다음 과정까지 이어 갑니다.</p></div>
   </div>
 </section>
 
