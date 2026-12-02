@@ -188,6 +188,10 @@ ul.plain li{margin:var(--spacing-1) 0;font-size:var(--font-size-sm)}
 .points .card b{display:block;font-size:var(--font-size-base);font-weight:var(--font-weight-semibold);margin-bottom:var(--spacing-2)}
 .points .card p{font-size:var(--font-size-sm);color:var(--color-text-secondary)}
 
+.next-link{margin-top:var(--spacing-8)}
+.next-link a{display:inline-flex;align-items:center;gap:var(--spacing-2);font-weight:var(--font-weight-semibold);color:var(--color-text-primary);background:var(--color-background-card);border:1px solid var(--color-border-emphasized);border-radius:var(--radius-full);padding:var(--spacing-2) var(--spacing-4);text-decoration:none}
+.next-link a:hover{border-color:var(--color-text-secondary)}
+@media print{.next-link{display:none}}
 footer{margin-top:var(--spacing-10);font-size:var(--font-size-xs);color:var(--color-text-secondary)}
 
 /* 모바일 */
@@ -467,6 +471,8 @@ footer{margin-top:var(--spacing-10);font-size:var(--font-size-xs);color:var(--co
     </ul>
   </div>
 </section>
+
+<p class="next-link"><a href="ceo-next-topics.html">이후 교육 과정 주제 제안 보기 →</a></p>
 
 <footer>카카오엔터프라이즈 AI 공통과정 (Pilot) · CEO 보고 · 2026-12-03</footer>
 </main>

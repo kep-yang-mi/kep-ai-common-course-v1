@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이후 교육 과정 주제 제안</title>
+<style>
+/* 디자인 토큰 — Meta Astryx neutral(light) 테마 값을 옮겨 씀 (@astryxdesign/core 0.7.18 theme.css · MIT).
+   KEP 테마 토큰이 오면 이 :root 블록만 바꾸면 된다. */
+:root{
+  --color-background-body:#f1f1f1;
+  --color-background-card:#ffffff;
+  --color-background-muted:#f1f1f1;
+  --color-accent:#1b1b1b;
+  --color-on-accent:#ffffff;
+  --color-text-primary:#000000;
+  --color-text-secondary:#474747;
+  --color-text-disabled:#919191;
+  --color-border:#00000014;
+  --color-border-emphasized:#d4d4d4;
+  --color-background-gray:#e2e2e2;   --color-text-gray:#1b1b1b;
+  --color-background-yellow:#fae19e; --color-text-yellow:#4b3900; --color-border-yellow:#e3c36c;
+  --color-background-blue:#b9d7ff;   --color-text-blue:#003978;
+  --color-background-green:#bce0bb;  --color-text-green:#00490b;
+  --radius-inner:.375rem; --radius-element:.625rem; --radius-container:.75rem; --radius-full:9999px;
+  --spacing-1:.25rem; --spacing-2:.5rem; --spacing-3:.75rem; --spacing-4:1rem; --spacing-5:1.25rem;
+  --spacing-6:1.5rem; --spacing-8:2rem; --spacing-10:2.5rem; --spacing-12:3rem;
+  --font-size-xs:.75rem; --font-size-sm:.875rem; --font-size-base:1rem; --font-size-lg:1.1875rem;
+  --font-size-xl:1.375rem; --font-size-2xl:1.625rem; --font-size-3xl:1.875rem;
+  --font-weight-normal:400; --font-weight-medium:500; --font-weight-semibold:600; --font-weight-bold:700;
+  --shadow-low:0 2px 4px rgba(0,0,0,.05),0 4px 8px rgba(0,0,0,.10);
+  /* 글꼴: Pretendard 가 설치돼 있으면 그것을, 없으면 OS 한글 글꼴. 오프라인용이라 웹폰트는 내장·요청하지 않음 */
+  --font-family-body:"Pretendard","Pretendard Variable",Figtree,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은 고딕","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-family-heading:var(--font-family-body);
+  /* 역할(semantic) 글자 토큰 — Astryx 이름을 따름 */
+  --text-heading-1-size:var(--font-size-2xl);  --text-heading-1-weight:var(--font-weight-semibold); --text-heading-1-leading:1.3333;
+  --text-heading-2-size:var(--font-size-xl);   --text-heading-2-weight:var(--font-weight-semibold); --text-heading-2-leading:1.4;
+  --text-heading-3-size:var(--font-size-lg);   --text-heading-3-weight:var(--font-weight-bold);     --text-heading-3-leading:1.4118;
+  --text-heading-4-size:var(--font-size-base); --text-heading-4-weight:var(--font-weight-bold);     --text-heading-4-leading:1.4286;
+  --text-body-size:var(--font-size-base);      --text-body-leading:1.6;
+  --text-supporting-size:var(--font-size-sm);
+  /* 강조면(accent) 위 역할 토큰 — 테마를 바꿔도 강조면 위 글자·선이 함께 따라감 */
+  --color-on-accent-secondary:color-mix(in srgb,var(--color-on-accent) 78%,var(--color-accent));
+  --color-on-accent-border:color-mix(in srgb,var(--color-on-accent) 40%,var(--color-accent));
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--color-background-body);color:var(--color-text-primary);
+  font-family:var(--font-family-body);font-size:var(--text-body-size);line-height:var(--text-body-leading);word-break:keep-all;overflow-wrap:break-word}
+main{max-width:1000px;margin:0 auto;padding:var(--spacing-10) var(--spacing-5) var(--spacing-12)}
+h1,h2,h3,h4{margin:0;letter-spacing:-.01em;font-family:var(--font-family-heading)}
+p{margin:0}
+.muted{color:var(--color-text-secondary)}
+
+/* 머리 */
+.eyebrow{display:inline-flex;gap:var(--spacing-2);align-items:center;font-size:var(--font-size-xs);font-weight:var(--font-weight-semibold);
+  color:var(--color-text-secondary);text-transform:none;margin-bottom:var(--spacing-3)}
+h1{font-size:var(--text-heading-1-size);font-weight:var(--text-heading-1-weight);line-height:var(--text-heading-1-leading)}
+.lead{margin-top:var(--spacing-3);font-size:var(--text-body-size);color:var(--color-text-primary);max-width:820px}
+.lead b{font-weight:var(--font-weight-semibold)}
+.legend{margin-top:var(--spacing-4);display:flex;flex-wrap:wrap;gap:var(--spacing-2) var(--spacing-4);font-size:var(--font-size-xs);color:var(--color-text-secondary)}
+
+/* 카드 */
+.card{background:var(--color-background-card);border:1px solid var(--color-border);border-radius:var(--radius-container);padding:var(--spacing-5) var(--spacing-6)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--spacing-3);margin-top:var(--spacing-4)}
+.stat{padding:var(--spacing-4) var(--spacing-5)}
+.stat .v{font-size:var(--font-size-2xl);font-weight:var(--font-weight-semibold);line-height:1.25}
+.stat .k{font-size:var(--font-size-sm);font-weight:var(--font-weight-medium);margin-top:var(--spacing-1)}
+.stat .s{font-size:var(--font-size-xs);color:var(--color-text-secondary);margin-top:var(--spacing-1);line-height:1.5}
+
+/* 섹션 */
+section{margin-top:var(--spacing-10)}
+.sec-h{display:flex;align-items:baseline;gap:var(--spacing-3);margin-bottom:var(--spacing-4)}
+.sec-h .n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.75rem;height:1.75rem;border-radius:var(--radius-full);
+  background:var(--color-accent);color:var(--color-on-accent);font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);transform:translateY(-1px)}
+h2{font-size:var(--text-heading-2-size);font-weight:var(--text-heading-2-weight);line-height:var(--text-heading-2-leading)}
+h3{font-size:var(--text-heading-4-size);font-weight:var(--text-heading-4-weight);line-height:var(--text-heading-4-leading);margin:var(--spacing-6) 0 var(--spacing-3)}
+section > .card + .card{margin-top:var(--spacing-3)}
+
+/* 로드맵 계단 (Phase 1→4, 오른쪽으로 갈수록 한 칸씩 올라감) */
+.road-lead{font-size:var(--font-size-sm);color:var(--color-text-secondary);margin:calc(var(--spacing-2) * -1) 0 var(--spacing-4)}
+.road-lead b{color:var(--color-text-primary);font-weight:var(--font-weight-semibold)}
+.road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--spacing-3);align-items:end}
+.road li{background:var(--color-background-card);border:1px solid var(--color-border);border-radius:var(--radius-container);
+  padding:var(--spacing-4);display:flex;flex-direction:column;position:relative}
+.road li.p1{margin-top:4.5rem}.road li.p2{margin-top:3rem}.road li.p3{margin-top:1.5rem}
+.road li:not(:last-child)::after{content:"→";position:absolute;right:calc(var(--spacing-3) / -2);top:1.6rem;transform:translateX(50%);
+  color:var(--color-text-disabled);font-size:var(--font-size-sm)}
+.road .ph{font-size:var(--font-size-xs);font-weight:var(--font-weight-semibold);color:var(--color-text-secondary);letter-spacing:.02em}
+.road .pn{font-size:var(--font-size-xl);font-weight:var(--font-weight-semibold);line-height:1.3;margin-bottom:var(--spacing-3)}
+.road .lbl{display:block;font-size:.6875rem;font-weight:var(--font-weight-semibold);color:var(--color-text-secondary);margin-bottom:2px}
+.road .full{font-size:var(--font-size-sm);color:var(--color-text-secondary);line-height:1.5;flex:1}
+/* 로드맵 요약 띠: 4단계 이름 + 이번 과정 대응 한 줄씩 (강조면 위 글자는 on-accent 역할 토큰만 씀) */
+.mini{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--spacing-2)}
+.mini li{background:var(--color-accent);color:var(--color-on-accent);border-radius:var(--radius-element);padding:var(--spacing-3) var(--spacing-4);
+  display:flex;flex-direction:column;gap:2px;line-height:1.45}
+.mini .ph{font-size:var(--font-size-xs);font-weight:var(--font-weight-semibold);color:var(--color-on-accent-secondary)}
+.mini .now{font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);color:var(--color-on-accent)}
+.mini .tm{font-size:var(--font-size-xs);color:var(--color-on-accent-secondary);font-variant-numeric:tabular-nums}
+section.first{margin-top:var(--spacing-6)}
+.phase{display:inline-block;font-size:.6875rem;font-weight:var(--font-weight-semibold);color:var(--color-text-secondary);
+  border:1px solid var(--color-border-emphasized);border-radius:var(--radius-full);padding:0 var(--spacing-2);margin-bottom:var(--spacing-1);white-space:nowrap}
+.flow li.hl .phase{color:var(--color-on-accent);border-color:var(--color-on-accent-border)}
+.flow li .phase{display:table}
+
+/* 핵심 요약 */
+.summary .sum-lead{font-size:var(--font-size-lg);font-weight:var(--font-weight-semibold);line-height:1.5;margin-bottom:var(--spacing-4)}
+.summary .points .pt{background:var(--color-background-muted);border-radius:var(--radius-element);padding:var(--spacing-4)}
+.summary .pt b{display:block;font-size:var(--font-size-base);font-weight:var(--font-weight-semibold);margin-bottom:var(--spacing-1)}
+.summary .pt p{font-size:var(--font-size-sm);color:var(--color-text-secondary)}
+/* 문서 형식(소제목 + 문단) */
+.doc h3{font-size:var(--text-heading-4-size);font-weight:var(--text-heading-4-weight);margin:var(--spacing-5) 0 var(--spacing-1)}
+.doc h3:first-child{margin-top:0}
+.doc p{font-size:var(--font-size-base);line-height:1.65}
+
+/* 결정 사항 */
+.decide{border:1.5px solid var(--color-accent)}
+.decide ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-3)}
+.decide li{background:var(--color-background-muted);border-radius:var(--radius-element);padding:var(--spacing-4)}
+.decide li .i{font-size:var(--font-size-xs);font-weight:var(--font-weight-semibold);color:var(--color-text-secondary)}
+.decide li b{display:block;font-size:var(--font-size-base);font-weight:var(--font-weight-semibold);margin-top:var(--spacing-1)}
+.decide li span{display:block;font-size:var(--font-size-sm);color:var(--color-text-secondary);margin-top:var(--spacing-1)}
+
+/* 배지 (Astryx Badge: pill · 작은 글자) */
+.badge{display:inline-block;font-size:var(--font-size-xs);font-weight:var(--font-weight-medium);line-height:1.5;border-radius:var(--radius-full);
+  padding:0 var(--spacing-2);vertical-align:2px;white-space:nowrap;margin:0 2px}
+.b-check{background:var(--color-background-yellow);color:var(--color-text-yellow)}
+.b-prop{background:var(--color-background-blue);color:var(--color-text-blue)}
+.b-old{background:var(--color-background-gray);color:var(--color-text-gray)}
+
+/* 표 (Astryx Table: 바깥 테두리 없음 · 머리글 semibold secondary · 행 구분선) */
+.tbl{width:100%;border-collapse:collapse;font-size:var(--font-size-sm)}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:var(--spacing-3);border-bottom:1px solid var(--color-border)}
+.tbl thead th{font-weight:var(--font-weight-semibold);color:var(--color-text-secondary);font-size:var(--font-size-sm);white-space:nowrap}
+.tbl tbody tr:last-child th,.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tbody th{font-weight:var(--font-weight-semibold);min-width:7rem}
+.tbl .num{font-variant-numeric:tabular-nums;color:var(--color-text-secondary);white-space:nowrap}
+.tbl .msg{font-weight:var(--font-weight-semibold)}
+.tbl-wrap{margin:calc(var(--spacing-3) * -1)}
+.close-line td{color:var(--color-text-secondary)}
+.note{font-size:var(--font-size-sm);color:var(--color-text-secondary);margin-top:var(--spacing-3)}
+.note li{margin:var(--spacing-1) 0}
+ul.plain{margin:var(--spacing-2) 0 0;padding-left:1.15rem}
+ul.plain li{margin:var(--spacing-1) 0;font-size:var(--font-size-sm)}
+.def{font-size:var(--font-size-sm);color:var(--color-text-secondary);background:var(--color-background-muted);border-radius:var(--radius-inner);padding:var(--spacing-2) var(--spacing-3);margin-top:var(--spacing-2)}
+
+/* 교육 내용 2칸 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-3)}
+.two h4{font-size:var(--font-size-base);font-weight:var(--font-weight-semibold);line-height:1.45}
+.two h4 small{display:block;font-size:var(--font-size-sm);font-weight:var(--font-weight-normal);color:var(--color-text-secondary);margin-top:2px}
+.two .card p{font-size:var(--font-size-sm);margin-top:var(--spacing-2)}
+
+/* 흐름도 */
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:var(--spacing-2);counter-reset:f}
+.flow li{position:relative;background:var(--color-background-muted);border-radius:var(--radius-element);padding:var(--spacing-3);
+  font-size:var(--font-size-xs);color:var(--color-text-secondary);line-height:1.45;counter-increment:f}
+.flow li::before{content:counter(f);display:inline-flex;align-items:center;justify-content:center;width:1.25rem;height:1.25rem;border-radius:var(--radius-full);
+  background:var(--color-background-card);border:1px solid var(--color-border-emphasized);color:var(--color-text-primary);font-size:.6875rem;font-weight:var(--font-weight-semibold);margin-bottom:var(--spacing-2)}
+.flow li b{display:block;font-size:var(--font-size-sm);color:var(--color-text-primary);font-weight:var(--font-weight-semibold);margin-bottom:2px}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:calc(var(--spacing-2) * -1 - 2px);top:50%;transform:translate(50%,-50%);
+  font-size:var(--font-size-sm);color:var(--color-text-disabled);z-index:1}
+.flow li.hl{background:var(--color-accent);color:var(--color-on-accent-secondary)}
+.flow li.hl b{color:var(--color-on-accent)}
+.flow li.hl::before{background:var(--color-accent);border-color:var(--color-on-accent-border);color:var(--color-on-accent)}
+.flow-cap{font-size:var(--font-size-xs);color:var(--color-text-secondary);margin-top:var(--spacing-3)}
+
+/* 뱃지 컬렉션 */
+.collect{display:flex;gap:var(--spacing-6);align-items:flex-start;flex-wrap:wrap;margin-top:var(--spacing-4)}
+.slot{text-align:center;width:7.5rem}
+.slot .c{width:5.5rem;height:5.5rem;margin:0 auto;border-radius:var(--radius-full);display:flex;align-items:center;justify-content:center;
+  font-size:var(--font-size-lg);font-weight:var(--font-weight-semibold)}
+.slot.on .c{background:var(--color-background-yellow);color:var(--color-text-yellow);border:2px solid var(--color-border-yellow)}
+.slot.off .c{background:var(--color-background-card);color:var(--color-text-secondary);border:2px dashed var(--color-text-secondary)}
+.slot .t{font-size:var(--font-size-xs);font-weight:var(--font-weight-semibold);margin-top:var(--spacing-2)}
+.slot.off .t{color:var(--color-text-secondary)}
+.slot .lock{display:block;font-size:.6875rem;font-weight:var(--font-weight-medium);margin-top:2px}
+
+/* 일정 */
+.dl{display:grid;grid-template-columns:8.5rem 1fr;gap:0;font-size:var(--font-size-sm)}
+.dl dt,.dl dd{margin:0;padding:var(--spacing-3) 0;border-bottom:1px solid var(--color-border)}
+.dl dt{font-weight:var(--font-weight-semibold);padding-right:var(--spacing-3)}
+.dl dt:last-of-type,.dl dd:last-of-type{border-bottom:0}
+.three{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-3);margin-top:var(--spacing-3)}
+.card h4{font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);color:var(--color-text-secondary);margin-bottom:var(--spacing-2)}
+
+/* 보고 핵심 */
+.points{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-3)}
+.points .card b{display:block;font-size:var(--font-size-base);font-weight:var(--font-weight-semibold);margin-bottom:var(--spacing-2)}
+.points .card p{font-size:var(--font-size-sm);color:var(--color-text-secondary)}
+
+.next-link{margin-top:var(--spacing-8)}
+.next-link a{display:inline-flex;align-items:center;gap:var(--spacing-2);font-weight:var(--font-weight-semibold);color:var(--color-text-primary);background:var(--color-background-card);border:1px solid var(--color-border-emphasized);border-radius:var(--radius-full);padding:var(--spacing-2) var(--spacing-4);text-decoration:none}
+.next-link a:hover{border-color:var(--color-text-secondary)}
+@media print{.next-link{display:none}}
+footer{margin-top:var(--spacing-10);font-size:var(--font-size-xs);color:var(--color-text-secondary)}
+
+/* 모바일 */
+@media (max-width:820px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .decide ol,.points,.two,.three{grid-template-columns:1fr}
+  .road{grid-template-columns:1fr 1fr}
+  .mini{grid-template-columns:1fr 1fr}
+  .road li.p1,.road li.p2,.road li.p3{margin-top:0}
+  .road li:nth-child(2)::after{content:none}
+  .flow{grid-template-columns:1fr;gap:var(--spacing-3)}
+  .flow li{padding-left:calc(var(--spacing-3) * 2 + 1.25rem)}
+  .flow li::before{position:absolute;left:var(--spacing-3);top:var(--spacing-3);margin:0}
+  .flow li:not(:last-child)::after{content:"↓";right:auto;left:calc(var(--spacing-3) + .625rem);top:auto;bottom:calc(var(--spacing-3) * -1 - 1px);transform:translate(-50%,50%)}
+}
+@media (max-width:560px){
+  main{padding:var(--spacing-6) var(--spacing-4) var(--spacing-10)}
+  h1{font-size:var(--font-size-2xl)}
+  .card{padding:var(--spacing-4)}
+  .stat .v{font-size:var(--font-size-xl)}
+  .road{grid-template-columns:1fr}
+  .mini{grid-template-columns:1fr}
+  .collect{gap:var(--spacing-2);justify-content:space-between;flex-wrap:nowrap}
+  .slot{width:auto;flex:1}
+  .slot .c{width:4.5rem;height:4.5rem;font-size:var(--font-size-base)}
+  .road li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:calc(var(--spacing-3) / -2);transform:translate(-50%,50%)}
+  /* 표를 행 단위 카드로 */
+  .tbl.stack thead{display:none}
+  .tbl.stack,.tbl.stack tbody,.tbl.stack tr,.tbl.stack th,.tbl.stack td{display:block;width:100%}
+  .tbl.stack tr{padding:var(--spacing-3) 0;border-bottom:1px solid var(--color-border)}
+  .tbl.stack tr:last-child{border-bottom:0}
+  .tbl.stack th,.tbl.stack td{border:0;padding:var(--spacing-1) var(--spacing-3)}
+  .tbl.stack td[data-k]::before{content:attr(data-k);display:block;font-size:var(--font-size-xs);font-weight:var(--font-weight-semibold);color:var(--color-text-secondary)}
+  .dl{grid-template-columns:1fr}
+  .dl dt{border-bottom:0;padding-bottom:0}
+  .dl dd{padding-top:var(--spacing-1)}
+}
+/* 인쇄 A4 */
+@page{size:A4;margin:14mm 12mm}
+@media print{
+  body{background:var(--color-background-card);font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{max-width:none;padding:0}
+  section{margin-top:var(--spacing-6)}
+  .card,.decide li,.flow li,.points .card,.stat,.slot,tr,.dl dt,.dl dd{break-inside:avoid}
+  .sec-h,h3{break-after:avoid}
+  .card{box-shadow:none}
+  /* A4 폭(약 720px)이 모바일 구간에 걸리므로 데스크톱 격자로 되돌린다 */
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .stat{padding:var(--spacing-3)}
+  .stat .v{font-size:var(--font-size-xl)}
+  .road{grid-template-columns:repeat(4,1fr);gap:var(--spacing-2);break-inside:avoid}
+  .road li{padding:var(--spacing-3)}
+  .road li.p1{margin-top:3rem}.road li.p2{margin-top:2rem}.road li.p3{margin-top:1rem}
+  .road li:nth-child(2)::after{content:"→"}
+  .road .pn{font-size:var(--font-size-lg)}
+  .road .full{font-size:12px}
+  .mini{grid-template-columns:repeat(4,1fr);break-inside:avoid}
+  .mini li{padding:var(--spacing-2) var(--spacing-3)}
+  .mini .ph,.mini .tm{font-size:12px}
+  .mini .now{font-size:12px}
+  .decide ol{grid-template-columns:repeat(3,1fr)}
+  .two,.three{grid-template-columns:1fr 1fr}
+  .points{grid-template-columns:repeat(3,1fr)}
+  /* 흐름도: 인쇄에서는 2열 세로 목록(1~4 왼쪽, 5~7 오른쪽), 글자 9pt(12px) 이상 */
+  .flow{grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:var(--spacing-2) var(--spacing-3);break-inside:avoid}
+  .flow li{padding:var(--spacing-2) var(--spacing-3);padding-left:calc(var(--spacing-3) * 2 + 1.25rem);font-size:12px}
+  .flow li::before{position:absolute;left:var(--spacing-3);top:var(--spacing-2);margin:0;font-size:12px}
+  .flow li b{font-size:13px}
+  .flow li:not(:last-child)::after{content:none}
+  .phase{font-size:12px}
+  .slot .lock,.slot .t{font-size:12px}
+}
+</style>
+<style>
+/* 하위 페이지 전용 */
+.back{display:block;width:max-content;font-size:var(--font-size-sm);font-weight:var(--font-weight-medium);color:var(--color-text-secondary);text-decoration:none;margin-bottom:var(--spacing-4)}
+.back:hover{color:var(--color-text-primary);text-decoration:underline}
+.rec{border:1.5px solid var(--color-text-primary)}
+.rec .rec-k{font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);color:var(--color-text-secondary);margin-bottom:var(--spacing-2);display:flex;gap:var(--spacing-2);align-items:center}
+.rec p{font-size:var(--font-size-lg);line-height:1.6;font-weight:var(--font-weight-medium)}
+.flow2{display:grid;grid-template-columns:auto auto auto auto auto 1fr auto;align-items:stretch;gap:var(--spacing-2);margin-top:var(--spacing-4);list-style:none;padding:0}
+.flow2 .st{border-radius:var(--radius-element);padding:var(--spacing-2) var(--spacing-3);background:var(--color-background-card);border:1px solid var(--color-border);font-size:var(--font-size-sm)}
+.flow2 .st b{display:block;font-size:var(--font-size-base)}
+.flow2 .st span{color:var(--color-text-secondary)}
+.flow2 .st.now{background:var(--color-accent);color:var(--color-on-accent);border-color:var(--color-accent)}
+.flow2 .st.now span{color:var(--color-on-accent-secondary)}
+.flow2 .ar{align-self:center;color:var(--color-text-secondary)}
+.flow2 .gap{}
+.flow2 .st.side{border-style:dashed;border-color:var(--color-text-secondary)}
+.p-intro{font-size:var(--font-size-base);line-height:1.65}
+.p-intro + .p-intro{margin-top:var(--spacing-3)}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-3)}
+.sum .card{display:flex;flex-direction:column;gap:var(--spacing-2)}
+.sum .card.side{border-style:dashed;border-color:var(--color-text-secondary)}
+.sum h3{margin:0;font-size:var(--text-heading-4-size);font-weight:var(--font-weight-semibold);display:flex;gap:var(--spacing-2);align-items:center}
+.sum dl{margin:0;display:grid;grid-template-columns:5.5rem 1fr;gap:4px var(--spacing-3);font-size:var(--font-size-sm)}
+.sum dt{color:var(--color-text-secondary);font-weight:var(--font-weight-semibold)}
+.sum dd{margin:0}
+.prio-tag{display:inline-block;font-size:var(--font-size-xs);font-weight:var(--font-weight-semibold);border-radius:var(--radius-full);padding:1px 8px;border:1px solid var(--color-text-primary)}
+.prio-tag.side{border-style:dashed;border-color:var(--color-text-secondary);color:var(--color-text-secondary)}
+.tag{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;border-radius:var(--radius-element);background:var(--color-accent);color:var(--color-on-accent);font-weight:var(--font-weight-semibold);font-size:var(--font-size-sm)}
+.cmp{display:none}
+.detail{display:flex;flex-direction:column;gap:var(--spacing-3)}
+.det h3{margin:0 0 var(--spacing-3);font-size:var(--text-heading-3-size);font-weight:var(--font-weight-semibold);display:flex;gap:var(--spacing-2);align-items:center}
+.det dl{margin:0;display:grid;grid-template-columns:9rem 1fr;gap:var(--spacing-2) var(--spacing-3);font-size:var(--font-size-sm)}
+.det dt{font-weight:var(--font-weight-semibold);color:var(--color-text-secondary)}
+.det dd{margin:0}
+.det dd ul{margin:0;padding-left:1.1rem}
+.det .risk{background:var(--color-background-muted);border-radius:var(--radius-inner);padding:var(--spacing-2) var(--spacing-3)}
+.busy{display:flex;gap:var(--spacing-3);align-items:baseline;flex-wrap:wrap;background:var(--color-accent);color:var(--color-on-accent);border-radius:var(--radius-container);padding:var(--spacing-4) var(--spacing-5);margin-top:var(--spacing-4)}
+.busy b{font-weight:var(--font-weight-semibold)}
+.busy span{color:var(--color-on-accent-secondary)}
+@media (max-width:900px){.flow2{grid-template-columns:1fr}.flow2 .ar{transform:rotate(90deg);justify-self:start;margin-left:var(--spacing-3)}}
+@media (max-width:820px){.sum{grid-template-columns:1fr}}
+@media (max-width:560px){.det dl,.sum dl{grid-template-columns:1fr;gap:2px}.det dt,.sum dt{margin-top:var(--spacing-2)}.det dt:first-child,.sum dt:first-child{margin-top:0}}
+@media print{
+  @page{size:A4;margin:16mm}
+  .back,.flow2,.sum{display:none}
+  .cmp{display:block}
+  body{font-size:11pt}
+  h1{font-size:18pt}
+  header .lead{display:none}
+  .sec-h{margin-bottom:6px}.sec-h h2{font-size:13pt}
+  section{margin-top:10px}
+  .card{padding:8px 12px}
+  .rec p{font-size:11pt;line-height:1.5}
+  .rec .rec-k{font-size:9pt;margin-bottom:2px}
+  .p-intro{font-size:10pt;line-height:1.5}
+  .p-intro + .p-intro{margin-top:4px}
+  .tbl{font-size:9pt}.tbl th,.tbl td{padding:4px 6px}
+  .note{font-size:9pt;margin-top:4px}
+  .detail{gap:8px}
+  .det h3{font-size:11pt;margin-bottom:4px}
+  .det dl{grid-template-columns:6.5rem 1fr;font-size:9.5pt;gap:2px 8px;line-height:1.45}
+  .det .risk{padding:3px 8px}
+  .page2{break-before:page}
+  .busy{padding:8px 12px;margin-top:8px;font-size:10pt}
+  .legend{display:none}
+  /* 1쪽(A·B까지) 맞춤 */
+  header .eyebrow{margin-bottom:2px}
+  h1{font-size:16pt;margin:0}
+  .rec p{font-size:10.5pt;line-height:1.45}
+  .p-intro{font-size:9.5pt;line-height:1.45}
+  .det dl{font-size:9pt;line-height:1.4;gap:1px 8px}
+  .det dd ul li{margin:0}
+  .det h3{font-size:10.5pt;margin-bottom:3px}
+  .tbl{font-size:9pt}.tbl th,.tbl td{padding:3px 6px;line-height:1.35}
+  .detail{gap:6px}
+  section{margin-top:8px}
+  .card{padding:6px 10px}
+  .sec-h{margin-bottom:4px}
+  .note{margin-top:3px}
+  .det .risk{padding:2px 6px}
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <a class="back" href="ceo-report.html">← CEO 보고로</a>
+  <div class="eyebrow">CEO 보고 부록 · 2026-12-03</div>
+  <h1>이후 교육 과정 주제 제안 <span class="badge b-prop">제안</span></h1>
+  <div class="legend">
+    <span><span class="badge b-prop">제안</span> 결정 전 후보</span>
+    <span><span class="badge b-check">확인 필요</span> 아직 정해지지 않은 값</span>
+  </div>
+</header>
+
+<section class="first" aria-label="우선 권고">
+  <div class="card rec">
+    <div class="rec-k">우선 권고 <span class="badge b-prop">제안</span></div>
+    <p>다음 교육은 A '내 업무 AI 루틴 만들기'를 먼저 검토하고, B '팀 업무를 에이전트에 맡기기'는 연동·권한 기준을 준비한 뒤 추진하는 안을 제안합니다. C '작은 도구 만들기'와 D '품질·책임'은 희망자와 역할별 수요를 보고 별도로 검토합니다. 개설 여부·순서·범위는 Pilot 만족도·교육 니즈 조사 결과를 바탕으로 정합니다.</p>
+  </div>
+  <ol class="flow2" aria-label="검토 순서">
+    <li class="st"><b>Pilot</b><span>12/10 · 12/17</span></li>
+    <li class="ar" aria-hidden="true">→</li>
+    <li class="st now"><b>A 우선 검토</b><span>내 업무 AI 루틴</span></li>
+    <li class="ar" aria-hidden="true">→</li>
+    <li class="st"><b>B 조건 준비 후</b><span>연동·권한 기준</span></li>
+    <li class="gap" aria-hidden="true"></li>
+    <li class="st side"><b>C·D 수요별 검토</b><span>희망자·역할별</span></li>
+  </ol>
+</section>
+
+<section aria-labelledby="h-link">
+  <div class="sec-h"><h2 id="h-link">이번 Pilot과의 연결</h2></div>
+  <div class="card">
+    <p class="p-intro">이번 Pilot에서는 회사 계정에 5개 원칙을 넣고, 프로젝트·스킬·위키/캘린더 연동으로 일하는 방식을 접합니다. 이후 '나만의 스킬 만들기'와 '문서 속 춘식이를 찾아라' 두 테이크아웃 미션을 제출하고, 평가·피드백 후 수료 기준을 충족하면 수료인증뱃지(라이언)를 받습니다.</p>
+    <p class="p-intro">회사 계정과 5개 원칙을 공통 기반으로 삼고, 후속 과정에서도 테이크아웃 미션과 수료인증뱃지를 이어 가는 안을 제안합니다. A에 무지, B에 춘식이를 연결하는 배정은 제안이며, C·D의 캐릭터와 각 과정의 수료 기준은 별도로 정합니다.</p>
+  </div>
+</section>
+
+<section aria-labelledby="h-sum">
+  <div class="sec-h"><h2 id="h-sum">과정 후보 한눈에</h2><span class="badge b-prop">제안</span></div>
+  <div class="sum">
+    <div class="card">
+      <h3><span class="tag">A</span>내 업무 AI 루틴 만들기 <span class="prio-tag">먼저 검토</span></h3>
+      <dl><dt>대상</dt><dd>Pilot을 마친 크루</dd><dt>가져갈 결과</dt><dd>내 반복 업무를 프로젝트·스킬로 굳히고 스스로 검증</dd><dt>선행 조건</dt><dd>직무별 실습 예시, 허용 자료 기준, 미션 평가 방식</dd></dl>
+    </div>
+    <div class="card">
+      <h3><span class="tag">B</span>팀 업무를 에이전트에 맡기기 <span class="prio-tag">A 다음</span></h3>
+      <dl><dt>대상</dt><dd>팀 단위(팀장 + 팀원)</dd><dt>가져갈 결과</dt><dd>팀 업무를 단계로 나누고 검토 지점을 둔 채 에이전트에 맡김</dd><dt>선행 조건</dt><dd>연동·권한 기준 준비 뒤</dd></dl>
+    </div>
+    <div class="card side">
+      <h3><span class="tag">C</span>작은 도구 만들기 <span class="prio-tag side">수요별 검토</span></h3>
+      <dl><dt>대상</dt><dd>직접 만들어 보고 싶은 크루(희망자)</dd><dt>가져갈 결과</dt><dd>가상 업무 자료로 동작하는 작은 도구 시제품</dd><dt>선행 조건</dt><dd>연습 환경, 배포 전 검토 경로</dd></dl>
+    </div>
+    <div class="card side">
+      <h3><span class="tag">D</span>품질·책임 <span class="prio-tag side">수요별 검토</span></h3>
+      <dl><dt>대상</dt><dd>팀장, 팀 AI 활용을 이끄는 크루</dd><dt>가져갈 결과</dt><dd>팀 AI 결과물의 품질 기준과 위험 관리 방식</dd><dt>선행 조건</dt><dd>회사 AI 사용 승인·모니터링 기준과 맞춤</dd></dl>
+    </div>
+  </div>
+  <div class="card cmp">
+    <table class="tbl">
+      <thead><tr><th scope="col">과정</th><th scope="col">대상</th><th scope="col">가져갈 결과</th><th scope="col">우선순위·선행 조건</th></tr></thead>
+      <tbody>
+        <tr><td data-k="과정"><b>A. 내 업무 AI 루틴 만들기</b></td><td data-k="대상">Pilot을 마친 크루</td><td data-k="가져갈 결과">내 반복 업무를 프로젝트·스킬로 굳히고 스스로 검증</td><td data-k="우선순위·선행 조건">먼저 검토 · 직무별 실습 예시, 허용 자료 기준, 미션 평가 방식</td></tr>
+        <tr><td data-k="과정"><b>B. 팀 업무를 에이전트에 맡기기</b></td><td data-k="대상">팀 단위(팀장 + 팀원)</td><td data-k="가져갈 결과">팀 업무를 단계로 나누고 검토 지점을 둔 채 에이전트에 맡김</td><td data-k="우선순위·선행 조건">A 다음 · 연동·권한 기준 준비 뒤</td></tr>
+        <tr><td data-k="과정"><b>C. 작은 도구 만들기</b></td><td data-k="대상">직접 만들어 보고 싶은 크루(희망자)</td><td data-k="가져갈 결과">가상 업무 자료로 동작하는 작은 도구 시제품</td><td data-k="우선순위·선행 조건">수요별 검토 · 연습 환경, 배포 전 검토 경로</td></tr>
+        <tr><td data-k="과정"><b>D. 품질·책임</b></td><td data-k="대상">팀장, 팀 AI 활용을 이끄는 크루</td><td data-k="가져갈 결과">팀 AI 결과물의 품질 기준과 위험 관리 방식</td><td data-k="우선순위·선행 조건">수요별 검토 · 회사 AI 사용 승인·모니터링 기준과 맞춤</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">결과 검증과 사람 확인은 A·B에도 들어가며, D는 이를 팀 기준으로 심화하는 과정입니다. 모든 과정을 순서대로 이수하는 구조가 아니라, 대상과 필요에 따라 고르는 후보입니다.</p>
+</section>
+
+<section aria-label="A·B 상세">
+  <div class="detail">
+    <article class="card det" aria-labelledby="d-A">
+      <h3 id="d-A"><span class="tag">A</span>내 업무 AI 루틴 만들기</h3>
+      <dl>
+        <dt>대상·목표</dt><dd>Pilot을 마친 크루가 내 반복 업무 2~3개를 프로젝트와 스킬로 굳히고, 결과를 스스로 검증한다</dd>
+        <dt>핵심 주제</dt><dd><ul><li>목적·맥락·결과 형식을 담은 요청 설계</li><li>결과 검증과 민감정보를 지우고 넣는 습관(원칙 02·03)</li><li>내 스킬 다듬어 팀에 나누기</li></ul></dd>
+        <dt>뱃지 배정안 <span class="badge b-prop">제안</span></dt><dd>무지</dd>
+        <dt>사전·자율 학습</dt><dd>Claude 「AI 역량과 한계」, ChatGPT 「프롬프트 작성」, 두 아카데미의 직무별 안내서</dd>
+        <dt>준비·리스크</dt><dd class="risk">Pilot의 '나만의 스킬 만들기'를 다듬는 과정으로 이어갈 수 있어 A를 우선 제안합니다. 개설 전 직무별 실습 예시와 허용 자료 기준을 준비하고, 미션 평가 방식을 정합니다.</dd>
+      </dl>
+    </article>
+    <article class="card det" aria-labelledby="d-B">
+      <h3 id="d-B"><span class="tag">B</span>팀 업무를 에이전트에 맡기기</h3>
+      <dl>
+        <dt>대상·목표</dt><dd>팀 단위로 참여해, 팀의 반복 업무를 단계로 쪼개고 사람이 확인할 지점을 넣은 뒤 연동과 에이전트로 넘긴다</dd>
+        <dt>핵심 주제</dt><dd><ul><li>업무 분해와 사람 검토 지점 설계</li><li>사내 도구 연동과 최소 권한(원칙 05)</li><li>팀 스킬 공유와 예약·반복 작업</li></ul></dd>
+        <dt>뱃지 배정안 <span class="badge b-prop">제안</span></dt><dd>춘식이</dd>
+        <dt>사전·자율 학습</dt><dd>Claude 「Claude Cowork 소개」, ChatGPT 「Applied AI Foundations → Agents and Workflows」</dd>
+        <dt>준비·리스크</dt><dd class="risk">어떤 연동을 어떤 권한으로 허용할지 회사 기준이 먼저 필요합니다. 자동 실행 범위가 넓어지면 잘못된 처리가 퍼질 수 있어 검토 지점을 반드시 둡니다.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section class="page2" aria-label="C·D 상세">
+  <div class="detail">
+    <article class="card det" aria-labelledby="d-C">
+      <h3 id="d-C"><span class="tag">C</span>작은 도구 만들기</h3>
+      <dl>
+        <dt>대상·목표</dt><dd>직접 만들어 보고 싶은 크루(개발 경험 무관)가 가상 업무 자료로 동작하는 작은 도구의 시제품을 만들고, 결과를 직접 확인하는 것을 목표로 합니다</dd>
+        <dt>핵심 주제</dt><dd><ul><li>만들 업무와 요구사항 정리</li><li>AI 코딩 도구로 시제품 만들고 고치기</li><li>결과 확인과 운영·배포 전 검토</li></ul></dd><dt>수요에 따라 추가할 심화 후보</dt><dd>모델 API와 구조화된 출력, 회사 자료를 찾아 출처와 함께 답하게 하기(RAG) — 예제: 출처를 보여 주는 사내 자료 검색 도우미</dd>
+        <dt>뱃지 배정안 <span class="badge b-prop">제안</span></dt><dd>캐릭터 별도 결정</dd>
+        <dt>사전·자율 학습</dt><dd>두 아카데미의 기능별 안내서(데이터 분석·커넥터·에이전트)</dd>
+        <dt>준비·리스크</dt><dd class="risk">만든 도구를 누가 운영하고 어디까지 배포해도 되는지 승인 경로가 필요합니다. 보안 검토 없이 퍼지지 않도록 연습 환경을 따로 둡니다.</dd>
+      </dl>
+    </article>
+    <article class="card det" aria-labelledby="d-D">
+      <h3 id="d-D"><span class="tag">D</span>품질·책임</h3>
+      <dl>
+        <dt>대상·목표</dt><dd>팀장과 팀 AI 활용을 이끄는 크루가 팀 AI 결과물의 품질 기준을 세우고, 위험을 분류하고, 좋은 사례를 퍼뜨린다</dd>
+        <dt>핵심 주제</dt><dd><ul><li>정확성·근거성·비용·속도 기준과 평가(사람 평가 + LLM Judge)</li><li>데이터·보안·개인정보·윤리 위험 분류와 승인·모니터링</li><li>사례 공유와 데모 운영</li></ul></dd>
+        <dt>뱃지 배정안 <span class="badge b-prop">제안</span></dt><dd>캐릭터 별도 결정</dd>
+        <dt>사전·자율 학습</dt><dd>Claude 「Anthropic 사용 정책」, ChatGPT 「업무에서 책임 있게 쓰기」</dd>
+        <dt>준비·리스크</dt><dd class="risk">회사 차원의 AI 사용 승인·모니터링 기준과 맞물려야 합니다. 기준 없이 과정만 열면 팀마다 판단이 달라질 수 있습니다.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section aria-labelledby="h-common">
+  <div class="sec-h"><h2 id="h-common">모든 과정 공통</h2></div>
+  <div class="card">
+    <p class="p-intro"><b>테이크아웃 미션 + 수료인증뱃지</b> <span class="badge b-prop">제안</span>: 과정마다 업무에 가져갈 미션을 두고, 평가 후 해당 과정의 수료 기준을 충족하면 뱃지를 받는 방식으로 설계합니다.</p>
+  </div>
+  <div class="busy"><b>바쁘면 이것부터</b><span>Claude 「AI 역량: 프레임워크 및 기초」 · ChatGPT 「AI Foundations」</span></div>
+</section>
+
+<footer>카카오엔터프라이즈 AI 공통과정 (Pilot) · CEO 보고 부록 · 이후 교육 과정 주제 제안 · 2026-12-03</footer>
+</main>
+</body>
+</html>

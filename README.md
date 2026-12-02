@@ -6,7 +6,7 @@ AI 활용 기본 과정이 필요한 크루가 회사의 AI 활용 원칙(“AI�
 
 | 경로 | 내용 |
 |---|---|
-| `docs/ceo-report/` | CEO 보고 페이지(`ceo-report.html`, 오프라인에서 열리는 단일 파일)와 A4 인쇄본(`ceo-report.pdf`) |
+| `docs/ceo-report/` | CEO 보고 페이지(`ceo-report.html`)와 부록 "이후 교육 과정 주제 제안"(`ceo-next-topics.html`, 두 페이지는 서로 링크됨, 각각 오프라인에서 열리는 단일 파일). A4 인쇄본은 본문+부록 합본(`ceo-report.pdf`)과 부록 단독(`ceo-next-topics.pdf`) |
 | `docs/plan/ceo-plan.md` | CEO 보고 기획안 — 보고 페이지의 내용 정본 |
 | `docs/notice/notice.md` | 과정 안내 공지(신청·일정·장소·녹화·테이크아웃 미션) |
 | `docs/notice/notice-1st-original.md` | 사내 게시판에 처음 게시된 1차 공지 원문 |
@@ -21,6 +21,7 @@ AI 활용 기본 과정이 필요한 크루가 회사의 AI 활용 원칙(“AI�
 |---|---|---|
 | CEO 보고 페이지 | v3 | 2026-12-03 |
 | CEO 보고 기획안 | v3.10 | 2026-12-03 |
+| 이후 교육 과정 주제 제안(부록) | v2 | 2026-12-03 |
 | 과정 안내 공지 | v4.4 | 2026-12-03 |
 | 핸즈온 기획서 | v1.11 | 2026-12-03 |
 | 학습 목표 퀴즈 | v3.2 | 2026-12-03 |
