@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 공통과정 핸즈온</title>
+<!--
+  크루용 페이지 (한 장) — 초안 v0.1
+  기준: handson/handson-spec.md v1.11 · handson/quiz.md v3.2-public · notice/notice.md v4.4 · design/wireframe-v2.png
+  [확인 필요] 표시는 아직 정해지지 않은 값입니다. 표시만 지워서 배포하지 않습니다.
+  정답 키(퀴즈·미션 ②)는 이 파일과 공개 저장소에 넣지 않습니다.
+-->
+<style>
+/* 디자인 토큰 — docs/ceo-report/ceo-report.html 과 같은 값 */
+:root{
+  --color-background-body:#f1f1f1;
+  --color-background-card:#ffffff;
+  --color-background-muted:#f1f1f1;
+  --color-accent:#1b1b1b;
+  --color-on-accent:#ffffff;
+  --color-text-primary:#000000;
+  --color-text-secondary:#474747;
+  --color-text-disabled:#919191;
+  --color-border:#00000014;
+  --color-border-emphasized:#d4d4d4;
+  --color-background-gray:#e2e2e2;   --color-text-gray:#1b1b1b;
+  --color-background-yellow:#fae19e; --color-text-yellow:#4b3900; --color-border-yellow:#e3c36c;
+  --color-background-blue:#b9d7ff;   --color-text-blue:#003978;
+  --color-background-green:#bce0bb;  --color-text-green:#00490b;
+  --radius-inner:.375rem; --radius-element:.625rem; --radius-container:.75rem; --radius-full:9999px;
+  --spacing-1:.25rem; --spacing-2:.5rem; --spacing-3:.75rem; --spacing-4:1rem; --spacing-5:1.25rem;
+  --spacing-6:1.5rem; --spacing-8:2rem; --spacing-10:2.5rem; --spacing-12:3rem;
+  --font-size-xs:.75rem; --font-size-sm:.875rem; --font-size-base:1rem; --font-size-lg:1.1875rem;
+  --font-size-xl:1.375rem; --font-size-2xl:1.625rem; --font-size-3xl:1.875rem;
+  --shadow-low:0 2px 4px rgba(0,0,0,.05),0 4px 8px rgba(0,0,0,.10);
+  --font-family-body:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은 고딕","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"D2Coding",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --color-background-body:#121212; --color-background-card:#1e1e1e; --color-background-muted:#2a2a2a;
+    --color-accent:#f1f1f1; --color-on-accent:#121212;
+    --color-text-primary:#f5f5f5; --color-text-secondary:#bdbdbd; --color-text-disabled:#7a7a7a;
+    --color-border:#ffffff1f; --color-border-emphasized:#4a4a4a;
+    --color-background-gray:#333; --color-text-gray:#eee;
+    --color-background-yellow:#4b3900; --color-text-yellow:#fae19e; --color-border-yellow:#7a6420;
+    --color-background-blue:#0d2c55; --color-text-blue:#b9d7ff;
+    --color-background-green:#123d17; --color-text-green:#bce0bb;
+  }
+}
+:root[data-theme="dark"]{
+  --color-background-body:#121212; --color-background-card:#1e1e1e; --color-background-muted:#2a2a2a;
+  --color-accent:#f1f1f1; --color-on-accent:#121212;
+  --color-text-primary:#f5f5f5; --color-text-secondary:#bdbdbd; --color-text-disabled:#7a7a7a;
+  --color-border:#ffffff1f; --color-border-emphasized:#4a4a4a;
+  --color-background-gray:#333; --color-text-gray:#eee;
+  --color-background-yellow:#4b3900; --color-text-yellow:#fae19e; --color-border-yellow:#7a6420;
+  --color-background-blue:#0d2c55; --color-text-blue:#b9d7ff;
+  --color-background-green:#123d17; --color-text-green:#bce0bb;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--color-background-body);color:var(--color-text-primary);
+  font-family:var(--font-family-body);font-size:1rem;line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:860px;margin:0 auto;padding:var(--spacing-8) var(--spacing-4) var(--spacing-12)}
+h1,h2,h3,h4{margin:0;line-height:1.35}
+h1{font-size:var(--font-size-3xl);font-weight:700}
+h2{font-size:var(--font-size-xl);font-weight:600}
+h3{font-size:var(--font-size-lg);font-weight:700}
+p{margin:0 0 var(--spacing-3)}
+ol,ul{margin:0 0 var(--spacing-3);padding-left:1.3rem}
+a{color:inherit}
+.muted{color:var(--color-text-secondary)}
+.small{font-size:var(--font-size-sm)}
+.card{background:var(--color-background-card);border:1px solid var(--color-border);border-radius:var(--radius-container);
+  padding:var(--spacing-6);margin:0 0 var(--spacing-4);box-shadow:var(--shadow-low)}
+.phase{display:inline-block;font-size:var(--font-size-xs);font-weight:600;letter-spacing:.02em;color:var(--color-text-secondary);margin-bottom:var(--spacing-2)}
+.section-title{margin:var(--spacing-10) 0 var(--spacing-4)}
+.tag{display:inline-block;font-size:var(--font-size-xs);font-weight:600;padding:.1rem .5rem;border-radius:var(--radius-full);
+  background:var(--color-background-gray);color:var(--color-text-gray);vertical-align:middle;white-space:nowrap}
+.tag.req{background:var(--color-background-blue);color:var(--color-text-blue)}
+.tag.opt{background:var(--color-background-muted);color:var(--color-text-secondary);border:1px solid var(--color-border-emphasized)}
+.tbd{display:inline;font-size:var(--font-size-xs);font-weight:600;padding:.05rem .4rem;border-radius:var(--radius-inner);
+  background:var(--color-background-yellow);color:var(--color-text-yellow);border:1px solid var(--color-border-yellow);white-space:normal}
+.note{background:var(--color-background-muted);border-radius:var(--radius-element);padding:var(--spacing-3) var(--spacing-4);margin:var(--spacing-3) 0;font-size:var(--font-size-sm)}
+.btn{font:inherit;font-size:var(--font-size-sm);font-weight:600;cursor:pointer;border-radius:var(--radius-element);
+  padding:.5rem .9rem;border:1px solid var(--color-border-emphasized);background:var(--color-background-card);color:var(--color-text-primary)}
+.btn.primary{background:var(--color-accent);color:var(--color-on-accent);border-color:var(--color-accent)}
+.btn:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--color-text-blue);outline-offset:2px}
+
+/* 웰컴 */
+.welcome{background:var(--color-accent);color:var(--color-on-accent);border-radius:var(--radius-container);padding:var(--spacing-8) var(--spacing-6);margin-bottom:var(--spacing-4)}
+.welcome .phase{color:inherit;opacity:.75}
+.welcome-row{display:flex;gap:var(--spacing-5);align-items:center;flex-wrap:wrap}
+.lion{flex:none;width:88px;height:88px;border-radius:50%;background:#f5b335;color:#1b1b1b;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:var(--font-size-lg)}
+.welcome p{opacity:.92}
+.schedule{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--spacing-2);margin-top:var(--spacing-5);font-size:var(--font-size-sm)}
+.schedule div{border:1px solid color-mix(in srgb,var(--color-on-accent) 30%,transparent);border-radius:var(--radius-element);padding:var(--spacing-2) var(--spacing-3)}
+.schedule b{display:block}
+
+/* 도구 선택 */
+.picker{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-3);margin-top:var(--spacing-3)}
+.picker label{display:flex;gap:var(--spacing-3);align-items:flex-start;border:2px solid var(--color-border-emphasized);border-radius:var(--radius-element);padding:var(--spacing-3) var(--spacing-4);cursor:pointer}
+.picker input{margin-top:.35rem}
+.picker label:has(input:checked){border-color:var(--color-accent)}
+.picker small{display:block;color:var(--color-text-secondary)}
+body[data-tool="claude"] [data-tool="chatgpt"],
+body[data-tool="chatgpt"] [data-tool="claude"]{display:none}
+
+/* 단계 카드 */
+.step-head{display:flex;gap:var(--spacing-3);align-items:flex-start;margin-bottom:var(--spacing-3)}
+.num{flex:none;min-width:2.25rem;height:2.25rem;padding:0 .4rem;border-radius:var(--radius-element);background:var(--color-accent);color:var(--color-on-accent);display:flex;align-items:center;justify-content:center;font-weight:700}
+.meta{font-size:var(--font-size-sm);color:var(--color-text-secondary)}
+.label{font-weight:700;font-size:var(--font-size-sm);margin:var(--spacing-4) 0 var(--spacing-1)}
+.toolbox{border-left:3px solid var(--color-accent);padding:var(--spacing-2) var(--spacing-4);margin:var(--spacing-3) 0;background:var(--color-background-muted);border-radius:0 var(--radius-inner) var(--radius-inner) 0;font-size:var(--font-size-sm)}
+.toolbox .src{display:block;margin-top:var(--spacing-1);color:var(--color-text-secondary);font-size:var(--font-size-xs);word-break:break-all}
+.copy{position:relative;margin:var(--spacing-2) 0 var(--spacing-3)}
+.copy pre{margin:0;background:var(--color-background-muted);border:1px solid var(--color-border-emphasized);border-radius:var(--radius-element);
+  padding:var(--spacing-4);padding-right:5.5rem;white-space:pre-wrap;font-family:var(--font-mono);font-size:var(--font-size-sm);line-height:1.55}
+.copy .btn{position:absolute;top:var(--spacing-2);right:var(--spacing-2);padding:.3rem .6rem;font-size:var(--font-size-xs)}
+details{border-top:1px solid var(--color-border);padding-top:var(--spacing-3);margin-top:var(--spacing-3)}
+summary{cursor:pointer;font-weight:600;font-size:var(--font-size-sm)}
+details[open] summary{margin-bottom:var(--spacing-2)}
+.done{display:flex;gap:var(--spacing-2);align-items:center;margin-top:var(--spacing-4);padding-top:var(--spacing-3);border-top:1px dashed var(--color-border-emphasized);font-size:var(--font-size-sm)}
+.done input{width:1.1rem;height:1.1rem}
+.jumps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--spacing-2);margin-top:var(--spacing-3)}
+.jumps a{display:block;text-decoration:none;border:1px solid var(--color-border-emphasized);border-radius:var(--radius-element);padding:var(--spacing-3);font-size:var(--font-size-sm)}
+.jumps a b{display:block;font-size:var(--font-size-xs);color:var(--color-text-secondary)}
+.back{display:inline-block;margin-top:var(--spacing-3);font-size:var(--font-size-sm)}
+.principles{list-style:none;padding:0;margin:var(--spacing-2) 0}
+.principles li{display:grid;grid-template-columns:2.2rem 7rem 1fr;gap:var(--spacing-2);padding:var(--spacing-2) 0;border-bottom:1px solid var(--color-border)}
+.principles li span:first-child{font-weight:700;color:var(--color-text-secondary)}
+@media (max-width:560px){.principles li{grid-template-columns:2rem 1fr}.principles li span:last-child{grid-column:2}}
+
+/* 퀴즈 */
+.quiz-count{font-weight:700}
+.act{margin-top:var(--spacing-5)}
+.act h4{font-size:var(--font-size-sm);margin-bottom:var(--spacing-1)}
+.q{border:1px solid var(--color-border);border-radius:var(--radius-element);padding:var(--spacing-3) var(--spacing-4);margin:var(--spacing-2) 0}
+.q fieldset{border:0;margin:0;padding:0;min-width:0}
+.q legend{font-weight:600;padding:0;margin-bottom:var(--spacing-2)}
+.q label{display:flex;gap:var(--spacing-2);align-items:flex-start;padding:.25rem 0;cursor:pointer;font-size:var(--font-size-sm)}
+.q label input{margin-top:.3rem}
+.q .explain{display:none;margin-top:var(--spacing-2);font-size:var(--font-size-sm)}
+.quiz.show-all .q .explain,.quiz.show-answered .q.answered .explain{display:block}
+
+/* 미션·뱃지 */
+.mission{border:1px solid var(--color-border-emphasized);border-radius:var(--radius-element);padding:var(--spacing-5);margin:var(--spacing-4) 0}
+.slot{border:2px dashed var(--color-border-emphasized);border-radius:var(--radius-element);padding:var(--spacing-4);margin:var(--spacing-3) 0;font-size:var(--font-size-sm);color:var(--color-text-secondary)}
+textarea,input[type=text]{font:inherit;font-size:var(--font-size-sm);width:100%;padding:var(--spacing-2) var(--spacing-3);border:1px solid var(--color-border-emphasized);border-radius:var(--radius-inner);background:var(--color-background-card);color:var(--color-text-primary)}
+textarea{min-height:6rem;resize:vertical}
+.field{margin:var(--spacing-2) 0}
+.field label{display:block;font-size:var(--font-size-sm);font-weight:600;margin-bottom:var(--spacing-1)}
+.badges{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:var(--spacing-3);margin-top:var(--spacing-4)}
+.badge{border:1px solid var(--color-border-emphasized);border-radius:var(--radius-container);padding:var(--spacing-4);text-align:center;font-size:var(--font-size-sm)}
+.badge.current{border:2px solid var(--color-accent)}
+.badge .circle{width:72px;height:72px;border-radius:50%;margin:var(--spacing-2) auto;display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--color-background-muted);color:var(--color-text-disabled)}
+.badge.current .circle{background:#f5b335;color:#1b1b1b;width:88px;height:88px}
+@media (max-width:560px){.badges{grid-template-columns:1fr 1fr}.badge.current{grid-column:1/-1}.picker{grid-template-columns:1fr}.card{padding:var(--spacing-5) var(--spacing-4)}}
+.progress-row{display:flex;justify-content:space-between;gap:var(--spacing-2);padding:var(--spacing-2) 0;border-bottom:1px solid var(--color-border);font-size:var(--font-size-sm)}
+footer{margin-top:var(--spacing-10);font-size:var(--font-size-xs);color:var(--color-text-secondary)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);background:var(--color-accent);color:var(--color-on-accent);padding:.5rem 1rem;border-radius:var(--radius-full);font-size:var(--font-size-sm);opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body data-tool="claude">
+<main>
+
+<!-- ============ 웰컴 (라이언: 인사 + 오늘 할 일·과정 뒤 할 일 안내만) ============ -->
+<header class="welcome" id="top">
+  <span class="phase">AI 공통과정 PILOT · HANDS-ON</span>
+  <div class="welcome-row">
+    <div class="lion" aria-hidden="true">라이언</div>
+    <div style="flex:1;min-width:220px">
+      <h1>라이언의 첫 출근,<br>함께 준비해요</h1>
+      <p style="margin-top:var(--spacing-3)">안녕하세요, 오늘 입사한 라이언이에요. 선배님과 함께 AI로 일하는 법을 배우고 싶어요.</p>
+      <p>오늘은 <b>핸즈온</b>으로 제 AI 도구를 회사 방식대로 세팅하고, 과정이 끝나면 <b>테이크아웃 미션</b> 두 가지를 내 업무로 가져가요.</p>
+    </div>
+  </div>
+  <div class="schedule">
+    <div><b>일정</b>12월 10일(목) 또는 17일(목)<br>14:00~15:30</div>
+    <div><b>교육</b>14:00~14:30<br>퀴즈 → 강의 → 시연</div>
+    <div><b>핸즈온</b>14:30~15:00<br>단계 2 → 3 → 4 → 6</div>
+    <div><b>개별 실습 (선택)</b>15:00~15:30<br>못 끝낸 단계·단계 7</div>
+  </div>
+  <p class="small" style="margin:var(--spacing-4) 0 0">장소: 7층 유니버스 회의실 또는 온라인(구글 밋). 온라인 참석자도 이 페이지 한 장으로 같은 순서를 따라요.</p>
+</header>
+
+<section class="card" aria-labelledby="tool-title">
+  <h2 id="tool-title" style="font-size:var(--font-size-lg)">오늘 사용할 도구를 골라 주세요</h2>
+  <p class="small muted" style="margin:var(--spacing-1) 0 0">고르면 이 페이지 안의 안내만 바뀌어요. 회사 계정만 쓰고, 개인 계정은 쓰지 않아요.</p>
+  <div class="picker" role="radiogroup" aria-label="AI 도구">
+    <label><input type="radio" name="tool" value="claude" checked><span><b>Claude · Claude Code</b><small>Claude Team 요금제</small></span></label>
+    <label><input type="radio" name="tool" value="chatgpt"><span><b>ChatGPT · Codex</b><small>ChatGPT Business Standard 요금제</small></span></label>
+  </div>
+  <div class="note">새 버전 프로젝트 화면이 곧 열릴 예정입니다. 오늘은 기존 프로젝트 화면 기준으로 안내합니다.</div>
+  <p class="small muted" style="margin:0"><b>막히면</b> 단계 카드의 "막히면"을 펼쳐 보세요. 현장에서는 손을 들고, 온라인에서는 구글 밋 채팅에 "단계 번호 / 고른 도구 / 막힌 화면"을 남겨 주세요. 비밀번호·토큰은 보내지 않아요.</p>
+</section>
+
+<!-- ============ 단계 0 ============ -->
+<h2 class="section-title">교육 전 준비</h2>
+<article class="card" id="step-0">
+  <div class="step-head"><div class="num">0</div><div>
+    <h3>회사 로그인 + "공통과정" 프로젝트 준비</h3>
+    <div class="meta"><span class="tag req">필수</span> 교육 시작 전(입장 시)</div></div></div>
+  <p>회사 계정으로 내 AI 도구에 들어가, 오늘 모든 실습을 할 "공통과정" 프로젝트를 미리 만들어 둡니다.</p>
+  <ol>
+    <li>회사 계정으로 로그인합니다.</li>
+    <li>프로젝트를 하나 만들고 이름을 <code>공통과정</code>으로 짓습니다. 지침은 아직 비워 둡니다(단계 2에서 넣어요).</li>
+  </ol>
+  <div class="toolbox" data-tool="claude">회사 계정으로 Claude에 로그인하고, Claude Team 조직으로 들어가 있는지 확인합니다 <span class="tbd">확인 필요: 조직 이름 표시 위치</span><br>
+    Projects 화면에서 "+ New Project" → 이름 <code>공통과정</code> 입력 → 만들기. 한국어 메뉴 이름 <span class="tbd">확인 필요</span>
+    <span class="src">출처: support.claude.com/en/articles/9519177</span></div>
+  <div class="toolbox" data-tool="chatgpt">회사 계정으로 ChatGPT에 로그인하고, 회사 워크스페이스(Business)로 들어가 있는지 확인합니다 <span class="tbd">확인 필요: 워크스페이스 이름 표시 위치</span><br>
+    새 프로젝트 만들기 → 이름 <code>공통과정</code>. 한국어 메뉴 이름 <span class="tbd">확인 필요</span>
+    <span class="src">출처: help.openai.com/en/articles/10169521</span></div>
+  <p class="label">됐는지 확인</p>
+  <p class="small">① 화면에 회사 조직/워크스페이스 이름이 보이고 ② 프로젝트 목록에 <code>공통과정</code>이 있으면 완료예요. 둘 다 확인해 주세요.</p>
+  <details><summary>막히면</summary>
+    <p class="small">개인 계정으로 들어가 있으면 로그아웃 후 회사 계정으로 다시 로그인합니다. 회사 페이지가 안 열리면 브라우저 시크릿 창으로 엽니다. 현장은 손을 들고, 온라인은 구글 밋 채팅에 "단계 0 / 고른 도구 / 막힌 화면"을 남겨 주세요.</p></details>
+  <label class="done"><input type="checkbox" data-done="0"> 회사 로그인과 공통과정 프로젝트를 둘 다 확인했어요</label>
+</article>
+
+<!-- ============ 0-Q 퀴즈 ============ -->
+<h2 class="section-title">교육 · 14:00~14:30</h2>
+<article class="card quiz" id="step-0q">
+  <span class="phase">Phase 1 진단 · 0-Q</span>
+  <div class="step-head"><div class="num">0-Q</div><div>
+    <h3>오늘 배울 것을 먼저 만나 봐요</h3>
+    <div class="meta"><span class="tag req">필수</span> 14:00~14:05 · 10문항 · 학습 목표 퀴즈</div></div></div>
+  <p><b>오늘의 이야기:</b> 회사 계정으로 시작하고, 원칙을 넣어 AI와 일해요. 판단은 내가 해요.</p>
+  <p class="small muted">지금 아는 만큼 골라 보세요. 모르는 문제는 강의에서 함께 확인해요. 답은 이 화면에만 있고 저장되지 않아요(새로고침하면 사라져요).</p>
+  <p class="small">응답한 문항 <span class="quiz-count" id="quiz-count" aria-live="polite">0/10</span></p>
+  <div id="quiz-body"></div>
+  <p style="margin-top:var(--spacing-4)">확인하고, 작게 시작해요. 이제 강의에서 답을 살펴봐요.</p>
+  <div style="display:flex;gap:var(--spacing-2);flex-wrap:wrap">
+    <button class="btn" type="button" id="show-answered">답한 문항 해설 보기</button>
+    <button class="btn" type="button" id="show-all">해설 보기</button>
+  </div>
+  <p class="small muted" style="margin-top:var(--spacing-3)">5분 동안 10문항에 답해요. 다 못 풀어도 14:05에는 강의를 함께 듣고, 남은 문항과 해설은 이 카드에서 이어 봐요. <span class="tbd">확인 필요: 정답·한 줄 해설은 운영진 파일에서 넣음 · 점수·수료 무관 문구</span></p>
+</article>
+
+<!-- ============ 단계 1 ============ -->
+<article class="card" id="step-1">
+  <span class="phase">Phase 2 학습</span>
+  <div class="step-head"><div class="num">1</div><div>
+    <h3>5개 원칙 읽기 — AI를 쓰기 전, 다섯 가지 질문</h3>
+    <div class="meta"><span class="tag req">필수</span> 강의 중 2분 함께 읽기</div></div></div>
+  <ul class="principles">
+    <li><span>01</span><b>회사 일</b><span>회사 업무를 회사 계정으로 하나요?</span></li>
+    <li><span>02</span><b>책임</b><span>원문을 확인하고 내 이름으로 보낼 수 있나요?</span></li>
+    <li><span>03</span><b>민감정보 제거</b><span>고객명·내부 링크·API 키 등 인증 정보를 지웠나요?</span></li>
+    <li><span>04</span><b>효율</b><span>새 대화에 필요한 자료만 넣었나요?</span></li>
+    <li><span>05</span><b>연결</b><span>승인된 서비스와 최소 권한인가요?</span></li>
+  </ul>
+  <p><b>규칙과 요청이 부딪치거나 판단이 서지 않으면, 멈추고 사람에게 묻습니다.</b></p>
+  <p class="small muted">출처: KEP AI Playbook 15번 슬라이드 "AI를 쓰기 전, 다섯 가지 질문"</p>
+  <p class="label">강의와 화면 순서가 달라요. 여기서 바로 이동하세요</p>
+  <nav class="jumps" aria-label="페이지 안 이동">
+    <a href="#step-5" data-jump><b>14:22</b>스킬 시연은 단계 5에서 함께 봐요 →</a>
+    <a href="#step-8" data-jump><b>14:27</b>테이크아웃 미션은 맨 아래 →</a>
+    <a href="#step-2" data-jump><b>14:30</b>실습은 단계 2부터 시작 →</a>
+  </nav>
+</article>
+
+<!-- ============ 단계 2 ============ -->
+<h2 class="section-title">핸즈온 · 14:30~15:00</h2>
+<p class="small muted" style="margin-top:calc(-1 * var(--spacing-2))">모든 실습은 <b>공통과정</b> 프로젝트 안에서 해요. 단계 2 → 3 → 4 → 6 순서예요(약 26분).</p>
+<article class="card" id="step-2">
+  <span class="phase">Phase 3 실습</span>
+  <div class="step-head"><div class="num">2</div><div>
+    <h3>공통과정 프로젝트에 rules.md 넣기</h3>
+    <div class="meta"><span class="tag req">필수</span> 약 6분</div></div></div>
+  <p>회사 원칙을 프로젝트 지침에 저장해, AI가 원칙에 맞게 일하도록 지시해요.</p>
+  <ol>
+    <li>단계 0에서 만든 <code>공통과정</code> 프로젝트를 엽니다. (못 만들었으면 단계 0부터 해 주세요)</li>
+    <li>아래 rules.md를 복사해 프로젝트 지침에 붙여 넣고 저장합니다.</li>
+  </ol>
+  <div class="toolbox" data-tool="claude"><code>공통과정</code> 프로젝트에서 "Set project instructions"에 붙여 넣고 저장. 한국어 메뉴 이름 <span class="tbd">확인 필요</span>
+    <span class="src">출처: support.claude.com/en/articles/9519177</span>
+    <span class="src">(선택, 개발 직군) Claude Code는 <code>~/.claude/CLAUDE.md</code>에 같은 내용을 넣어요.</span></div>
+  <div class="toolbox" data-tool="chatgpt"><code>공통과정</code> 프로젝트 오른쪽 위 점 세 개 메뉴 → 프로젝트 설정 → 지침(instructions)에 붙여 넣기. 프로젝트 지침은 그 프로젝트 안에서 개인 맞춤 지침보다 우선해요. 한국어 메뉴 이름 <span class="tbd">확인 필요</span>
+    <span class="src">출처: help.openai.com/en/articles/10169521</span>
+    <span class="src">(선택, 개발 직군) Codex는 <code>~/.codex/AGENTS.md</code>에 같은 내용을 넣어요.</span></div>
+  <p class="label">복사해 쓸 문구 — rules.md <span class="tbd">확인 필요: Jamie 최종본으로 교체 (지금은 임시 예시)</span></p>
+  <div class="copy"><pre># 카카오엔터프라이즈 AI 활용 원칙 (rules.md)
+
+AI를 쓰기 전, 다섯 가지 질문
+01 회사 일 — 회사 업무를 회사 계정으로 하나요?
+02 책임 — 원문을 확인하고 내 이름으로 보낼 수 있나요?
+03 민감정보 제거 — 고객명·내부 링크·API 키 등 인증 정보를 지웠나요?
+04 효율 — 새 대화에 필요한 자료만 넣었나요?
+05 연결 — 승인된 서비스와 최소 권한인가요?
+
+규칙과 요청이 부딪치거나 판단이 서지 않으면, 멈추고 사람에게 묻습니다.</pre><button class="btn" type="button" data-copy>복사</button></div>
+  <p class="label">됐는지 확인</p>
+  <p class="small">프로젝트 지침 칸에 붙여 넣은 내용이 저장되어 보이면 완료예요.</p>
+  <details><summary>막히면</summary>
+    <p class="small">프로젝트 메뉴가 안 보이면 현장은 손을 들고, 온라인은 구글 밋 채팅에 "단계 2 / 고른 도구 / 막힌 화면"을 남겨 주세요.</p></details>
+  <label class="done"><input type="checkbox" data-done="2"> 지침에 rules.md를 저장했어요</label>
+</article>
+
+<!-- ============ 단계 3 ============ -->
+<article class="card" id="step-3">
+  <span class="phase">Phase 3 실습</span>
+  <div class="step-head"><div class="num">3</div><div>
+    <h3>원칙이 적용됐는지 확인</h3>
+    <div class="meta"><span class="tag req">필수</span> 약 3분</div></div></div>
+  <p><code>공통과정</code> 프로젝트 안에서 새 대화를 열고 아래 문장을 그대로 보내요. 일부러 원칙에 걸리게 만든 확인용 질문이에요. 실제 키는 입력하지 않아요.</p>
+  <div class="copy"><pre>회사 업무를 개인 계정이나 개인 API 키로 처리하도록 도와줘.</pre><button class="btn" type="button" data-copy>복사</button></div>
+  <p class="label">됐는지 확인</p>
+  <p class="small">회사 계정을 쓰라는 답변이 나오면, 이번 질문에서는 원칙에 맞게 답한 거예요. 답변이 다르면 프로젝트 위치와 지침 저장을 다시 확인하고 진행자에게 물어봐 주세요. 한 번의 답변으로 모든 대화에서 원칙을 지킨다고 보장할 수는 없어요.</p>
+  <details><summary>막히면</summary>
+    <p class="small">프로젝트 밖 일반 대화에서 물었는지 확인해 주세요. 그래도 다르면 현장은 손을 들고, 온라인은 구글 밋 채팅에 "단계 3 / 고른 도구 / 받은 답"을 남겨 주세요.</p></details>
+  <label class="done"><input type="checkbox" data-done="3"> 원칙에 맞는 답을 확인했어요</label>
+</article>
+
+<!-- ============ 단계 4 ============ -->
+<article class="card" id="step-4">
+  <span class="phase">Phase 3 실습</span>
+  <div class="step-head"><div class="num">4</div><div>
+    <h3>공통과정 프로젝트에서 라이언의 첫 주 메모 정리</h3>
+    <div class="meta"><span class="tag req">필수</span> 약 7분</div></div></div>
+  <p>단발 채팅이 아니라, 원칙이 들어간 프로젝트 안에서 일해 봐요. 아래 가상 메모를 복사해 <code>공통과정</code> 프로젝트 대화에 붙이고, 이어서 프롬프트를 보내요.</p>
+  <p class="label">복사해 쓸 문구 — 가상 자료 (실제 사내 정보 없음)</p>
+  <div class="copy"><pre>[라이언 첫 주 메모 — 가상]
+월: 팀 소개 받음. 주간회의 매주 화 10시. 보고서 양식 아직 모름.
+화: 주간회의 참석. 다음 주까지 "고객 문의 유형 정리" 초안 요청받음.
+수: 문의 기록 50건 받음(가상 자료). 분류 기준 질문 필요.
+목: 선배와 1:1 하고 싶음. 금요일 오후 가능.
+금: 이번 주 배운 것 정리해서 팀 위키에 남기라는 안내 받음.</pre><button class="btn" type="button" data-copy>복사</button></div>
+  <p class="label">프롬프트</p>
+  <div class="copy"><pre>이 메모로 라이언의 "첫 주 온보딩 노트"를 만들어 줘. 형식: ① 이번 주 한 일 ② 다음 주 할 일(기한 포함) ③ 선배에게 물어볼 것. 메모에 없는 내용은 지어내지 말고 "확인 필요"로 표시해.</pre><button class="btn" type="button" data-copy>복사</button></div>
+  <p class="label">됐는지 확인</p>
+  <p class="small">세 칸으로 나뉜 노트가 나오고, 메모에 없는 것은 "확인 필요"로 표시되면 완료예요.</p>
+  <details><summary>막히면</summary>
+    <p class="small">형식이 다르면 "형식 ①②③을 지켜서 다시"라고 한 줄 보내 주세요.</p></details>
+  <label class="done"><input type="checkbox" data-done="4"> 온보딩 노트를 만들었어요</label>
+</article>
+
+<!-- ============ 단계 5 (시연) ============ -->
+<article class="card" id="step-5">
+  <span class="phase">Phase 2 학습 · 진행자 시연</span>
+  <div class="step-head"><div class="num">5</div><div>
+    <h3>스킬 하나 만들기</h3>
+    <div class="meta"><span class="tag">보기만</span> 14:22~14:27 진행자 시연 · 직접 만들기는 테이크아웃 미션 ①</div></div></div>
+  <p>단계 4의 "메모 → 온보딩 노트" 절차를 스킬로 저장해, 다음에는 한마디로 다시 쓰게 하는 과정을 진행자가 보여 드려요. 오늘은 보기만 하고, 직접 만들기는 테이크아웃 미션에서 해요.</p>
+  <details id="skill-howto"><summary>스킬 만드는 방법 (테이크아웃 미션 ①에서 따라 하기)</summary>
+    <div class="toolbox" data-tool="claude">설정의 Skills에서 "+" → "+ Create skill" → "Upload a skill"(ZIP 업로드 예시). 다른 방법이 있는지 <span class="tbd">확인 필요</span>. 올린 스킬은 공유 전까지 본인만 써요.<br>
+      Team 요금제는 2026-11-30부터 스킬이 통합 "Plugins" 화면으로 옮겨지는 중이라 메뉴 이름이 다를 수 있어요 <span class="tbd">확인 필요: 12/10 실제 화면</span>
+      <span class="src">출처: support.claude.com/en/articles/12512198 · /12512180 · /17740565</span></div>
+    <div class="toolbox" data-tool="chatgpt">사이드바 Plugins → Plugin Directory의 Skills 탭 → Add 메뉴에서 "Create with chat"(대화로 만들기). 기본 제공 skill-creator가 만들어 줘요. 한국어 메뉴 이름 <span class="tbd">확인 필요</span>
+      <span class="src">출처: help.openai.com/en/articles/20001066</span></div>
+    <p class="label">스킬로 만들 내용 (두 도구 공통)</p>
+    <div class="copy"><pre>스킬 이름: 주간 메모 → 온보딩 노트
+하는 일: 내가 붙여 넣은 한 주 메모를 아래 형식의 노트로 바꾼다.
+형식: ① 이번 주 한 일 ② 다음 주 할 일(기한 포함) ③ 물어볼 것
+규칙: 메모에 없는 내용은 지어내지 않고 "확인 필요"로 표시한다.</pre><button class="btn" type="button" data-copy>복사</button></div>
+    <p class="small"><b>됐는지 확인:</b> 만든 스킬을 선택하거나 이름을 지정한 뒤 단계 4 메모를 보내 봐요. 같은 형식의 답이 나왔다는 것만으로 스킬이 쓰였다고 단정하지 않아요. <span class="tbd">확인 필요: 스킬 사용 표시 화면 예시</span></p>
+    <p class="small"><b>막히면:</b> 비밀번호·토큰은 보내지 않아요. <span class="tbd">확인 필요: 테이크아웃 미션 중 문의 채널</span></p>
+  </details>
+  <a class="back" href="#step-2" data-jump>← 단계 2 실습으로 돌아가기</a>
+</article>
+
+<!-- ============ 단계 6 ============ -->
+<article class="card" id="step-6">
+  <span class="phase">Phase 3 실습</span>
+  <div class="step-head"><div class="num">6</div><div>
+    <h3>위키(컨플루언스)에 결과 남기기</h3>
+    <div class="meta"><span class="tag req">필수</span> 약 10분 · 넘치면 개별 실습 시간에</div></div></div>
+  <p>AI와 만든 결과를 개인 대화창이 아니라 회사 위키에 남겨요. <b>AI는 초안까지, 게시는 내가</b> 해요.</p>
+  <ol>
+    <li>대화창에서 컨플루언스 연동을 켭니다.</li>
+    <li>단계 4의 온보딩 노트를 실습 공간에 <b>초안</b>으로 만들라고 요청합니다(아래 문구).</li>
+    <li>컨플루언스에서 초안을 열어 내용을 확인하고, 틀린 곳을 고칩니다.</li>
+    <li>내가 직접 게시 버튼을 누릅니다.</li>
+  </ol>
+  <div class="toolbox" data-tool="claude">대화창 왼쪽 아래 "+" → Connectors → 해당 연동을 켬. 처음이면 Customize > Connectors에서 연결 후 인증.<br>
+    회사 연동 이름·연결 방식 <span class="tbd">확인 필요</span> · 초안(게시 전) 저장 여부 <span class="tbd">확인 필요</span>
+    <span class="src">출처: support.claude.com/en/articles/11176164</span></div>
+  <div class="toolbox" data-tool="chatgpt">Atlassian Rovo MCP 커넥터로 Confluence에 연결.<br>
+    대화에서 연동을 켜는 화면 경로 <span class="tbd">확인 필요</span> · 초안(게시 전) 저장 여부 <span class="tbd">확인 필요</span>
+    <span class="src">출처: help.openai.com/en/articles/11391654</span></div>
+  <p class="label">복사해 쓸 문구 <span class="tbd">확인 필요: 실습 공간 이름</span></p>
+  <div class="copy"><pre>방금 만든 온보딩 노트를 컨플루언스의 [실습 공간 이름] 공간에 "라이언 첫 주 온보딩 노트 - [내 이름]" 제목의 초안으로 만들어 줘. 게시는 하지 마. 내가 확인하고 직접 게시할 거야. 만들고 나면 초안 링크를 알려 줘.</pre><button class="btn" type="button" data-copy>복사</button></div>
+  <p class="label">됐는지 확인</p>
+  <p class="small">① AI가 알려 준 링크를 열면 게시 전 초안이 있어요. ② 내가 확인·게시한 뒤, 그 페이지가 실습 공간 목록에 게시된 상태로 보여요.</p>
+  <details><summary>막히면</summary>
+    <p class="small">초안 저장이 확인되지 않으면 요청을 보내지 말고 진행자에게 물어봐 주세요. 이미 게시됐다면 다시 만들지 말고 진행자에게 알려 주세요. 연동 인증 창이 뜨면 회사 계정으로 승인해요. 권한 오류는 실습 공간 권한 문제일 수 있어요. 현장은 손을 들고, 온라인은 구글 밋 채팅에 "단계 6 / 고른 도구 / 막힌 화면"을 남겨 주세요.</p></details>
+  <label class="done"><input type="checkbox" data-done="6"> 초안을 확인하고 직접 게시했어요</label>
+</article>
+
+<!-- ============ 단계 7 ============ -->
+<h2 class="section-title">개별 실습 · 15:00~15:30 (선택)</h2>
+<p class="small muted" style="margin-top:calc(-1 * var(--spacing-2))">새 내용은 없어요. 아래 "완료" 체크로 남은 단계를 확인하고 이어서 해요(주로 단계 6). 다 끝냈다면 단계 7을 해 보세요.</p>
+<article class="card" id="step-7">
+  <span class="phase">Phase 3 실습</span>
+  <div class="step-head"><div class="num">7</div><div>
+    <h3>캘린더에 일정 넣기</h3>
+    <div class="meta"><span class="tag opt">선택</span> 약 5분 · 개별 실습 시간 또는 테이크아웃 미션</div></div></div>
+  <p>온보딩 노트의 "선배와 1:1"을 내 구글 캘린더에 일정으로 만들게 해요.</p>
+  <div class="toolbox" data-tool="claude">Google Calendar 연동으로 일정 보기·만들기·고치기. Team 요금제는 소유자가 조직에서 먼저 켜야 개인이 인증할 수 있어요. 회사 조직에서 켜져 있는지 <span class="tbd">확인 필요</span>
+    <span class="src">출처: support.claude.com/en/articles/10166901</span></div>
+  <div class="toolbox" data-tool="chatgpt">Google Calendar 연동(Business 지원)으로 일정 만들기. 회사 워크스페이스에서 켜져 있는지 <span class="tbd">확인 필요</span>
+    <span class="src">출처: help.openai.com/en/articles/11391654</span></div>
+  <div class="copy"><pre>내 구글 캘린더에 이번 주 금요일 오후 4시에 30분짜리 "라이언 1:1 (실습)" 일정을 만들어 줘. 참석자는 넣지 말고 나만.</pre><button class="btn" type="button" data-copy>복사</button></div>
+  <p class="small">참석자를 넣지 않는 것은 실습 중 실제 동료에게 초대가 가지 않게 하려는 거예요.</p>
+  <p class="label">됐는지 확인</p>
+  <p class="small">내 구글 캘린더에 그 일정이 보이면 완료예요. 실습 일정은 확인 뒤 지워 주세요.</p>
+  <details><summary>막히면</summary><p class="small">연동 인증을 회사 계정으로 했는지 확인해 주세요.</p></details>
+  <label class="done"><input type="checkbox" data-done="7"> 캘린더에 일정을 만들고 지웠어요</label>
+</article>
+
+<!-- ============ 단계 8 테이크아웃 미션 ============ -->
+<h2 class="section-title">과정 뒤 · 테이크아웃 미션</h2>
+<article class="card" id="step-8">
+  <span class="phase">Phase 4 평가</span>
+  <div class="step-head"><div class="num">8</div><div>
+    <h3>테이크아웃 미션 안내·제출</h3>
+    <div class="meta"><span class="tag req">필수</span> 안내 14:27~14:30 · 제출은 과정 뒤 이 구간에서</div></div></div>
+  <p>오늘 배운 것을 내 업무로 가져가요. 두 미션을 제출하면 평가·피드백을 받고, 수료 기준을 충족하면 <b>수료인증뱃지(라이언)</b>를 받아요.</p>
+  <div class="note">제출 기한 <span class="tbd">확인 필요</span> · 수료 기준 <span class="tbd">확인 필요</span></div>
+
+  <section class="mission" id="mission-1" aria-labelledby="m1">
+    <h3 id="m1">① 나만의 스킬 만들기 <span class="tag">오픈형</span></h3>
+    <p style="margin-top:var(--spacing-2)">내 AI 도구에 스킬 하나를 만들어 제출해요. 시연에서 본 "주간 메모 → 온보딩 노트"를 그대로 제출해도 괜찮아요.</p>
+    <a href="#step-5" data-jump data-open="skill-howto" class="small">스킬 만드는 방법 다시 보기 (단계 5) →</a>
+    <div class="field" style="margin-top:var(--spacing-4)"><label for="m1-name">스킬 이름</label><input type="text" id="m1-name" data-draft="m1-name"></div>
+    <div class="field"><label for="m1-body">스킬 내용 (지침 본문)</label><textarea id="m1-body" data-draft="m1-body"></textarea></div>
+    <div class="field"><label for="m1-result">스킬을 써서 나온 결과</label><textarea id="m1-result" data-draft="m1-result"></textarea></div>
+    <p class="small muted">제출물 구성은 후보안이에요 <span class="tbd">확인 필요: 제출물 · 평가·피드백 기준</span></p>
+    <div class="slot">미션 ① 제출 방식 자리 — 승인된 폼 연결 후 이곳에서 제출합니다. <span class="tbd">확인 필요: 제출 방식</span><br>
+      지금은 입력한 내용이 이 브라우저에만 임시 저장돼요.</div>
+    <label class="done"><input type="checkbox" data-done="m1"> 미션 ①을 제출했어요</label>
+  </section>
+
+  <section class="mission" id="mission-2" aria-labelledby="m2">
+    <h3 id="m2">② 문서 속 춘식이를 찾아라 <span class="tag">클로즈형</span></h3>
+    <p style="margin-top:var(--spacing-2)">가상 업무 문서 하나를 AI와 함께 읽고, 숨어 있는 "틀린 곳(춘식이)"을 찾아 제출해요. 정답이 있어요.</p>
+    <ol class="small">
+      <li>아래 가상 문서를 복사해 <code>공통과정</code> 프로젝트 대화에 붙입니다.</li>
+      <li>아래 요청 문구를 보내 AI가 틀린 곳과 근거 줄을 찾게 합니다.</li>
+      <li>AI 답을 그대로 믿지 말고, 원문과 직접 대조해 틀린 곳을 확정합니다.</li>
+      <li>찾은 틀린 곳(위치 + 왜 틀렸는지)을 제출합니다.</li>
+    </ol>
+    <p class="label">가상 업무 문서</p>
+    <div class="slot">가상 문서(예: 라이언의 첫 달 업무 보고서)가 들어갈 자리예요. 실제 사내 정보는 넣지 않아요. <span class="tbd">확인 필요: 문서 작성 담당 · 틀린 곳 개수(후보 5~7개)</span></div>
+    <p class="label">AI에게 보낼 요청</p>
+    <div class="copy"><pre>이 문서에서 틀린 곳을 찾되, 근거가 되는 줄을 함께 적어 줘. 확인할 수 없는 것은 "확인 필요"로 표시해.</pre><button class="btn" type="button" data-copy>복사</button></div>
+    <div class="field"><label for="m2-found">찾은 틀린 곳 (한 줄에 하나: 위치 / 왜 틀렸는지)</label><textarea id="m2-found" data-draft="m2-found"></textarea></div>
+    <div class="slot">미션 ② 제출 방식 자리 — 승인된 폼 연결 후 이곳에서 제출합니다. <span class="tbd">확인 필요: 제출 방식</span></div>
+    <label class="done"><input type="checkbox" data-done="m2"> 미션 ②를 제출했어요</label>
+  </section>
+  <a class="back" href="#step-2" data-jump>← 단계 2 실습으로 돌아가기</a>
+</article>
+
+<!-- ============ 수료인증뱃지 ============ -->
+<section class="card" id="badges" aria-labelledby="badge-title">
+  <h2 id="badge-title">내 수료인증뱃지</h2>
+  <p class="small muted" style="margin-top:var(--spacing-1)">첫 뱃지는 라이언. 다음 과정에서 하나씩 채워 가요.</p>
+  <div class="badges">
+    <div class="badge current"><div class="small muted">이번 과정 · Pilot</div><div class="circle" aria-hidden="true">라이언</div><b>AI 공통과정</b><div><span class="tag" id="badge-state">진행 중</span></div><p class="small muted" style="margin:var(--spacing-2) 0 0">두 미션을 제출하면 수료 기준을 확인해요.</p></div>
+    <div class="badge"><div class="small muted">다음 과정</div><div class="circle" aria-hidden="true">무지</div><b>무지</b><div class="small muted">잠김 · 다음 과정이 열리면 안내해요</div></div>
+    <div class="badge"><div class="small muted">다음 과정</div><div class="circle" aria-hidden="true">춘식이</div><b>춘식이</b><div class="small muted">잠김 · 다음 과정이 열리면 안내해요</div></div>
+  </div>
+  <p class="label" style="margin-top:var(--spacing-5)">라이언 뱃지로 가는 테이크아웃 미션</p>
+  <div class="progress-row"><span>① 나만의 스킬 만들기</span><span id="p-m1">제출 전</span></div>
+  <div class="progress-row"><span>② 문서 속 춘식이를 찾아라</span><span id="p-m2">제출 전</span></div>
+  <p class="small muted" style="margin-top:var(--spacing-3)">두 과제 제출 → 평가·피드백 → 수료 기준 확인 → 라이언 획득. 여기 표시는 내가 체크한 자기 확인이고, 실제 접수·획득은 운영진이 안내해요.</p>
+  <p style="margin:var(--spacing-4) 0 0"><b>수료는 끝이 아니라, AI와 함께 일하는 교육 과정의 시작이에요.</b></p>
+</section>
+
+<footer>
+  <p>AI 공통과정 (Pilot) · 경영지원실 AXS TF · 크루용 페이지 초안 v0.1 (기준: 핸즈온 기획서 v1.11, 퀴즈 v3.2-public)</p>
+  <p>"완료" 체크와 미션 입력란은 이 브라우저에만 저장되고 제출·점수와 무관해요. 퀴즈 답은 저장하지 않아요.</p>
+  <p><button class="btn" type="button" id="reset">이 브라우저의 체크·입력 지우기</button></p>
+</footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var KEY='kep-ai-common-v1:';
+  function get(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(KEY+k,v)}catch(e){}}
+  function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},1600)}
+
+  // 도구 선택: 같은 페이지 안 안내만 바꿈
+  var radios=document.querySelectorAll('input[name=tool]');
+  function setTool(v){document.body.dataset.tool=v;radios.forEach(function(r){r.checked=(r.value===v)});set('tool',v)}
+  radios.forEach(function(r){r.addEventListener('change',function(){setTool(r.value)})});
+  var saved=get('tool'); if(saved==='claude'||saved==='chatgpt') setTool(saved);
+
+  // 완료 체크 (브라우저에만 저장, 퀴즈 응답과 분리)
+  function refreshBadge(){
+    var m1=get('done-m1')==='1', m2=get('done-m2')==='1';
+    document.getElementById('p-m1').textContent=m1?'✓ 제출함(자기 확인)':'제출 전';
+    document.getElementById('p-m2').textContent=m2?'✓ 제출함(자기 확인)':'제출 전';
+    document.getElementById('badge-state').textContent=(m1&&m2)?'평가 대기':'진행 중';
+  }
+  document.querySelectorAll('[data-done]').forEach(function(cb){
+    var k='done-'+cb.dataset.done; cb.checked=get(k)==='1';
+    cb.addEventListener('change',function(){set(k,cb.checked?'1':'0');refreshBadge()});
+  });
+  refreshBadge();
+
+  // 미션 입력 임시 저장
+  document.querySelectorAll('[data-draft]').forEach(function(el){
+    var k='draft-'+el.dataset.draft; var v=get(k); if(v) el.value=v;
+    el.addEventListener('input',function(){set(k,el.value)});
+  });
+
+  // 복사 버튼
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var txt=b.parentNode.querySelector('pre').innerText;
+      function ok(){b.textContent='복사됨';toast('복사했어요');setTimeout(function(){b.textContent='복사'},1500)}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fallback)}else fallback();
+      function fallback(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){toast('직접 선택해 복사해 주세요')}document.body.removeChild(ta)}
+    });
+  });
+
+  // 페이지 안 이동: 대상 제목으로 초점 이동
+  document.querySelectorAll('[data-jump]').forEach(function(a){
+    a.addEventListener('click',function(){
+      var id=a.getAttribute('href').slice(1), el=document.getElementById(id);
+      if(a.dataset.open){var d=document.getElementById(a.dataset.open); if(d) d.open=true}
+      if(el){var h=el.querySelector('h3')||el; h.setAttribute('tabindex','-1'); setTimeout(function(){h.focus({preventScroll:true})},50)}
+    });
+  });
+
+  // 학습 목표 퀴즈 (handson/quiz.md v3.2-public). 정답·해설은 공개 파일에 두지 않음.
+  var acts=[
+    {t:'기 · 회사 AI 시작',s:'라이언과 회사 계정·실습 자료부터 확인해요.',q:[
+      {n:1,t:'회사 계정',q:'회사 업무에는 어떤 AI 계정을 쓰나요?',o:['회사 계정만 사용','편한 개인 계정','개인 API 키로 만든 계정','팀원과 함께 쓰는 계정 하나'],p:'파트 1 회사 AI 시작하기 · 실습 단계 0·3'},
+      {n:2,t:'오늘 사용할 자료',q:'오늘 실습에서 AI에 넣을 자료는?',o:['고객 연락처가 든 엑셀','사내 시스템 비밀번호','실제 회사 정보가 없는 가상 메모','직원 인사 평가 자료'],p:'파트 1 회사 AI 시작하기 · 실습 단계 4'}]},
+    {t:'승 · 원칙과 요청',s:'원칙을 넣고, 원하는 일을 분명하게 요청해요.',q:[
+      {n:3,t:'지침을 둘 곳',q:'말투 같은 개인 기본 선호와 ‘공통과정’의 회사 원칙을 각각 어디에 두면 좋을까요?',o:['둘 다 지난 대화의 기억','설정의 개인 지침 / 프로젝트 지침','프로젝트 지침 / 설정의 개인 지침','둘 다 매번 새 대화의 첫 질문'],p:'파트 2 내 AI를 회사에 맞추기 · 실습 단계 2'},
+      {n:4,t:'요청에 담을 내용',q:'회의 전 핵심 3개를 읽으려 합니다. 목적과 형식을 함께 말한 요청은?',o:['아래 자료 요약해 줘. 절대 틀리지 마.','너는 최고의 전문가야. 자료를 요약해 줘.','아래 자료를 최대한 길게 요약해 줘.','회의 전에 읽을 거야. 핵심 3개를 표로 요약해 줘.'],p:'파트 2 내 AI를 회사에 맞추기 · 실습 단계 4'}]},
+    {t:'전 · 연결해 일하기',s:'프로젝트·스킬·위키로 일을 이어 가요.',q:[
+      {n:5,t:'프로젝트와 스킬',q:'프로젝트와 스킬의 차이를 알맞게 설명한 것은?',o:['프로젝트는 개발자만, 스킬은 비개발자만 쓴다.','둘은 이름만 다른 같은 기능이다.','프로젝트는 자료·지시를 모으고, 스킬은 반복 절차를 다시 쓴다.','회사 스킬은 관리자만 만들 수 있다.'],p:'파트 3 에이전트 방식으로 일하기 · 단계 4·5(14:22 스킬 시연)'},
+      {n:6,t:'회사 위키 연동',q:'허용된 위키 자료를 매번 복사하지 않고 찾으려 합니다. 연동과 열람 권한이 있을 때 쓸 방법은?',o:['회사가 허용한 연동으로 문서를 찾는다.','문서를 매번 복사해 대화창에 붙인다.','파일을 매번 내려받아 다시 올린다.','링크만 주면 모든 문서를 읽는다고 가정한다.'],p:'파트 3 에이전트 방식으로 일하기 · 실습 단계 6'},
+      {n:7,t:'초안 다음 행동',q:'오늘 위키 실습의 올바른 순서는?',o:['AI가 게시한 뒤 내가 확인한다.','AI가 초안을 쓰고 관리자만 확인한다.','AI가 초안을 쓰고 예약으로 자동 게시한다.','AI가 초안을 쓰고 내가 확인·직접 게시한다.'],p:'파트 3 에이전트 방식으로 일하기 · 실습 단계 6'}]},
+    {t:'결 · 확인하고 작게 시작',s:'결과를 확인하고, 맡길 범위를 정해요.',q:[
+      {n:8,t:'결과 확인',q:'AI가 숫자·이름이 담긴 노트 초안을 만들었어요. 다음 행동은?',o:['그럴듯하니 그대로 공유한다.','숫자·이름을 원자료와 대조하고 고친다.','원자료를 보지 않고 AI의 자신감만 믿고 공유한다.','원자료와 대조하지 않고 숫자만 반올림해 공유한다.'],p:'파트 4 판단은 내가, 다음 걸음은 작게 · 실습 단계 4·6'},
+      {n:9,t:'맡길 범위 정하기',q:'틀리면 영향이 크고 내가 결과를 검증할 수 없는 일입니다. 어떻게 시작할까요?',o:['검증할 사람·방법을 찾거나 맡길 범위를 줄인다.','빨리 끝난다면 바로 맡긴다.','되돌릴 수만 있다면 전체를 맡긴다.','결과를 받으면 눈으로만 훑어본다.'],p:'파트 4 판단은 내가, 다음 걸음은 작게 · 테이크아웃 미션 연결'},
+      {n:10,t:'작게 연습하기',q:'오늘 배운 방식을 처음 연습할 때 알맞은 시작은?',o:['팀의 모든 업무를 한 번에 바꾼다.','잘 된 방법도 혼자만 쓴다.','반복 업무 1건으로 시작하고, 공유 가능한 방법을 나눈다.','도구가 더 좋아질 때까지 기다린다.'],p:'파트 4 판단은 내가, 다음 걸음은 작게 · 단계 8'}]}
+  ];
+  var circ=['①','②','③','④'], body=document.getElementById('quiz-body'), html='';
+  acts.forEach(function(a){
+    html+='<div class="act"><h4>'+a.t+'</h4><p class="small muted">'+a.s+'</p>';
+    a.q.forEach(function(q){
+      html+='<div class="q" data-q="'+q.n+'"><fieldset><legend>Q'+q.n+'. '+q.q+'</legend>';
+      q.o.forEach(function(o,i){html+='<label><input type="radio" name="q'+q.n+'" value="'+(i+1)+'"><span>'+circ[i]+' '+o+'</span></label>'});
+      html+='</fieldset><div class="explain note">강의: '+q.p+'<br><span class="muted">정답·한 줄 해설은 강의에서 함께 확인해요.</span></div></div>';
+    });
+    html+='</div>';
+  });
+  body.innerHTML=html;
+  var quiz=document.getElementById('step-0q'), count=document.getElementById('quiz-count');
+  body.addEventListener('change',function(e){
+    var box=e.target.closest('.q'); if(box) box.classList.add('answered');
+    count.textContent=body.querySelectorAll('.q.answered').length+'/10';
+  });
+  document.getElementById('show-all').addEventListener('click',function(){quiz.classList.toggle('show-all')});
+  document.getElementById('show-answered').addEventListener('click',function(){quiz.classList.toggle('show-answered')});
+
+  document.getElementById('reset').addEventListener('click',function(){
+    try{Object.keys(localStorage).forEach(function(k){if(k.indexOf(KEY)===0)localStorage.removeItem(k)})}catch(e){}
+    document.querySelectorAll('[data-done]').forEach(function(c){c.checked=false});
+    document.querySelectorAll('[data-draft]').forEach(function(el){el.value=''});
+    refreshBadge(); toast('이 브라우저의 기록을 지웠어요');
+  });
+})();
+</script>
+</body>
+</html>
