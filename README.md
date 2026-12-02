@@ -7,11 +7,11 @@ AI 활용 기본 과정이 필요한 크루가 회사의 AI 활용 원칙(“AI�
 | 경로 | 내용 |
 |---|---|
 | `docs/ceo-report/` | CEO 보고 페이지(`ceo-report.html`)와 부록 "이후 교육 과정 주제 제안"(`ceo-next-topics.html`, 두 페이지는 서로 링크됨, 각각 오프라인에서 열리는 단일 파일). A4 인쇄본은 본문+부록 합본(`ceo-report.pdf`)과 부록 단독(`ceo-next-topics.pdf`) |
-| `docs/plan/ceo-plan.md` | CEO 보고 기획안 — 보고 페이지의 내용 정본 |
-| `docs/notice/notice.md` | 과정 안내 공지(신청·일정·장소·녹화·테이크아웃 미션) |
-| `docs/notice/notice-1st-original.md` | 사내 게시판에 처음 게시된 1차 공지 원문 |
-| `docs/handson/handson-spec.md` | 핸즈온 페이지 기획서(단계별 화면·문구·출처) |
-| `docs/handson/quiz.md` | 학습 목표 퀴즈 10문항(Phase 1 진단) |
+| `plan/ceo-plan.md` | CEO 보고 기획안 — 보고 페이지의 내용 정본 |
+| `notice/notice.md` | 과정 안내 공지(신청·일정·장소·녹화·테이크아웃 미션) |
+| `notice/notice-1st-original.md` | 사내 게시판에 처음 게시된 1차 공지 원문 |
+| `handson/handson-spec.md` | 핸즈온 페이지 기획서(단계별 화면·문구·출처) |
+| `handson/quiz.md` | 학습 목표 퀴즈 10문항(Phase 1 진단) |
 | `docs/design/` | 핸즈온 페이지 와이어프레임(`wireframe-v2.png`)과 수료인증뱃지 컬렉션 와이어프레임(`badge-v2-wireframe.png`) |
 | `site/` | 크루용 페이지 자리(아직 비어 있음) |
 
@@ -32,7 +32,8 @@ AI 활용 기본 과정이 필요한 크루가 회사의 AI 활용 원칙(“AI�
 ## 웹페이지
 
 - 공개 주소(GitHub Pages, `main` 브랜치 `/docs`): https://kep-yang-mi.github.io/kep-ai-common-course-v1/ — 첫 화면에서 CEO 보고로 바로 넘어갑니다
-- `docs/.nojekyll`: 마크다운을 웹페이지로 변환하지 않게 합니다
+- 공개 주소로 열리는 것은 `docs/` 안의 파일뿐입니다. `docs/` 에는 첫 화면·HTML·PDF·이미지만 두고, 기획·운영 문서(마크다운)는 저장소 루트의 `plan/`·`notice/`·`handson/` 에 둡니다
+- `docs/.nojekyll`: GitHub Pages 의 Jekyll 변환을 끕니다
 - Pages 는 저장소 관리자가 Settings → Pages 에서 켭니다
 
 ## 운영 메모
