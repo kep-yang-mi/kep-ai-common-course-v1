@@ -35,7 +35,8 @@ const source = path.resolve(process.env.PARTICIPANT_HTML || path.join(__dirname,
     await go('step1/build/11');
     assert.match(await page.locator('.quiz-summary h2').innerText(), /2\/10 응답, 8문항 미응답/);
     assert.equal(await page.locator('[data-personal="quiz"]').isVisible(), true);
-    assert.match(await page.locator('.quiz-submission-note').innerText(), /폼에서 \[제출\]까지 눌러야/);
+    assert.match(await page.locator('.quiz-submission-note').innerText(), /같은 답을 골라 \[제출\]까지/);
+    assert.equal(await page.locator('[data-personal="quiz"]').innerText(), '진단 폼 제출 안내');
     assert.match(await page.locator('.quiz-summary li').first().innerText(), /Q1 · ①/);
     await page.locator('#first-unanswered').click();
     await settled('step1/build/2');
@@ -56,8 +57,9 @@ const source = path.resolve(process.env.PARTICIPANT_HTML || path.join(__dirname,
     assert.ok((await page.locator('.quiz-summary li').allInnerTexts()).every(t => t.includes('③')));
     await page.locator('[data-personal="quiz"]').click();
     assert.equal(await page.locator('#personal-dialog').isVisible(), true);
-    assert.match(await page.locator('#personal-title').innerText(), /회사 계정으로 로그인/);
+    assert.equal(await page.locator('#personal-title').innerText(), '아지트에서 진단 폼을 열어 제출해 주세요');
     assert.match(await page.locator('#personal-note').innerText(), /아지트 안내 글/);
+    assert.match(await page.locator('#personal-note').innerText(), /이 화면의 답은 자동으로 옮겨지지 않아요/);
     assert.equal(await page.locator('#personal-link').isHidden(), true);
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.dataset.personal), 'quiz');
