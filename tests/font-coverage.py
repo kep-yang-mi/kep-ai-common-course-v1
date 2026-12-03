@@ -15,7 +15,8 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-FALLBACK = {0x2610: 'checkbox icon', 0x270B: 'stop hand emoji', 0x1F4A1: 'idea emoji'}
+FALLBACK = {0x2610: 'checkbox icon', 0x270B: 'stop hand emoji',
+            0x1F4A1: 'idea emoji', 0x1F3AF: 'target emoji'}
 DATA_URL = re.compile(r'data:font/woff2;base64,([A-Za-z0-9+/=]+)')
 
 
