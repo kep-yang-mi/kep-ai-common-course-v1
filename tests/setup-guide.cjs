@@ -29,7 +29,9 @@ for(let i=0;i<data[key].length;i++){
  check(key+'/'+c.id+' expected screen',text.includes(c.after));
  check(key+'/'+c.id+' stop condition',!c.stop||await page.locator('.stop').count()===1);
  check(key+'/'+c.id+' fits',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- if(c.action)check(key+'/'+c.id+' unavailable placeholder',await page.locator('.placeholder-action button').isDisabled()&&(await page.locator('.placeholder-action button').innerText()).includes('[확인 필요]'));
+ check(key+'/'+c.id+' no review markers',!/\[확인 필요\]|검토용 틀/.test(text));
+ check(key+'/'+c.id+' installation fallback',await page.locator('.context .notice').innerText()==='회사 계정에서 설치가 막혀 있으면 진행자 시연으로 봐요.');
+ if(c.action)check(key+'/'+c.id+' unavailable placeholder',await page.locator('.placeholder-action button').isDisabled()&&(key.endsWith('G')&&c.id==='G1'?(await page.locator('.placeholder-action button').innerText())==='설치 링크 · 12/7 안내 때 열려요':(await page.locator('.placeholder-action button').innerText()).endsWith(' · 준비 중')));
  if(key.endsWith('G'))check(key+'/'+c.id+' no Claude flow',!/atlassian|MCP|위키|토큰 만들기/i.test(text));
  rows.push({key,id:c.id});
  if(i<data[key].length-1)await page.locator('#next').click();
