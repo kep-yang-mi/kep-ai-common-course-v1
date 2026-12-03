@@ -1,0 +1,23 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const assert=require('assert/strict'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const root=path.resolve(__dirname,'../docs'),out=process.env.PARTICIPANT_EVIDENCE||fs.mkdtempSync(path.join(require('os').tmpdir(),'course-v14-'));
+fs.mkdirSync(out,{recursive:true});let count=0;const checks=[],errors=[],external=[];
+const check=(name,pass,detail)=>{checks.push({name,pass,detail});assert.ok(pass,name+' '+JSON.stringify(detail));count++;};
+(async()=>{const b=await chromium.launch({channel:'chrome',headless:true});try{const p=await b.newPage({viewport:{width:1366,height:900}});p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url());});
+await p.goto('file://'+path.join(root,'participant/index.html'));await p.locator('[data-choice=Mac]').click();await p.locator('[data-choice=Claude]').click();await p.locator('#enter').click();await p.waitForSelector('.step-grid');await p.evaluate(()=>CourseTutorial.go('step3/prepare/0'));await p.waitForFunction(()=>document.getElementById('main').dataset.route==='step3/prepare/0');
+check('uvx criterion accepts a version at either installation path',(await p.locator('.criterion').innerText()).includes('경로가 달라도'));
+await p.getByText('설치 안내 펼치기 · 8단계',{exact:true}).click();let text=await p.locator('main').textContent();
+check('Mac actual menu path',text.includes('데스크톱 앱 › 확장 프로그램 › 로컬 MCP 서버 › [구성 편집]'));
+check('Mac settings and quit labels',text.includes('Claude › 설정…')&&text.includes('Claude › Claude 종료'));
+check('old developer settings path absent',!text.includes('개발자 → 설정 편집'));
+check('eight Mac setup rows',await p.locator('.extra tbody tr').count()===8);
+check('no unapproved capture images bundled',await p.locator('main img').count()===0);
+await p.locator('#os').selectOption('Windows');await p.getByText('설치 안내 펼치기 · 8단계',{exact:true}).click();text=await p.locator('main').textContent();check('Windows menu remains pending instead of adopting Mac labels',text.includes('Windows 메뉴 이름은 화면 안내를 준비 중')&&!text.includes('Claude › 설정…'));
+const deck=fs.readFileSync(path.join(root,'deck/index.html'),'utf8');check('private menu/version notes excluded from public deck',!deck.includes('18.19841.1')&&!deck.includes('구성 편집'));
+for(const [width,height]of[[1920,1080],[1366,768],[390,844],[320,640]]){await p.setViewportSize({width,height});await p.goto('file://'+path.join(root,'deck/index.html')+'?capture=1#15');await p.waitForSelector('.slide-15');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(60);const text=await p.locator('.slide').innerText();check('slide15 sends ChatGPT to Codex '+width,text.includes('Codex · Superpowers')&&!text.includes('시연으로 보거나 Claude로'));
+check('slide15 retains three action cards '+width,await p.locator('.practice-step-card').count()===3);
+const layout=await p.evaluate(()=>{const s=document.querySelector('.slide').getBoundingClientRect(),scale=s.width/1920;return{documentOverflow:document.documentElement.scrollWidth>innerWidth,bad:[...document.querySelectorAll('.slide-content *')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).filter(e=>{const r=e.getBoundingClientRect();return r.bottom>s.top+1001*scale||r.right>s.left+1821*scale||r.left<s.left+99*scale}).map(e=>e.textContent.slice(0,80))};});check('slide15 fits safe bounds '+width,!layout.documentOverflow&&!layout.bad.length,layout);
+if(width===1920||width===390)await p.screenshot({path:path.join(out,'deck15-v14-'+width+'.png')});}
+check('no runtime errors',errors.length===0,errors);check('no automatic external requests',external.length===0,external);
+const report={passed:count,checks,errors,external,participantSHA256:crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'participant/index.html'))).digest('hex'),deckSHA256:crypto.createHash('sha256').update(deck).digest('hex')};fs.writeFileSync(path.join(out,'verification-mc-deck.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({passed:count,participantSHA256:report.participantSHA256,deckSHA256:report.deckSHA256}));
+}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
