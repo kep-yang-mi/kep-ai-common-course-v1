@@ -37,6 +37,7 @@ await p.goto('file://'+html+'?presenter=1#1');await p.waitForSelector('.speaker-
 report.checks.attendanceAndRecording=['구글 밋 참석자 목록','이름을 바꾸지','불가피하게','두 회차를 합쳐 12월 18일(금)까지 레인보우'].every(t=>report.notes[0].includes(t));
 report.checks.allNotesPresent=report.notes.every(s=>s.trim().length>0);
 report.checks.certificationNotesSingleSource=report.notes[16]===cfg.publicNotes;
+report.checks.v23NotesAndTerms=report.notes[6].includes('아지트 진단 폼에서 같은 답을 골라 제출')&&report.notes[6].includes('해설은 진행자 가이드에서 함께 봐요.')&&!/답이 채워진|해설은 같은 카드/.test(report.notes[6])&&text(14).includes('프로젝트 · 스킬 · MCP')&&report.notes[13].includes('MCP는 회사 도구에 직접 닿는 연결')&&text(3).includes('원칙이 들어간 내 프로젝트 + 스킬 하나')&&report.notes[18].includes('Step 3까지 못 가신 분')&&report.notes[12].includes('잠시 뒤 시연으로 보여 드리고');
 const raw=fs.readFileSync(html,'utf8');report.checks.noFormStepTotals=base.every(x=>!/[123]\/3/.test(x.text))&&report.notes.every(x=>!/[123]\/3/.test(x));report.checks.noPrivateSource=!/Q\d+ 정답|퀴즈 Q\d|Jamie|진행자용|\[확인 필요|팀장|14:52:00|12월 28일/.test(raw);
 report.checks.noInternalURLs=!/(meet\.google\.com|atlassian\.net|\/Users\/|localhost|127\.0\.0\.1|forms\.gle|docs\.google\.com\/forms)/.test(raw);
 report.checks.fits=report.layout.every(x=>!x.overflow.length);report.checks.handsonFooterClearance=report.layout.filter(x=>x.n===14).every(x=>x.footerGap>=32&&x.helpGap>=15.9);report.checks.minimum24=report.layout.every(x=>x.minFont>=24);report.checks.noErrors=report.errors.length===0;report.checks.offline=report.externalRequests.length===0;

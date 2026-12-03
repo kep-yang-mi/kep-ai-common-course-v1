@@ -15,7 +15,7 @@ const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
  check('OS keyboard choice focuses next question',await p.evaluate(()=>document.activeElement.matches('.bubble h2')));
  await p.screenshot({path:path.join(out,'1366-initial-tool.png'),fullPage:true});check('tool cards have no proposal label',!(await p.locator('.bubble').innerText()).includes('제안'));
  await p.locator('[data-choice=Claude]').click();await p.locator('#enter').click();await p.waitForSelector('.step-grid');
- check('six Steps and persistent optional login',await p.locator('.step-card').count()===6&&await p.locator('.login').isVisible());
+ check('six Steps and overview-only progress',await p.locator('.step-card').count()===6&&await p.locator('header [data-personal]').count()===0&&await p.locator('.hero-ops [data-personal]').isVisible());
  await p.locator('.step-card').nth(2).locator('a').click();await p.waitForSelector('.phase-nav');
  check('all five phases visible and current marked',await p.locator('.phase-nav a').count()===5&&await p.locator('.phase-nav [aria-current=page]').count()===1);
  await p.locator('.phase-nav a').nth(2).click();await p.waitForFunction(()=>document.getElementById('main').dataset.route===location.hash.slice(1)&&location.hash==='#step2/build/0');
@@ -39,7 +39,7 @@ const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
  check('first unanswered focuses question heading',await p.evaluate(()=>document.activeElement.tagName==='H1'));
  for(let n=2;n<=10;n++){await route('step1/build/'+n);await p.locator('.answer input').nth((n-1)%4).check();}
  await route('step1/build/11');check('complete quiz review retains all ten',await p.locator('.quiz-summary li').count()===10&&(await p.locator('.quiz-summary h2').innerText()).includes('10/10 응답'));
- await p.locator('[data-personal=quiz]').click();check('submission requires optional company login and no URL exposed',await p.locator('dialog').isVisible()&&await p.locator('#personal-link').isHidden()&&(await p.locator('#personal-note').innerText()).includes('아지트 안내 글'));
+ await p.locator('a[href="#finish/verify/0"]').click();await p.waitForSelector('.quiz-handoff');await p.locator('[data-personal=quiz]').click();check('submission notice has no private URL exposed',await p.locator('dialog').isVisible()&&await p.locator('#personal-link').isHidden()&&(await p.locator('#personal-note').innerText()).includes('아지트 안내 글'));
  await p.keyboard.press('Escape');check('Escape returns focus to submit opener',await p.evaluate(()=>document.activeElement.dataset.personal==='quiz'));
  check('mission handoff contains no free text',await p.evaluate(()=>CourseTutorial.submissionParams('mission')==='step=mission'));
  await route('step3/build/0');await p.locator('#tool').selectOption('ChatGPT');check('ChatGPT has dedicated Codex build screens',await p.locator('h1').count()===1);await route('step3/build/99');check('ChatGPT reaches setup guide entry instead of publishing',!(await p.locator('h1').innerText()).includes('게시')&&(await p.locator('.eyebrow').last().innerText()).includes('2/2')&&await p.locator('a[href*="../setup/index.html"]').count()===1);

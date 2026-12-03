@@ -92,7 +92,7 @@ check(type+' noopener',await guide.evaluate(()=>window.opener===null));
 await guide.locator('#test-card').click();
 await guide.locator('#back-course').waitFor();
 check(type+' original tab instruction',await guide.locator('.notice').last().isVisible()&&(await guide.locator('.notice').last().innerText()).includes('원래 참여자'));
-await guide.locator('#back-course').click();await guide.waitForURL('**/participant/index.html?setup='+type+'#step3/build/0');
+await guide.locator('#back-course').click();await guide.waitForURL(u=>u.pathname.endsWith('/participant/index.html')&&u.searchParams.get('os')===os&&u.searchParams.get('tool')===tool&&u.hash==='#step3/build/0');
 check(type+' return environment',await guide.evaluate(()=>CourseTutorial.state().type)===type);
 check(type+' original progress unchanged after fresh link',await integration.locator('.confirm [data-check]').isChecked());
 await guide.close();

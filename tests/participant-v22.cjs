@@ -105,7 +105,7 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
           await p.locator('.badge-card img').scrollIntoViewIfNeeded();
           const badge = await p.locator('.badge-card img').evaluate(e => ({loaded:e.complete&&e.naturalWidth>0,width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}));
           check('badge loads at readable size ' + width, badge.loaded && badge.width >= 150 && badge.height >= 150);
-          check('progress is prose without CTA ' + width, await p.locator('main [data-personal]').count() === 0);
+          check('progress action is confined to finish ' + width, await p.locator('header [data-personal]').count() === 0 && await p.locator('main [data-personal=progress]').count() === 1 && await p.locator('.quiz-handoff').count() === 1);
         }
         if(route.startsWith('finish/')) {
           await p.locator('h1').focus();
@@ -117,6 +117,8 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
       await go('step1/build/1');
       await p.locator('.quiz-question input').first().check();
       await go('step1/build/11');
+      await p.locator('a[href="#finish/verify/0"]').click();
+      await p.waitForSelector('.quiz-handoff');
       let popups = 0;
       const notePopup = () => { popups++; };
       context.on('page', notePopup);

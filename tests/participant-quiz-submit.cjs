@@ -25,7 +25,11 @@ const source = path.resolve(process.env.PARTICIPANT_HTML || path.join(__dirname,
     assert.match(await page.locator('.quiz-summary h2').innerText(), /0\/10 응답, 10문항 미응답/);
     assert.equal(await page.locator('.quiz-summary li').count(), 10);
     assert.equal(await page.locator('[data-personal="quiz"]').count(), 0, 'empty quiz hides submission');
+    assert.equal(await page.locator('a[href="#finish/verify/0"]').count(),1);
+    await page.locator('a[href="#finish/verify/0"]').click();await settled('finish/verify/0');
     assert.match(await page.locator('.quiz-empty').innerText(), /답을 하나 이상 고르면 제출 버튼이 보여요/);
+    assert.equal(await page.locator('[data-personal="quiz"]').count(),0);
+    await go('step1/build/11');
     assert.equal(await page.locator('#personal-dialog').isVisible(), false, 'empty quiz must not claim submission');
     await page.locator('#first-unanswered').click();
     await settled('step1/build/1');
@@ -34,9 +38,13 @@ const source = path.resolve(process.env.PARTICIPANT_HTML || path.join(__dirname,
     await page.locator('input[name=q8][value="2"]').check();
     await go('step1/build/11');
     assert.match(await page.locator('.quiz-summary h2').innerText(), /2\/10 응답, 8문항 미응답/);
-    assert.equal(await page.locator('[data-personal="quiz"]').isVisible(), true);
+    assert.equal(await page.locator('[data-personal="quiz"]').count(),0);
+    await page.locator('a[href="#finish/verify/0"]').click();await settled('finish/verify/0');
+    assert.match(await page.locator('.quiz-handoff .quiz-count').innerText(),/2\/10 응답/);
+    assert.equal(await page.locator('[data-personal="quiz"]').isVisible(),true);
     assert.match(await page.locator('.quiz-submission-note').innerText(), /같은 답을 골라 \[제출\]까지/);
     assert.equal(await page.locator('[data-personal="quiz"]').innerText(), '진단 폼 제출 안내');
+    await go('step1/build/11');
     assert.match(await page.locator('.quiz-summary li').first().innerText(), /Q1 · ①/);
     await page.locator('#first-unanswered').click();
     await settled('step1/build/2');
@@ -55,6 +63,7 @@ const source = path.resolve(process.env.PARTICIPANT_HTML || path.join(__dirname,
     assert.equal(await page.locator('#first-unanswered').count(), 0);
     assert.equal(await page.locator('.quiz-summary li').count(), 10);
     assert.ok((await page.locator('.quiz-summary li').allInnerTexts()).every(t => t.includes('③')));
+    await page.locator('a[href="#finish/verify/0"]').click();await settled('finish/verify/0');
     await page.locator('[data-personal="quiz"]').click();
     assert.equal(await page.locator('#personal-dialog').isVisible(), true);
     assert.equal(await page.locator('#personal-title').innerText(), '아지트에서 진단 폼을 열어 제출해 주세요');
@@ -69,17 +78,17 @@ const source = path.resolve(process.env.PARTICIPANT_HTML || path.join(__dirname,
     }
     const beforeReload = await page.evaluate(() => ({os:CourseTutorial.state().os,tool:CourseTutorial.state().tool,hash:location.hash}));
     await page.reload();
-    await settled('step1/build/11');
+    await settled('finish/verify/0');
     assert.equal(await page.locator('.quiz-question input:checked').count(), 0);
     assert.equal(await page.locator('#personal-dialog').isVisible(), false);
     assert.equal(await page.evaluate(before => CourseTutorial.state().os===before.os&&CourseTutorial.state().tool===before.tool&&location.hash===before.hash&&Object.values(CourseTutorial.state().checks).every(x=>x.length===0),beforeReload),true);
-    assert.match(await page.locator('.quiz-summary h2').innerText(), /0\/10 응답, 10문항 미응답/);
+    assert.match(await page.locator('.quiz-handoff .quiz-count').innerText(),/0\/10 응답/);
     assert.equal(await page.locator('[data-personal="quiz"]').count(), 0);
     assert.equal(await page.locator('.explanation').count(), 0);
     assert.ok(!/정답:|해설:|\bPilot\b|localStorage|sessionStorage|indexedDB|sendBeacon|XMLHttpRequest|fetch\(/i.test(fs.readFileSync(source, 'utf8')));
     assert.ok(requests.every(u => u.startsWith('file:') || u.startsWith('data:')), 'page must not request external resources');
     assert.deepEqual(errors, []);
-    console.log('PASS v2.1 quiz: empty, partial, complete, summary, edit, first unanswered, login notice, reload, public boundary, three widths');
+    console.log('PASS v2.1 quiz: empty, partial, complete, summary, edit, first unanswered, finish-only submission notice, reload, public boundary, three widths');
   } finally {
     await browser.close();
   }
