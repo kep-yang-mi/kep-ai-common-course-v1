@@ -22,7 +22,7 @@ AXS TF는 크루 여러분이 AI 도구를 업무에 더 잘 쓰실 수 있도�
  : 7층 유니버스 회의실 또는 온라인(구글 밋)
  : 12/10(목) 구글 밋 meet.google.com/nrz-prfi-jwf
  : 12/17(목) 구글 밋 meet.google.com/vju-huyg-ufh
- 👉 [참가 신청 구글 폼 바로가기] https://forms.gle/jX4mzBLDa2SHLwMbA (두 회차 공통 신청 마감: 12월 8일(화) 23:59)
+ 👉 [참가 신청 구글 폼 바로가기] https://docs.google.com/forms/d/e/1FAIpQLSc7qy6NEBLjGVD8TnrxPFHf181U8iw-o0YgxxdzGcMzviTwJw/viewform (두 회차 공통 신청 마감: 12월 8일(화) 23:59)
 ✔ 캘린더 등록 (참가 신청은 구글 폼으로 해 주세요)
  : 12/10(목) (캘린더 등록 링크는 사내 게시판 공지 참고)
  : 12/17(목) (캘린더 등록 링크는 사내 게시판 공지 참고)
