@@ -11,6 +11,8 @@ server=http.createServer((req,res)=>{try{const file=path.join(root,new URL(req.u
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 browser=await chromium.launch({channel:'chrome',headless:true});
 const page=await browser.newPage({viewport:{width:1366,height:1000},reducedMotion:'reduce'});
+const installURL='https://chatgpt.com/download/';
+await page.context().route(installURL,r=>r.fulfill({status:200,contentType:'text/html',body:'<title>Official download link test</title>'}));
 page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&r.url()!==origin+'/setup/index.html')network.push(r.url());});
 if(process.env.SETUP_VERIFY!=='links'){
 await page.goto(origin+'/setup/index.html');await page.locator('[data-env]').first().waitFor();
@@ -30,8 +32,11 @@ for(let i=0;i<data[key].length;i++){
  check(key+'/'+c.id+' stop condition',!c.stop||await page.locator('.stop').count()===1);
  check(key+'/'+c.id+' fits',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  check(key+'/'+c.id+' no review markers',!/\[확인 필요\]|검토용 틀/.test(text));
- check(key+'/'+c.id+' installation fallback',await page.locator('.context .notice').innerText()==='회사 계정에서 설치가 막혀 있으면 진행자 시연으로 봐요.');
- if(c.action)check(key+'/'+c.id+' unavailable placeholder',await page.locator('.placeholder-action button').isDisabled()&&(key.endsWith('G')&&c.id==='G1'?(await page.locator('.placeholder-action button').innerText())==='설치 링크 · 12/7 안내 때 열려요':(await page.locator('.placeholder-action button').innerText()).endsWith(' · 준비 중')));
+ check(key+'/'+c.id+' installation fallback',await page.locator('.context .notice').innerText()===(key.endsWith('G')?'회사 계정에서 Codex와 Superpowers를 쓸 수 있어요. 설치가 막히면 진행자 시연으로 봐요.':'회사 계정에서 설치가 막혀 있으면 진행자 시연으로 봐요.'));
+ if(c.action&&key.endsWith('G')&&c.id==='G1'){
+  const link=page.locator('.placeholder-action a');check(key+' official download link',await link.getAttribute('href')===installURL&&await link.getAttribute('target')==='_blank'&&(await link.getAttribute('rel')).includes('noopener')&&await link.isEnabled());
+  const [popup]=await Promise.all([page.waitForEvent('popup'),link.click()]);await popup.waitForLoadState();check(key+' download opens safely',popup.url()===installURL&&await popup.evaluate(()=>window.opener===null));await popup.close();
+ }else if(c.action)check(key+'/'+c.id+' unavailable placeholder',await page.locator('.placeholder-action button').isDisabled()&&(await page.locator('.placeholder-action button').innerText()).endsWith(' · 준비 중'));
  if(key.endsWith('G'))check(key+'/'+c.id+' no Claude flow',!/atlassian|MCP|위키|토큰 만들기/i.test(text));
  rows.push({key,id:c.id});
  if(i<data[key].length-1)await page.locator('#next').click();
@@ -56,7 +61,7 @@ await page.goto(origin+'/setup/index.html#WC/W0');check('manual default',await p
 await page.locator('#script-branch summary').click();await page.locator('#switch-branch').click();await page.waitForURL('**#WC-S/W0');await page.locator('#next').click();await page.waitForURL('**#WC-S/S1');
 check('script no file URL',await page.locator('a[download]').count()===0);
 await page.screenshot({path:path.join(out,'WC-S1-1366.png'),fullPage:true});
-for(const [key,id]of [['MC','M10'],['WC','H6'],['MG','G7'],['WG','G1']]){
+for(const [key,id]of [['MC','M10'],['WC','H6'],['MG','G7'],['MG','G1'],['WG','G1']]){
 await page.goto(origin+'/setup/index.html#'+key+'/'+id);await page.setViewportSize({width:390,height:844});
 await page.screenshot({path:path.join(out,key+'-'+id+'-390.png'),fullPage:true});
 check(key+' mobile no overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -92,7 +97,8 @@ check(type+' return environment',await guide.evaluate(()=>CourseTutorial.state()
 check(type+' original progress unchanged after fresh link',await integration.locator('.confirm [data-check]').isChecked());
 await guide.close();
 }
-check('no executable command payloads',!/curl\s|winget\s|brew install|navigator.clipboard|mcp-atlassian|https?:\/\//.test(html));
+check('no executable command payloads',!/curl\s|winget\s|brew install|navigator.clipboard|mcp-atlassian/.test(html));
+check('only verified public download URL',(html.match(/https?:\/\/[^"'<>`\s]+/g)||[]).every(u=>u===installURL));
 check('participant revision has no role name',!/planner|designer|developer|by pm/i.test(await integration.evaluate(()=>CourseTutorial.revision)));
 const result={sha256:crypto.createHash('sha256').update(html).digest('hex'),checks:checks.length,checkNames:checks,visited:rows,errors,guideExtraHttpRequests:network};
 fs.writeFileSync(path.join(out,process.env.SETUP_VERIFY==='links'?'verification-links.json':'verification.json'),JSON.stringify(result,null,2));console.log(JSON.stringify({checks:checks.length,cards:rows.length,errors,guideExtraHttpRequests:network,sha256:result.sha256}));

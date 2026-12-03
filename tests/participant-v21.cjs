@@ -20,7 +20,8 @@ const browser=await chromium.launch({channel:'chrome',headless:true});try{
    rows.push({os,route:r,width,scroll:info.scroll,checkedForWiki:!r.startsWith('step1/')});seen++;
    if(r.startsWith('step3/'))step3.push(r);
    if(r==='step3/build/0')check(os+' baseline precedes install',(await p.locator('h1').innerText()).includes('설치 전에'));
-   if(r==='step3/build/1'){check(os+' installation fallback before guide',(await p.locator('main').textContent()).includes('회사 계정에서 설치가 막혀 있으면 진행자 시연으로 봐요.'));check(os+' install guide opens safely',await p.locator('a[href*="../setup/index.html"]').getAttribute('target')==='_blank'&&await p.locator('a[href*="../setup/index.html"]').getAttribute('rel')==='noopener');}
+   if(r==='step3/prepare/0'||r==='step3/build/1')check(os+' approved installation notice '+r,(await p.locator('main').textContent()).includes('회사 계정에서 Codex와 Superpowers를 쓸 수 있어요. 설치가 막히면 진행자 시연으로 봐요.'));
+   if(r==='step3/build/1'){check(os+' install guide opens safely',await p.locator('a[href*="../setup/index.html"]').getAttribute('target')==='_blank'&&await p.locator('a[href*="../setup/index.html"]').getAttribute('rel')==='noopener');}
    if(r==='step3/verify/3'){check(os+' experiment correct totals',info.text.includes('329,000')&&info.text.includes('83,000')&&info.text.includes('32,000'));check(os+' eight diagnoses',await p.locator('.diagnostics details').count()===8);}
    if(os==='Windows'&&r==='step3/overview/0')await p.screenshot({path:path.join(out,'WG-step3-effects-1366.png'),fullPage:true});
    if(os==='Mac'&&r==='step3/build/1'){check('MG setup route',(await p.locator('a[href*="../setup/index.html"]').getAttribute('href')).endsWith('#MG/G1'));await p.screenshot({path:path.join(out,'MG-step3-setup-link-390.png'),fullPage:true});}
