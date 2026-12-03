@@ -1,0 +1,43 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const work=path.resolve(__dirname,'..'),html=process.env.DECK_HTML||path.join(work,'docs/deck/index.html'),evidence=process.env.DECK_EVIDENCE||fs.mkdtempSync(path.join(require('os').tmpdir(),'deck-v15-'));fs.mkdirSync(evidence,{recursive:true});
+const report={checks:{},layout:[],errors:[],externalRequests:[],notes:[],sha256:crypto.createHash('sha256').update(fs.readFileSync(html)).digest('hex')};
+const settle=async p=>{await p.evaluate(()=>document.fonts.ready);await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))};
+const go=async(p,n)=>{await p.evaluate(n=>location.hash=String(n),n);await p.waitForSelector('.slide-'+n);await settle(p)};
+function measure(){
+ const slide=document.querySelector('.slide'),sr=slide.getBoundingClientRect(),scale=sr.width/1920,overflow=[];
+ const es=[...slide.querySelectorAll('.slide-content *, .title-block h2')].filter(e=>getComputedStyle(e).visibility!=='hidden'&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()));
+ for(const e of es){const card=e.closest('.practice-step-card,.install-routes .panel'),cr=card?.getBoundingClientRect();for(const node of [...e.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim())){const r=document.createRange();r.selectNodeContents(node);for(const b of r.getClientRects()){if(b.bottom>sr.top+1001*scale||b.right>sr.left+1821*scale||b.left<sr.left+99*scale||cr&&(b.bottom>cr.bottom-scale||b.right>cr.right-scale||b.left<cr.left+scale)){overflow.push({text:node.textContent,bottom:(b.bottom-sr.top)/scale,right:(b.right-sr.left)/scale});break}}}}
+ return{n:Number(location.hash.slice(1)),viewport:innerWidth,theme:document.querySelector('.deck-app').dataset.deckTheme,mode:document.documentElement.dataset.theme,text:slide.innerText,minFont:Math.min(...es.map(e=>parseFloat(getComputedStyle(e).fontSize))),overflow};
+}
+(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{
+const c=await browser.newContext({viewport:{width:1920,height:1080},offline:true});c.on('page',p=>{p.on('pageerror',e=>report.errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))report.externalRequests.push(r.url())})});
+const p=await c.newPage();await p.goto('file://'+html+'?capture=1#1');await p.waitForSelector('.slide');
+for(let n=1;n<=19;n++){await go(p,n);report.layout.push(await p.evaluate(measure));if([1,7,14,15,17].includes(n))await p.screenshot({path:path.join(evidence,`after-${String(n).padStart(2,'0')}-1920.png`)});}
+for(const [width,height]of[[1366,768],[390,844],[320,640]]){await p.setViewportSize({width,height});for(const n of [1,2,7,14,15,16,17,18,19]){await go(p,n);report.layout.push(await p.evaluate(measure));if(width===1366&&[1,7,14,15,17].includes(n))await p.screenshot({path:path.join(evidence,`after-${n}-1366.png`)});}report.checks['viewport'+width]=await p.evaluate(()=>document.documentElement.scrollWidth===innerWidth)}
+await p.setViewportSize({width:1920,height:1080});
+for(const keys of [['t'],['d'],['t']]){for(const k of keys)await p.keyboard.press(k);for(const n of [1,2,7,14,15,16,17,19]){await go(p,n);report.layout.push(await p.evaluate(measure));}}await p.keyboard.press('d');
+const base=report.layout.slice(0,19),text=n=>base[n-1].text;
+report.checks.slides19=base.length===19;
+report.checks.quizSubmission=['구글폼으로 제출','진단용이라 수료와 관계없어요','진단용이에요. 선택이며 수료와 무관해요.'].every(t=>text(7).includes(t));
+report.checks.timeline=['14:30','14:55','함께 설치','온라인 출석','이름 그대로 입장'].every(t=>text(2).includes(t));
+report.checks.A=['rules.md','지침 넣고 저장','같은 원칙을 스킬로','확인 질문','확인 질문 2·3과 더 해보기는 15:00 이후에'].every(t=>text(14).includes(t));
+report.checks.B=['M1~M12','S1~S5','H1~H10','G1~G8','M12 · S5 · H10 · G8','더 누르지 말고','비밀번호·토큰','진행자 시연','15:00 개별 실습'].every(t=>text(15).includes(t));
+report.checks.mission=['2개 중 1개','구글폼 제출','12월 30일'].every(t=>text(16).includes(t));
+report.checks.closing=['12월 18일(금)까지 레인보우','확인 질문 2·3','설치 마무리','〔Claude〕','〔ChatGPT〕','내 진행 보기'].every(t=>text(19).includes(t));
+const cfg=await p.evaluate(()=>JSON.parse(document.querySelector('#deck-certification-copy').textContent));
+report.checks.certificationConfirmed=cfg.status==='confirmed'&&cfg.groups.length===2&&['핸즈온 결과 + 미션 제출로 뱃지','실습 화면 1장 + 체크리스트','진단 퀴즈는 선택이에요. 수료 조건이 아니에요'].every(t=>text(17).includes(t))&&!text(17).includes('3/3')&&!text(17).includes('핸즈온 세션 참석');
+await go(p,17);report.checks.badgeLoaded=await p.locator('.badge-art').evaluate(e=>e.complete&&e.naturalWidth===1024&&e.alt.includes('육각형'));
+report.checks.embeddedBadgeMatches=crypto.createHash('sha256').update(Buffer.from(await p.locator('.badge-art').evaluate(e=>e.src.split(',')[1]),'base64')).digest('hex')==='6e028fe23ae3a6de0848b1b629c6603119d3934b2469888581e0dca4dcb7090b';
+await p.keyboard.press('h');report.checks.badgeVisibleWithHidePending=await p.locator('.badge-art').evaluate(e=>getComputedStyle(e).visibility==='visible');await p.keyboard.press('h');
+await p.keyboard.press('Home');await p.waitForSelector('.slide-1');await p.keyboard.press('End');await p.waitForSelector('.slide-19');report.checks.boundaries=true;
+const pp=c.waitForEvent('page');await p.keyboard.press('s');const notes=await pp;await notes.waitForSelector('.speaker-notes');await p.keyboard.press('ArrowLeft');await notes.waitForFunction(()=>location.hash==='#18');await notes.getByRole('button',{name:'다음 →'}).click();await p.waitForSelector('.slide-19');report.checks.notesSync=true;await notes.close();
+await p.goto('file://'+html+'?presenter=1#1');await p.waitForSelector('.speaker-notes');for(let n=1;n<=19;n++){await p.evaluate(n=>location.hash=String(n),n);await p.waitForFunction(n=>document.querySelector('.presenter h1')?.textContent.startsWith(n+'.'),n);report.notes.push(await p.locator('.speaker-notes>div').innerText());}
+report.checks.attendanceAndRecording=['구글 밋 참석자 목록','이름을 바꾸지','불가피하게','두 회차를 합쳐 12월 18일(금)까지 레인보우'].every(t=>report.notes[0].includes(t));
+report.checks.allNotesPresent=report.notes.every(s=>s.trim().length>0);
+report.checks.certificationNotesSingleSource=report.notes[16]===cfg.publicNotes;
+const raw=fs.readFileSync(html,'utf8');report.checks.noFormStepTotals=base.every(x=>!/[123]\/3/.test(x.text))&&report.notes.every(x=>!/[123]\/3/.test(x));report.checks.noPrivateSource=!/Q\d+ 정답|퀴즈 Q\d|Jamie|진행자용|\[확인 필요|팀장|14:52:00|12월 28일/.test(raw);
+report.checks.noInternalURLs=!/(meet\.google\.com|atlassian\.net|\/Users\/|localhost|127\.0\.0\.1|forms\.gle|docs\.google\.com\/forms)/.test(raw);
+report.checks.fits=report.layout.every(x=>!x.overflow.length);report.checks.minimum24=report.layout.every(x=>x.minFont>=24);report.checks.noErrors=report.errors.length===0;report.checks.offline=report.externalRequests.length===0;
+fs.writeFileSync(path.join(evidence,'verification.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({passed:Object.values(report.checks).filter(Boolean).length,failed:Object.entries(report.checks).filter(([,v])=>!v).map(([k])=>k),layoutCases:report.layout.length,overflows:report.layout.filter(x=>x.overflow.length).map(x=>({n:x.n,viewport:x.viewport,overflow:x.overflow})),errors:report.errors,sha256:report.sha256},null,2));if(Object.values(report.checks).some(v=>!v))process.exitCode=1;
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
