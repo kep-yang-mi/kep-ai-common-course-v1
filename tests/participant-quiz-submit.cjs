@@ -24,14 +24,18 @@ const source = path.resolve(process.env.PARTICIPANT_HTML || path.join(__dirname,
     await go('step1/build/11');
     assert.match(await page.locator('.quiz-summary h2').innerText(), /0\/10 응답, 10문항 미응답/);
     assert.equal(await page.locator('.quiz-summary li').count(), 10);
-    await page.locator('[data-personal="quiz"]').click();
-    await settled('step1/build/1');
+    assert.equal(await page.locator('[data-personal="quiz"]').count(), 0, 'empty quiz hides submission');
+    assert.match(await page.locator('.quiz-empty').innerText(), /답을 하나 이상 고르면 제출 버튼이 보여요/);
     assert.equal(await page.locator('#personal-dialog').isVisible(), false, 'empty quiz must not claim submission');
+    await page.locator('#first-unanswered').click();
+    await settled('step1/build/1');
     await page.locator('input[name=q1][value="1"]').check();
     await go('step1/build/8');
     await page.locator('input[name=q8][value="2"]').check();
     await go('step1/build/11');
     assert.match(await page.locator('.quiz-summary h2').innerText(), /2\/10 응답, 8문항 미응답/);
+    assert.equal(await page.locator('[data-personal="quiz"]').isVisible(), true);
+    assert.match(await page.locator('.quiz-submission-note').innerText(), /폼에서 \[제출\]까지 눌러야/);
     assert.match(await page.locator('.quiz-summary li').first().innerText(), /Q1 · ①/);
     await page.locator('#first-unanswered').click();
     await settled('step1/build/2');
@@ -53,7 +57,7 @@ const source = path.resolve(process.env.PARTICIPANT_HTML || path.join(__dirname,
     await page.locator('[data-personal="quiz"]').click();
     assert.equal(await page.locator('#personal-dialog').isVisible(), true);
     assert.match(await page.locator('#personal-title').innerText(), /회사 계정으로 로그인/);
-    assert.match(await page.locator('#personal-note').innerText(), /QR·채팅/);
+    assert.match(await page.locator('#personal-note').innerText(), /아지트 안내 글/);
     assert.equal(await page.locator('#personal-link').isHidden(), true);
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.dataset.personal), 'quiz');
@@ -68,6 +72,7 @@ const source = path.resolve(process.env.PARTICIPANT_HTML || path.join(__dirname,
     await page.locator('[data-choice="Claude"]').click();
     await settled('step1/build/11');
     assert.match(await page.locator('.quiz-summary h2').innerText(), /0\/10 응답, 10문항 미응답/);
+    assert.equal(await page.locator('[data-personal="quiz"]').count(), 0);
     assert.equal(await page.locator('.explanation').count(), 0);
     assert.ok(!/정답:|해설:|\bPilot\b|localStorage|sessionStorage|indexedDB|sendBeacon|XMLHttpRequest|fetch\(/i.test(fs.readFileSync(source, 'utf8')));
     assert.ok(requests.every(u => u.startsWith('file:') || u.startsWith('data:')), 'page must not request external resources');
