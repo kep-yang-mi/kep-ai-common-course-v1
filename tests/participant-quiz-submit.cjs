@@ -67,12 +67,12 @@ const source = path.resolve(process.env.PARTICIPANT_HTML || path.join(__dirname,
       await page.setViewportSize({width, height: 900});
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `overflow at ${width}`);
     }
+    const beforeReload = await page.evaluate(() => ({os:CourseTutorial.state().os,tool:CourseTutorial.state().tool,hash:location.hash}));
     await page.reload();
+    await settled('step1/build/11');
     assert.equal(await page.locator('.quiz-question input:checked').count(), 0);
     assert.equal(await page.locator('#personal-dialog').isVisible(), false);
-    await page.locator('[data-choice="Windows"]').click();
-    await page.locator('[data-choice="Claude"]').click();
-    await settled('step1/build/11');
+    assert.equal(await page.evaluate(before => CourseTutorial.state().os===before.os&&CourseTutorial.state().tool===before.tool&&location.hash===before.hash&&Object.values(CourseTutorial.state().checks).every(x=>x.length===0),beforeReload),true);
     assert.match(await page.locator('.quiz-summary h2').innerText(), /0\/10 응답, 10문항 미응답/);
     assert.equal(await page.locator('[data-personal="quiz"]').count(), 0);
     assert.equal(await page.locator('.explanation').count(), 0);
