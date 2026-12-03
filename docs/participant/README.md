@@ -15,3 +15,7 @@ Step 3은 Claude의 초안 작성 실습과 ChatGPT의 Codex Superpowers 실습�
 `tests/participant-v2.cjs`는 Playwright로 실제 환경 선택, 단계 이동, 체크 보존, 퀴즈 응답·선택 요약, 제출 파라미터, 파일 내려받기, 모바일 배치와 초점을 검사합니다. `tests/participant-v21.cjs`는 ChatGPT의 두 OS 경로 전체와 320px 배치, 접힌 내용의 도구 분리, 설치 전·후 실험 순서, 움직임 줄이기 설정의 카페 시작 클릭을 검사합니다. Playwright가 설치된 환경에서 실행합니다. 별도 경로를 사용할 때는 `PLAYWRIGHT_MODULE`로 모듈 위치를 지정할 수 있습니다. 결과와 캡처는 임시 폴더에 남습니다.
 
 회사 계정의 실제 도구 응답·메뉴·캡처, Claude의 초안 지원, 나만의 페이지 로그인·저장, 설문 링크는 별도 확인 대상입니다. Superpowers 설치 허용·회사 승인 여부, 실제 전역 파일 경로·권한과 스킬 호출·효과는 실습 환경에서 확인해야 합니다. 공개 글 예시는 게시 전에 원문과 대조해야 합니다. Step 4의 제목은 자격증 준비를 위한 학습 실습을 뜻하며 시험 범위나 합격 점수를 제공하지 않습니다.
+
+상단의 로그인 버튼과 환경 선택은 14px·400, 높이 44px로 맞춥니다. `tests/participant-topbar.cjs`는 1366/390/320에서 글꼴·정렬·줄바꿈과 진행 열기 동작을 검사합니다.
+
+`tests/font-coverage.py`는 정적 HTML·JSON·동적 템플릿·CSS·문자 참조를 포함한 문자 집합과 실제 WOFF2의 cmap을 대조합니다. `fonttools[woff]` 환경에서 `python tests/font-coverage.py`로 실행하며, 가이드북이 있으면 내장 글꼴도 검사합니다. 체크박스·손·전구 기호는 원본 Pretendard에 없는 아이콘/이모지여서 시스템 fallback으로 명시합니다. 나머지 문자가 빠지면 실패합니다.
