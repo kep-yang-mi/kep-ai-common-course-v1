@@ -21,6 +21,7 @@ const expected='---\nname: course-ai-rules\ndescription: 업무를 도울 때 �
   check('no upload page overflow '+width+os+tool,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.evaluate(()=>CourseTutorial.go('step2/prepare/0'));await p.waitForFunction(()=>document.querySelector('main').dataset.route==='step2/prepare/0');
   check('no menu capture placeholders '+width+os+tool,!/\[메뉴\s*:|\[확인 필요/.test(await p.locator('main').innerText()));
+  check('upload table row only for supported Claude flow '+width+os+tool,await p.locator('.prose table tbody tr').count()===(tool==='Claude'?3:2));
   check('concept page no overflow '+width+os+tool,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.close();
  }
  check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,screens:24,errors}));
