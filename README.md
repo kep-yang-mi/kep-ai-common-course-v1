@@ -14,6 +14,8 @@
 | `handson/quiz.md` | 학습 목표 퀴즈 10문항(Phase 1 진단) |
 | `design/` | 핸즈온 페이지 와이어프레임(`wireframe-v2.png`)과 수료인증뱃지 컬렉션 와이어프레임(`badge-v2-wireframe.png`) |
 | `site/axs-tf-kit.html` | AXS TF 공유용 공통과정 진행 키트 v0.2 — 과정 개요·당일 시간표·실습 단계 상세·테이크아웃 미션·사전 준비 체크리스트·[확인 필요] 모음을 한 페이지에 정리. 공개 전 [확인 필요] 표시가 남아 있음 |
+| `apps-script/` | 참여자 페이지를 회사 구글 계정 로그인으로 여는 Apps Script 웹앱(`appsscript.json`·`Code.gs`·`index.html`)과 배포 절차(`README.md`) |
+| `scripts/build_apps_script.py` | `docs/participant/index.html`로 `apps-script/index.html`을 다시 만드는 스크립트 |
 
 ## 판
 
