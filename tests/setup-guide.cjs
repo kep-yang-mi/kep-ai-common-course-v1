@@ -36,7 +36,8 @@ for(let i=0;i<data[key].length;i++){
  if(c.action&&key.endsWith('G')&&c.id==='G1'){
   const link=page.locator('.placeholder-action a');check(key+' official download link',await link.getAttribute('href')===installURL&&await link.getAttribute('target')==='_blank'&&(await link.getAttribute('rel')).includes('noopener')&&await link.isEnabled());
   const [popup]=await Promise.all([page.waitForEvent('popup'),link.click()]);await popup.waitForLoadState();check(key+' download opens safely',popup.url()===installURL&&await popup.evaluate(()=>window.opener===null));await popup.close();
- }else if(c.action)check(key+'/'+c.id+' unavailable placeholder',await page.locator('.placeholder-action button').isDisabled()&&(await page.locator('.placeholder-action button').innerText()).endsWith(' · 준비 중'));
+ }else if(c.config)check(key+'/'+c.id+' verified readonly config copy',await page.locator('[data-copy-config]').isEnabled());
+ else if(c.action)check(key+'/'+c.id+' unavailable placeholder',await page.locator('.placeholder-action button').isDisabled()&&(await page.locator('.placeholder-action button').innerText()).endsWith(' · 준비 중'));
  if(key.endsWith('G'))check(key+'/'+c.id+' no Claude flow',!/atlassian|MCP|위키|토큰 만들기/i.test(text));
  rows.push({key,id:c.id});
  if(i<data[key].length-1)await page.locator('#next').click();
@@ -97,7 +98,8 @@ check(type+' return environment',await guide.evaluate(()=>CourseTutorial.state()
 check(type+' original progress unchanged after fresh link',await integration.locator('.confirm [data-check]').isChecked());
 await guide.close();
 }
-check('no executable command payloads',!/curl\s|winget\s|brew install|navigator.clipboard|mcp-atlassian/.test(html));
+check('no unattended installation commands',!/curl\s|winget\s|brew install/.test(html));
+check('readonly config only on verified cards',Object.entries(data).flatMap(([key,list])=>list.filter(c=>c.config).map(c=>key+'/'+c.id)).sort().join(',')==='MC/M10,WC/H8');
 check('only verified public download URL',(html.match(/https?:\/\/[^"'<>`\s]+/g)||[]).every(u=>u===installURL));
 check('participant revision has no role name',!/planner|designer|developer|by pm/i.test(await integration.evaluate(()=>CourseTutorial.revision)));
 const result={sha256:crypto.createHash('sha256').update(html).digest('hex'),checks:checks.length,checkNames:checks,visited:rows,errors,guideExtraHttpRequests:network};

@@ -27,14 +27,14 @@ const browser=await chromium.launch({channel:'chrome',headless:true});try{
    if(os==='Mac'&&r==='step3/build/1'){check('MG setup route',(await p.locator('a[href*="../setup/index.html"]').getAttribute('href')).endsWith('#MG/G1'));await p.screenshot({path:path.join(out,'MG-step3-setup-link-390.png'),fullPage:true});}
    await p.locator('#next').click();await p.waitForTimeout(15);if(seen>90)throw Error('navigation did not end');
   }
-  check(os+' traverses 61 screens',seen===61);check(os+' Step3 has 9 screens',step3.length===9);
+  check(os+' traverses 51 screens after ten retired diagnostic questions are removed',seen===51);check(os+' Step3 has 9 screens',step3.length===9);
   const s3=step3.filter(r=>r.startsWith('step3/build/'));check(os+' baseline precedes setup entry',s3.join(',')==='step3/build/0,step3/build/1');
   await p.close();
  }
  const p=await browser.newPage({viewport:{width:320,height:640}});await p.goto(origin+'/index.html');await p.locator('[data-choice=Windows]').click();await p.locator('[data-choice=ChatGPT]').click();await p.locator('#enter').click();await p.waitForSelector('.step-grid');
  for(const r of ['overview','step3/prepare/0','step3/overview/0','step3/build/1','step3/verify/3','step4/prepare/0']){await p.evaluate(r=>CourseTutorial.go(r),r);await p.waitForFunction(r=>document.getElementById('main').dataset.route===r,r);check('320 overflow '+r,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));check('320 no wiki '+r,!forbidden.test(await p.locator('main').textContent()));}
  await p.locator('#tool').selectOption('Claude');await p.evaluate(()=>CourseTutorial.go('step3/verify/0'));await p.waitForFunction(()=>document.getElementById('main').dataset.route==='step3/verify/0');check('Claude wiki lesson retained',(await p.locator('main').innerText()).includes('위키'));
- check('diagnostic quiz variants are ready without replacing common Q6/Q7',data.quizVariants&&Object.keys(data.quizVariants.ChatGPT).length===0);
+ check('diagnostic has two build screens without retired quiz variants',data.steps[1].sections.build.length===2&&!('quizVariants' in data)&&!('quizTotal' in data));
  check('no production-only markers',!/\[확인 필요|임시본|§\d|WC-\d|A안:|B안:/.test(html));
  check('no errors',errors.length===0);check('no external requests',external.length===0);
  const result={passed:count,sha256:crypto.createHash('sha256').update(html).digest('hex'),rows,errors,external,scope:'ChatGPT Step1 is excluded by course scope; the common tomorrow-work recipe includes MCP. Other screens including collapsed content have no tool-specific wiki/MCP lessons.',captures:['WG-step3-effects-1366.png','MG-step3-setup-link-390.png'],notVerified:['actual plugin installation/company approval','global instructions write/approval dialog','real tool responses and Superpowers benefit','actual app screenshots']};fs.writeFileSync(path.join(out,'verification-v21.json'),JSON.stringify(result,null,2));console.log(JSON.stringify({passed:count,screens:rows.length,sha256:result.sha256,evidence:out}));

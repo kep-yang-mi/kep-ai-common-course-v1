@@ -6,8 +6,8 @@
 <title>공통과정 진행 키트</title>
 <!--
   AXS TF 공유용 공통과정 진행 키트 v0.2 (v0.1 크루용 페이지 초안을 개편)
-  기준: plan/ceo-plan.md v3.10 · handson/handson-spec.md v1.11 · handson/quiz.md v3.2-public · notice/notice.md v4.4
-  [확인 필요] 표시는 아직 정해지지 않은 값. 정답 키(퀴즈·미션 ②)는 넣지 않음.
+  기준: plan/ceo-plan.md v3.10 · handson/handson-spec.md v1.11 · 진단 프롬프트 · notice/notice.md v4.4
+  [확인 필요] 표시는 아직 정해지지 않은 값. 미션 ② 정답 키는 넣지 않음.
 -->
 <style>
 /* 디자인 토큰 — docs/ceo-report/ceo-report.html 과 같은 값 */
@@ -131,8 +131,6 @@ details[open] summary{margin-bottom:var(--spacing-2)}
 .principles li span:first-child{font-weight:700;color:var(--color-text-secondary)}
 @media (max-width:560px){.principles li{grid-template-columns:2rem 1fr}.principles li span:last-child{grid-column:2}}
 
-/* 퀴즈 */
-.quiz-count{font-weight:700}
 .act{margin-top:var(--spacing-5)}
 .act h4{font-size:var(--font-size-sm);margin-bottom:var(--spacing-1)}
 .q{border:1px solid var(--color-border);border-radius:var(--radius-element);padding:var(--spacing-3) var(--spacing-4);margin:var(--spacing-2) 0}
@@ -189,7 +187,7 @@ details.step[open]>summary{margin-bottom:var(--spacing-3)}
   <span class="phase">AXS TF 공유용 · 공통과정 진행 키트 v0.2</span>
   <h1>AI 공통과정 (Pilot)<br>한눈에 보는 진행 키트</h1>
   <p style="margin-top:var(--spacing-3)">공통과정을 함께 진행하는 AXS TF 분들이 과정의 목적부터 당일 흐름, 단계별 실습, 테이크아웃 미션, 사전 준비까지 한 곳에서 확인하도록 정리한 자료입니다.</p>
-  <p class="small" style="margin:0">기준 문서: CEO 보고 기획안 v3.10 · 핸즈온 기획서 v1.11 · 학습 목표 퀴즈 v3.2-public · 과정 공지 v4.4 (모두 2026-12-03 판)</p>
+  <p class="small" style="margin:0">기준 문서: CEO 보고 기획안 v3.10 · 핸즈온 기획서 v1.11 · 진단 프롬프트 · 과정 공지 v4.4 (모두 2026-12-03 판)</p>
   <nav class="schedule" aria-label="키트 목차">
     <div><a href="#overview" data-jump><b>1. 과정 개요</b>목적·대상·원칙</a></div>
     <div><a href="#day" data-jump><b>2. 당일 진행</b>시간표·역할</a></div>
@@ -200,7 +198,7 @@ details.step[open]>summary{margin-bottom:var(--spacing-3)}
   </nav>
 </header>
 
-<div class="note"><b>표시 읽는 법</b> · 표시 없음 = 팀장 확정 · <span class="tag">후보</span> 제안, 결정 전 · <span class="tbd">확인 필요</span> 아직 정해지지 않은 값. 퀴즈 정답과 미션 ② 정답 키는 이 키트에 넣지 않습니다(운영진 전용 파일).</div>
+<div class="note"><b>표시 읽는 법</b> · 표시 없음 = 팀장 확정 · <span class="tag">후보</span> 제안, 결정 전 · <span class="tbd">확인 필요</span> 아직 정해지지 않은 값. 미션 ② 정답 키는 이 키트에 넣지 않습니다.</div>
 
 <!-- ================= 1. 과정 개요 ================= -->
 <h2 class="section-title" id="overview">1. 과정 개요</h2>
@@ -210,7 +208,7 @@ details.step[open]>summary{margin-bottom:var(--spacing-3)}
   <p class="label">보고 핵심 세 가지</p>
   <ol class="small">
     <li><b>원칙을 내 AI에</b> — 5개 원칙을 rules.md로 만들어 각자 AI 도구의 프로젝트 지침에 넣습니다.</li>
-    <li><b>협업 결과를 회사 자산으로</b> — 프로젝트·스킬·위키 연동으로 AI와 한 일을 회사 위키에 남깁니다.</li>
+    <li><b>협업 결과를 회사 자산으로</b> — 프로젝트·스킬·위키 연결로 자료를 찾아 읽고, 올릴 글은 대화에서 받아 내가 확인해 직접 위키에 붙여 넣습니다.</li>
     <li><b>수료는 시작</b> — 출석·핸즈온 결과 제출·테이크아웃 미션 1개 제출을 마치면 수료인증뱃지(라이언)를 받고, 이후 과정마다 뱃지를 이어서 채워 갑니다.</li>
   </ol>
 </section>
@@ -246,8 +244,8 @@ details.step[open]>summary{margin-bottom:var(--spacing-3)}
   <div class="tbl"><table>
     <thead><tr><th>단계</th><th>이번 과정에서는</th></tr></thead>
     <tbody>
-      <tr><td><b>Phase 1 진단</b></td><td>학습 목표 퀴즈 10문항 (14:00~14:05)</td></tr>
-      <tr><td><b>Phase 2 학습</b></td><td>강의 (14:05~14:30) — 5개 원칙·rules.md·에이전트 방식, 스킬 시연, 미션 안내</td></tr>
+      <tr><td><b>Phase 1 진단</b></td><td>진단 프롬프트 (14:09~14:14)</td></tr>
+      <tr><td><b>Phase 2 학습</b></td><td>강의 (14:14~14:30) — 5개 원칙·rules.md·에이전트 방식, 스킬 시연, 미션 안내</td></tr>
       <tr><td><b>Phase 3 실습</b></td><td>핸즈온 (14:30~15:00) + 개별 실습 (15:00~15:30, 선택)</td></tr>
       <tr><td><b>Phase 4 평가</b></td><td>테이크아웃 미션 2종 중 1개 선택 → 수료인증뱃지</td></tr>
     </tbody></table></div>
@@ -269,8 +267,8 @@ details.step[open]>summary{margin-bottom:var(--spacing-3)}
     <thead><tr><th>시간</th><th>구간</th><th>크루가 하는 일</th><th>진행·운영 포인트</th></tr></thead>
     <tbody>
       <tr><td>14:00 전</td><td>준비</td><td>단계 0: 회사 계정 로그인 + "공통과정" 프로젝트 만들기</td><td>입장하는 크루에게 페이지 맨 위 준비 안내를 보게 함. 못 한 크루는 핸즈온 시작 때 단계 0부터</td></tr>
-      <tr><td>14:00~14:05</td><td>Phase 1 진단</td><td>학습 목표 퀴즈 10문항 응답</td><td>5분 동안 응답만. 정답은 강의에서 함께 확인. 미응답이어도 진행을 막지 않음</td></tr>
-      <tr><td>14:05~14:22</td><td>Phase 2 학습 · 강의 17분</td><td>강의 듣기, 단계 1 원칙 읽기(2분)</td><td>퀴즈 문항의 답을 풀어 주는 구성: 5개 원칙, 왜 rules.md인가, 단발 채팅 vs 에이전트 방식, 연동과 사람 확인</td></tr>
+      <tr><td>14:09~14:14</td><td>Phase 1 진단</td><td>진단 프롬프트로 나를 먼저 인터뷰</td><td>AI가 질문 3개를 먼저 함. 답하면 오늘 챙길 것 한 줄을 기억. 제출 없음</td></tr>
+      <tr><td>14:14~14:22</td><td>Phase 2 학습 · 강의 8분</td><td>강의 듣기, 단계 1 원칙 읽기(2분)</td><td>전달과 연결을 이해하는 구성: 5개 원칙, 왜 rules.md인가, 단발 채팅 vs 에이전트 방식, 연동과 사람 확인</td></tr>
       <tr><td>14:22~14:27</td><td>Phase 2 학습 · 스킬 시연</td><td>단계 5: 보기만</td><td>진행자가 "메모 → 온보딩 노트" 스킬을 만들고 써 보임</td></tr>
       <tr><td>14:27~14:30</td><td>Phase 4 안내</td><td>단계 8: 테이크아웃 미션 안내 듣기</td><td>미션 2종 중 1개를 선택하는 방법과 페이지 맨 아래 미션 구간 위치 안내 <span class="tag">후보</span></td></tr>
       <tr><td>14:30~15:00</td><td>Phase 3 핸즈온 30분</td><td>단계 2(6분) → 3(3분) → 4(7분) → 6(10분)</td><td>26분 + 여유 4분. 넘치면 단계 6을 개별 실습으로. 15:00에 "페이지 맨 아래 테이크아웃 미션 구간을 보세요" 한 줄 다시 안내</td></tr>
@@ -294,8 +292,8 @@ details.step[open]>summary{margin-bottom:var(--spacing-3)}
 <section class="card">
   <h3>리스크</h3>
   <ul class="small">
-    <li>단계 6(위키)은 초안 작성·확인·게시까지 해야 해서 처음 하는 크루는 10분 안에 끝나지 않을 수 있습니다. 개별 실습 시간으로 넘어갈 수 있습니다.</li>
-    <li>실제 소요 시간은 리허설로 확인합니다 <span class="tbd">확인 필요</span>. 퀴즈 5분 완주 여부도 리허설에서 잽니다.</li>
+    <li>단계 6은 Claude가 위키를 찾아 읽고 요약하는 실습입니다. 읽을 페이지의 열람 권한과 읽기 전용 도구 목록을 먼저 확인합니다.</li>
+    <li>실제 소요 시간은 리허설로 확인합니다 <span class="tbd">확인 필요</span>. 진단 프롬프트가 질문 3개를 먼저 하고 5분 안에 세 줄을 주는지도 리허설에서 잽니다.</li>
     <li>Claude Team은 2026-12-09부터 새 버전 프로젝트가 기본으로 켜집니다. 당일은 기존 프로젝트 화면 기준이라, 12/9 전에 조직 소유자가 끄는지 확인해야 합니다 <span class="tbd">확인 필요</span>.</li>
     <li>Claude Team은 2026-11-30부터 스킬이 통합 "Plugins" 화면으로 옮겨지는 중이라, 12/10 실제 메뉴 이름이 다를 수 있습니다 <span class="tbd">확인 필요</span>.</li>
   </ul>
@@ -313,13 +311,13 @@ details.step[open]>summary{margin-bottom:var(--spacing-3)}
     <thead><tr><th>#</th><th>단계</th><th>필수/선택</th><th>시간</th></tr></thead>
     <tbody>
       <tr><td>0</td><td>로그인 + "공통과정" 프로젝트 만들기</td><td>필수</td><td>교육 전</td></tr>
-      <tr><td>0-Q</td><td>학습 목표 퀴즈 10문항</td><td>선택·수료 무관</td><td>14:00~14:05</td></tr>
+      <tr><td>0-Q</td><td>진단 프롬프트</td><td>선택·수료 무관</td><td>14:09~14:14</td></tr>
       <tr><td>1</td><td>5개 원칙 읽기</td><td>필수</td><td>강의 중 2분</td></tr>
       <tr><td>2</td><td>공통과정 프로젝트에 rules.md 넣기</td><td>필수</td><td>6분</td></tr>
       <tr><td>3</td><td>원칙이 적용됐는지 확인</td><td>필수</td><td>3분</td></tr>
       <tr><td>4</td><td>라이언의 첫 주 메모 정리</td><td>필수</td><td>7분</td></tr>
       <tr><td>5</td><td>스킬 하나 만들기</td><td>진행자 시연(보기만)</td><td>14:22~14:27</td></tr>
-      <tr><td>6</td><td>위키(컨플루언스)에 결과 남기기</td><td>필수</td><td>10분</td></tr>
+      <tr><td>6</td><td>Claude · 위키 찾아 읽고 요약하기</td><td>필수</td><td>10분</td></tr>
       <tr><td>7</td><td>캘린더에 일정 넣기</td><td>선택</td><td>5분, 개별 실습</td></tr>
       <tr><td>8</td><td>테이크아웃 미션 안내·제출</td><td>필수</td><td>안내 3분, 제출은 과정 뒤</td></tr>
     </tbody></table></div>
@@ -333,25 +331,17 @@ details.step[open]>summary{margin-bottom:var(--spacing-3)}
   <p class="small"><b>막히면:</b> 개인 계정이면 로그아웃 후 회사 계정으로 다시 로그인. 회사 페이지가 안 열리면 브라우저 시크릿 창(v0.1에서 다중 계정 문제를 이 방법으로 해결).</p>
 </details>
 
-<details class="card step" id="step-0q"><summary><span class="num">0-Q</span> 학습 목표 퀴즈 10문항 <span class="meta">Phase 1 진단 · 선택 · 14:00~14:05</span></summary>
-  <p>오늘 배울 것 10가지를 퀴즈로 먼저 만나 봅니다. 문항 순서가 강의 목차(기승전결 4파트)와 같습니다. 머리 메시지: "회사 계정으로 시작하고, 원칙을 넣어 AI와 일해요. 판단은 내가 해요."</p>
-  <p class="label">운영 원칙</p>
-  <ul class="small">
-    <li>5분 동안 응답만. 해설은 응답 뒤 크루가 "해설 보기"로 펼치고, 강의에서 함께 확인</li>
-    <li>응답 전에는 정답 표시를 숨김. 정답·해설은 운영진 전용 파일에서 관리</li>
-    <li>미응답이어도 진행을 막지 않음. 자동 이동·강제 채점 없음</li>
-    <li>답은 화면에만 두고 저장하지 않음 <span class="tag">후보</span>. 진단 퀴즈는 선택이며 수료와 무관</li>
-  </ul>
-  <p class="label">강의 파트와 문항 <span class="tag">후보 · 발표자료 담당 확정</span></p>
-  <div class="tbl"><table>
-    <thead><tr><th>파트</th><th>문항</th><th>내용</th></tr></thead>
-    <tbody>
-      <tr><td>1 회사 AI 시작하기 (기)</td><td>Q1·Q2</td><td>회사 계정, 넣을 자료(원칙 01·03)</td></tr>
-      <tr><td>2 내 AI를 회사에 맞추기 (승)</td><td>Q3·Q4</td><td>지침 둘 곳, 요청에 담을 것</td></tr>
-      <tr><td>3 에이전트 방식으로 일하기 (전)</td><td>Q5·Q6·Q7</td><td>프로젝트·스킬, 위키 연동(원칙 05), 초안 → 내가 게시</td></tr>
-      <tr><td>4 판단은 내가, 다음 걸음은 작게 (결)</td><td>Q8·Q9·Q10</td><td>원자료 대조(원칙 02), 맡길 범위, 작게 시작</td></tr>
-    </tbody></table></div>
-  <div id="quiz-list"></div>
+<details class="card step" id="step-0q"><summary><span class="num">0-P</span> 진단 프롬프트 <span class="meta">Phase 1 진단 · 14:09~14:14</span></summary>
+<p>공통과정 프로젝트의 새 대화에서 AI가 나에게 먼저 질문하게 해요. 평소 쓰는 방식만 말로 답하고 회사 자료·고객 정보·실명은 넣지 않아요. 점수도 제출도 없어요.</p>
+<div class="copy"><pre>바로 답하지 마. 내가 회사 일에 AI를 어떻게 쓰고 있는지 점검하고 싶어.
+오늘 과정은 AI에게 무엇을(목표·자료·기준) 어떻게 전달하고, 무엇을(지침·스킬·회사 도구) 어떻게 연결할지를 배우는 시간이야.
+
+먼저 나에게 짧은 질문 3개를 한 번에 해 줘. 회사 자료나 개인정보는 묻지 마.
+내 답을 들으면 아래 세 가지만 알려 줘.
+① 지금 내가 AI를 쓰는 방식 한 줄
+② 잘하고 있는 것 1개
+③ 오늘 과정에서 특히 챙길 것 1개 — 전달과 연결 중 어느 쪽인지 함께</pre><button class="btn" type="button" data-copy>복사</button></div>
+<p class="small"><b>이렇게 나오면 성공:</b> AI가 질문 3개를 먼저 해요. 답하면 ① 지금 방식 ② 잘하는 것 ③ 오늘 챙길 것, 세 줄이 나와요.</p>
 </details>
 
 <details class="card step" id="step-1"><summary><span class="num">1</span> 5개 원칙 읽기 <span class="meta">필수 · 강의 중 2분</span></summary>
@@ -406,13 +396,13 @@ AI를 쓰기 전, 다섯 가지 질문
   <p class="small"><b>시연 전 확인:</b> 스킬이 쓰였는지 화면에 어떻게 표시되는지 <span class="tbd">확인 필요</span></p>
 </details>
 
-<details class="card step" id="step-6"><summary><span class="num">6</span> 위키(컨플루언스)에 결과 남기기 <span class="meta">필수 · 10분</span></summary>
-  <p>AI와 만든 결과를 회사 위키에 남깁니다. <b>AI는 초안까지, 게시는 사람이</b>(팀장 확정). 흐름: AI가 초안 작성 → 크루가 확인·수정 → 크루가 직접 게시.</p>
-  <div class="toolbox" data-tool="claude">대화창 "+" → Connectors → 연동 켜기. 처음이면 Customize > Connectors에서 연결·인증. 회사 연동 이름 <span class="tbd">확인 필요</span><span class="src">출처: support.claude.com/en/articles/11176164</span></div>
-  <div class="toolbox" data-tool="chatgpt">Atlassian Rovo MCP 커넥터로 Confluence 연결. 대화에서 켜는 경로 <span class="tbd">확인 필요</span><span class="src">출처: help.openai.com/en/articles/11391654</span></div>
-  <div class="copy"><pre>방금 만든 온보딩 노트를 컨플루언스의 [실습 공간 이름] 공간에 "라이언 첫 주 온보딩 노트 - [내 이름]" 제목의 초안으로 만들어 줘. 게시는 하지 마. 내가 확인하고 직접 게시할 거야. 만들고 나면 초안 링크를 알려 줘.</pre><button class="btn" type="button" data-copy>복사</button></div>
-  <p class="small"><b>확인 기준:</b> ① 링크를 열면 게시 전 초안이 있음 ② 크루가 직접 게시한 뒤 실습 공간 목록에 보임.</p>
-  <p class="small"><b>운영 전제:</b> 두 도구의 연동이 게시 전 초안으로 저장하는지 운영진이 먼저 확인하고, 확인된 경로로만 실습합니다 <span class="tbd">확인 필요</span>. 참가자 전원이 실제 위키에 페이지를 만들므로 실습용 공간(이름·권한)과 실습 뒤 정리 방법이 필요합니다 <span class="tbd">확인 필요</span>.</p>
+<details class="card step" id="step-6"><summary><span class="num">6</span> Claude · 위키 찾아 읽고 요약하기 <span class="meta">필수 · 10분</span></summary>
+  <p><b>AI는 위키를 찾아 읽고 요약만</b> 합니다. 크루 각자 실습에서는 위키에 쓰지 않습니다. 진행자는 올릴 글을 대화에서 받아 원문과 대조한 뒤 위키에 직접 붙여 넣어 게시하는 흐름을 보여 줍니다.</p>
+  <div class="toolbox" data-tool="claude">Claude Desktop 새 대화 + › 플러그인 › 커넥터에서 atlassian을 확인해요. 도구 목록에 페이지 만들기·고치기 도구가 없어야 정상이에요(읽기 전용).</div>
+  <div class="toolbox" data-tool="chatgpt">오늘 ChatGPT 경로는 위키에 직접 연결하지 않아요. Codex에 Superpowers를 설치하고 원본과 대조하는 실험을 해요.</div>
+  <div class="copy toolbox" data-tool="claude"><pre>위키에서 &quot;클로드 활용법&quot; 페이지를 찾아 읽고, 오늘 처음 Claude를 쓰는 크루가 알아야 할 것 3가지로 요약해 줘. 읽은 페이지 제목도 알려 줘. 위키에는 아무것도 쓰지 마. 페이지를 만들거나 고치지 말고, 결과는 이 대화에만 써 줘.</pre><button class="btn" type="button" data-copy>복사</button></div>
+  <p class="small"><b>확인 기준:</b> ① 대화에 읽은 페이지 제목과 요약 3가지가 있음 ② 원문과 대조해 모두 찾을 수 있음 ③ 위키에 새로 만들거나 고친 페이지가 없음.</p>
+  <p class="small"><b>운영 전제:</b> 연결된 위키 도구는 만들면 바로 게시되므로 Claude에 읽기만 맡겨요. 설정 env의 READ_ONLY_MODE를 문자열 true로 넣어 쓰기 도구를 끕니다. 올릴 글은 대화에서 받아 사람이 직접 위키에 붙여 넣고 게시해요. 크루는 읽고 요약까지만 실습해요.</p>
 </details>
 
 <details class="card step" id="step-7"><summary><span class="num">7</span> 캘린더에 일정 넣기 <span class="meta">선택 · 개별 실습 또는 테이크아웃 미션</span></summary>
@@ -453,7 +443,7 @@ AI를 쓰기 전, 다섯 가지 질문
 
 <section class="card">
   <h3>수료인증뱃지</h3>
-  <p style="margin-top:var(--spacing-2)">현장·온라인 참여자는 출석, 핸즈온 결과 제출, 테이크아웃 미션 2종 중 1개 제출을 모두 마치면 수료합니다. 불가피하게 녹화로 수강한 참여자는 핸즈온 결과와 테이크아웃 미션 1개를 제출하면 수료합니다. 제출 기한은 12월 30일(수)입니다. 진단 퀴즈는 선택이며 수료와 무관합니다. 수료 시 수료인증뱃지(라이언). 이후 과정마다 무지·춘식이 등 카카오프렌즈 뱃지를 이어서 채워 가는 방식으로, 과정이 계속 이어진다는 메시지를 줍니다.</p>
+  <p style="margin-top:var(--spacing-2)">현장·온라인 참여자는 출석, 핸즈온 결과 제출, 테이크아웃 미션 2종 중 1개 제출을 모두 마치면 수료합니다. 불가피하게 녹화로 수강한 참여자는 핸즈온 결과와 테이크아웃 미션 1개를 제출하면 수료합니다. 제출 기한은 12월 30일(수)입니다. 수료 시 수료인증뱃지(라이언). 이후 과정마다 무지·춘식이 등 카카오프렌즈 뱃지를 이어서 채워 가는 방식으로, 과정이 계속 이어진다는 메시지를 줍니다.</p>
   <div class="badges">
     <div class="badge current"><div class="small muted">이번 과정 · Pilot</div><div class="circle" aria-hidden="true">라이언</div><b>AI 공통과정</b></div>
     <div class="badge"><div class="small muted">다음 과정</div><div class="circle" aria-hidden="true">무지</div><b>예정</b></div>
@@ -479,11 +469,11 @@ AI를 쓰기 전, 다섯 가지 질문
   <label class="done"><input type="checkbox" data-done="p4"> 미션 제출 방식(폼) 정하기</label>
   <h4 style="margin-top:var(--spacing-4)">~12/9 (Claude 새 프로젝트 기본 켜짐 전)</h4>
   <label class="done"><input type="checkbox" data-done="p5"> Claude Team 조직 소유자가 새 버전 프로젝트(Project coordinator)를 끄는지 확인</label>
-  <label class="done"><input type="checkbox" data-done="p6"> 컨플루언스 실습 공간(이름·권한)과 실습 뒤 정리 방법 준비</label>
-  <label class="done"><input type="checkbox" data-done="p7"> 두 도구에서 컨플루언스 연동이 게시 전 초안으로 저장되는지 확인</label>
+  <label class="done"><input type="checkbox" data-done="p6"> 컨플루언스 클로드 활용법 페이지의 열람 권한과 읽기 전용 설정 확인</label>
+  <label class="done"><input type="checkbox" data-done="p7"> Claude 위키 연결을 읽기 전용으로 설정하고, 페이지 만들기·고치기 도구가 없는지 확인</label>
   <label class="done"><input type="checkbox" data-done="p8"> 구글 캘린더 연동이 두 도구 회사 조직/워크스페이스에서 켜져 있는지 확인</label>
   <label class="done"><input type="checkbox" data-done="p9"> 두 도구의 한국어 메뉴 이름, 조직/워크스페이스 이름 표시 위치, 스킬 화면(Plugins 통합 여부) 캡처</label>
-  <label class="done"><input type="checkbox" data-done="p10"> 리허설: 핸즈온 26분·퀴즈 5분 실제 시간, 단계 3 확인 질문 결과(두 도구)</label>
+  <label class="done"><input type="checkbox" data-done="p10"> 리허설: 핸즈온·진단 프롬프트 5분 실제 시간, 단계 3 확인 질문 결과(두 도구)</label>
   <h4 style="margin-top:var(--spacing-4)">회차 당일</h4>
   <label class="done"><input type="checkbox" data-done="p11"> 구글 밋 채팅 응대 담당·현장 운영 지원 인원 배치</label>
   <label class="done"><input type="checkbox" data-done="p12"> 녹화 시작</label>
@@ -507,8 +497,8 @@ AI를 쓰기 전, 다섯 가지 질문
       <tr><td>rules.md</td><td>Jamie 최종본 · 짧은 버전/전체본 · 질문형 원칙으로 단계 3 확인이 되는지</td></tr>
       <tr><td>운영</td><td>구글 밋 채팅 응대 담당 · 운영 지원 인원 · 개별 실습 시간 구글 밋 운영 · 리허설 시간 측정</td></tr>
       <tr><td>도구 화면</td><td>조직/워크스페이스 이름 표시 위치 · 한국어 메뉴 이름 · 12/9 새 프로젝트 끄기 · Plugins 통합 화면 · 스킬 만들기 방법과 사용 표시 · 개발 직군 스킬 폴더 위치</td></tr>
-      <tr><td>연동</td><td>컨플루언스 연동 이름·경로와 초안 저장 여부 · 실습 공간 · 캘린더 연동 켜짐 여부</td></tr>
-      <tr><td>퀴즈</td><td>강의 파트 이름·순서(발표자료 담당) · 난이도와 실제 정답률</td></tr>
+      <tr><td>연동</td><td>Claude 위키 연결의 읽기 전용 설정·클로드 활용법 페이지 열람 · 캘린더 연동 켜짐 여부</td></tr>
+      <tr><td>진단 프롬프트</td><td>질문 3개를 먼저 하는지 · 5분 안에 세 줄 결과가 나오는지</td></tr>
     </tbody></table></div>
 </section>
 
@@ -519,14 +509,14 @@ AI를 쓰기 전, 다섯 가지 질문
     <tr><td><code>docs/ceo-report/</code></td><td>CEO 보고 페이지·PDF, 부록 "이후 교육 과정 주제 제안"</td></tr>
     <tr><td><code>notice/notice.md</code></td><td>과정 안내 공지 v4.4</td></tr>
     <tr><td><code>handson/handson-spec.md</code></td><td>핸즈온 페이지 기획서 v1.11 (단계별 화면·문구·출처)</td></tr>
-    <tr><td><code>handson/quiz.md</code></td><td>학습 목표 퀴즈 v3.2-public (정답 제외)</td></tr>
+    <tr><td><code>docs/participant/</code></td><td>진단 프롬프트와 요청문 실험</td></tr>
     <tr><td><code>design/</code></td><td>핸즈온 페이지·수료인증뱃지 와이어프레임</td></tr>
   </tbody></table></div>
   <p class="small muted" style="margin-top:var(--spacing-3)">출처 확인 범위: 도구 안내는 공식 도움말 요약(2026-12-03 검색 기준)으로 확인했고, 실제 회사 계정 화면과는 대조하지 않았습니다.</p>
 </section>
 
 <footer>
-  <p>AI 공통과정 (Pilot) 진행 키트 v0.2 · 경영지원실 AXS TF 공유용 · 기준: 기획안 v3.10, 핸즈온 기획서 v1.11, 퀴즈 v3.2-public, 공지 v4.4</p>
+  <p>AI 공통과정 (Pilot) 진행 키트 v0.2 · 경영지원실 AXS TF 공유용 · 기준: 기획안 v3.10, 핸즈온 기획서 v1.11, 진단 프롬프트, 공지 v4.4</p>
   <p><button class="btn" type="button" id="reset">이 브라우저의 체크 지우기</button></p>
 </footer>
 </main>
@@ -558,22 +548,7 @@ AI를 쓰기 전, 다섯 가지 질문
     });
   });
 
-  // 퀴즈 문항 목록 (handson/quiz.md v3.2-public — 정답 없음)
-  var qs=[
-    ['Q1 회사 계정','회사 업무에는 어떤 AI 계정을 쓰나요?'],
-    ['Q2 오늘 사용할 자료','오늘 실습에서 AI에 넣을 자료는?'],
-    ['Q3 지침을 둘 곳','말투 같은 개인 기본 선호와 ‘공통과정’의 회사 원칙을 각각 어디에 두면 좋을까요?'],
-    ['Q4 요청에 담을 내용','회의 전 핵심 3개를 읽으려 합니다. 목적과 형식을 함께 말한 요청은?'],
-    ['Q5 프로젝트와 스킬','프로젝트와 스킬의 차이를 알맞게 설명한 것은?'],
-    ['Q6 회사 위키 연동','허용된 위키 자료를 매번 복사하지 않고 찾으려 합니다. 연동과 열람 권한이 있을 때 쓸 방법은?'],
-    ['Q7 초안 다음 행동','오늘 위키 실습의 올바른 순서는?'],
-    ['Q8 결과 확인','AI가 숫자·이름이 담긴 노트 초안을 만들었어요. 다음 행동은?'],
-    ['Q9 맡길 범위 정하기','틀리면 영향이 크고 내가 결과를 검증할 수 없는 일입니다. 어떻게 시작할까요?'],
-    ['Q10 작게 연습하기','오늘 배운 방식을 처음 연습할 때 알맞은 시작은?']
-  ];
-  var h='<p class="label">문항 (보기·강의 연결은 handson/quiz.md)</p><ol class="small" style="list-style:none;padding:0">';
-  qs.forEach(function(q){h+='<li style="padding:.3rem 0;border-bottom:1px solid var(--color-border)"><b>'+q[0]+'</b> — '+q[1]+'</li>'});
-  document.getElementById('quiz-list').innerHTML=h+'</ol>';
+  // 진단 프롬프트는 복사해서 AI에게 보내며, 응답을 이 키트에 저장하지 않습니다.
 
   document.getElementById('reset').addEventListener('click',function(){
     try{Object.keys(localStorage).forEach(function(k){if(k.indexOf(KEY)===0)localStorage.removeItem(k)})}catch(e){}

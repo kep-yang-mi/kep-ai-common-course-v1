@@ -71,7 +71,7 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
         await p.evaluate(r => CourseTutorial.go(r), route);
         await p.waitForFunction(r => document.getElementById('main').dataset.route === r, route);
       };
-      for (const route of ['step1/build/11','step2/verify/3','finish/prepare/0','finish/overview/0','finish/build/0','finish/verify/0','finish/wrap/0']) {
+      for (const route of ['step1/build/0','step1/build/1','step2/verify/3','finish/prepare/0','finish/overview/0','finish/build/0','finish/verify/0','finish/wrap/0']) {
         await go(route);
         if(route==='step2/verify/3') {
           await p.locator('.diagnostics > summary').click();
@@ -105,7 +105,7 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
           await p.locator('.badge-card img').scrollIntoViewIfNeeded();
           const badge = await p.locator('.badge-card img').evaluate(e => ({loaded:e.complete&&e.naturalWidth>0,width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}));
           check('badge loads at readable size ' + width, badge.loaded && badge.width >= 150 && badge.height >= 150);
-          check('progress action is confined to finish ' + width, await p.locator('header [data-personal]').count() === 0 && await p.locator('main [data-personal=progress]').count() === 1 && await p.locator('.quiz-handoff').count() === 1);
+          check('progress action is confined to finish ' + width, await p.locator('header [data-personal]').count() === 0 && await p.locator('main [data-personal=progress]').count() === 1 && await p.locator('.quiz-handoff,[data-personal=quiz]').count() === 0);
         }
         if(route.startsWith('finish/')) {
           await p.locator('h1').focus();
@@ -113,17 +113,25 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
           await p.screenshot({path:path.join(out,width+'-'+route.replaceAll('/','-')+'.png'),fullPage:true});
         }
       }
-      // URL is kept private: this records the public page's actual last step.
-      await go('step1/build/1');
-      await p.locator('.quiz-question input').first().check();
-      await go('step1/build/11');
-      await p.locator('a[href="#finish/verify/0"]').click();
-      await p.waitForSelector('.quiz-handoff');
+      // The diagnostic is copied, followed by its Step2 handoff; only the
+      // remaining progress notice uses the private-channel boundary.
+      await go('step1/build/0');
+      await p.locator('[data-copy]').click();
+      check('diagnostic clipboard matches approved source ' + width, await p.evaluate(() => __copied.at(-1)) === course.steps[1].sections.build[0].copy.text);
+      await p.locator('#next').click();
+      await p.waitForFunction(() => document.querySelector('main').dataset.route === 'step1/build/1');
+      check('diagnostic handoff goes only to Step2 ' + width, await p.locator('.lesson-links a').count() === 1 && await p.locator('.lesson-links a').getAttribute('href') === '#step2/prepare/0');
+      await p.locator('.lesson-links a').click();
+      await p.waitForFunction(() => document.querySelector('main').dataset.route === 'step2/prepare/0');
+      await go('finish/verify/0');
+      check('no diagnostic form or answer parameters ' + width, await p.locator('[data-personal=quiz],.quiz-handoff,.answer input').count() === 0 && await p.evaluate(() => CourseTutorial.submissionParams('quiz')) === '');
       let popups = 0;
       const notePopup = () => { popups++; };
       context.on('page', notePopup);
-      await p.locator('[data-personal=quiz]').click();
-      check('public quiz stops at notice, with no form URL ' + width, await p.locator('#personal-dialog').isVisible() && await p.locator('#personal-link').isHidden() && popups === 0);
+      await p.locator('[data-personal=progress]').click();
+      check('public progress stops at notice, with no private URL ' + width, await p.locator('#personal-dialog').isVisible() && await p.locator('#personal-link').isHidden() && popups === 0);
+      await p.keyboard.press('Escape');
+      check('progress notice returns keyboard focus ' + width, await p.evaluate(() => document.activeElement.dataset.personal === 'progress'));
       context.off('page', notePopup);
       await context.close();
     }
@@ -134,7 +142,7 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
     check('no JS errors', errors.length === 0);
     check('no broken resources', badRequests.length === 0);
     check('no external requests', external.length === 0);
-    const result = {checks,rows,errors,badRequests,external,sha256:sha(Buffer.from(source)),missionSha256:sampleHash,quizActual:'notice-only; personalUrl empty; form login/prefill/submission not verified'};
+    const result = {checks,rows,errors,badRequests,external,sha256:sha(Buffer.from(source)),missionSha256:sampleHash,diagnosticActual:'copy -> second screen -> Step2; no submission; remaining progress notice-only, private login/save not verified'};
     fs.writeFileSync(path.join(out,'verification-v22.json'),JSON.stringify(result,null,2));
     console.log(JSON.stringify({checks,screens:rows.length,errors,badRequests,external,evidence:out}));
   } finally { await browser.close(); await new Promise(r => server.close(r)); }
