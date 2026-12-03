@@ -34,6 +34,6 @@ for(const tool of ['Claude','ChatGPT']){
 check('all 11 image slots present in source',fs.readFileSync(path.join(root,'wrapup/content.js'),'utf8').match(/IMG-[PSM][1-4]/g).filter((v,i,a)=>a.indexOf(v)===i).length===11);
 check('no external requests',requests.length===0);check('no runtime errors',errors.length===0);
 const metrics=await page.evaluate(()=>({height:document.documentElement.scrollHeight,viewport:innerHeight,scrolls:(document.documentElement.scrollHeight-innerHeight)/innerHeight}));
-await page.goto(origin+'/assets/wrapup/three-keywords.svg');await page.setViewportSize({width:1440,height:810});await page.screenshot({path:path.join(out,'three-keywords.png')});
+const poster=await browser.newPage({viewport:{width:1440,height:810}});await poster.goto(origin+'/assets/wrapup/three-keywords.svg');await poster.evaluate(()=>document.fonts.ready);await poster.screenshot({path:path.join(out,'three-keywords.png')});await poster.close();
 fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({checks,errors,requests,metrics},null,2));console.log(JSON.stringify({pass:checks.length,out,metrics}));
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{if(browser)await browser.close();if(server)await new Promise(r=>server.close(r))});

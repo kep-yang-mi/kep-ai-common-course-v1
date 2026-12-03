@@ -1,5 +1,6 @@
 from pathlib import Path
 import sys,json,importlib.util
+sys.dont_write_bytecode=True
 root=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('coverage',root/'tests/font-coverage.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 from fontTools.ttLib import TTFont
