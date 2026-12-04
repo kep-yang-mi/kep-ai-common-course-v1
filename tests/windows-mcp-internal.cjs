@@ -5,6 +5,8 @@ const root=path.resolve(__dirname,'../docs'),out=process.env.WINDOWS_MCP_EVIDENC
 const load=(f,id)=>JSON.parse(fs.readFileSync(path.join(root,f),'utf8').match(new RegExp('<script id="'+id+'" type="application/json">([\\s\\S]*?)</script>'))[1]);
 const guide=load('setup/index.html','guide-data'),course=load('participant/index.html','course-data');
 const notice='Windows는 사내에 배포된 MCP 안내를 따라 설치해요. 링크는 사내 공지·아지트 글에 있어요.';
+// 12/4 lead wash reworded the participant page notice; the setup guide keeps the sentence above.
+const participantNotice='Windows에서는 사내 MCP 안내에 따라 설치하세요. 설치 안내 링크는 사내 공지나 아지트 글에 있어요.';
 const sha=v=>crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const common={"after":"atlassian과 도구 목록이 보이면 연결된 거예요. 페이지를 만들거나 고치는 도구가 없어야 읽기 전용 설정이 제대로 적용된 거예요.","stop":"목록이 없거나 오류가 뜨면 멈추세요. 페이지를 만들거나 고치는 등 쓰기 도구가 보여도 멈추세요. 설정에서 \"READ_ONLY_MODE\": \"true\" 줄을 확인하거나 진행자에게 알려 주세요.","wiki":"위키에서 \"클로드 활용법\" 페이지를 찾아 읽고, 오늘 처음 Claude를 쓰는 크루가 알아야 할 것 3가지로 요약해 줘. 읽은 페이지 제목도 알려 줘. 위키에는 아무것도 쓰지 마. 페이지를 만들거나 고치지 말고, 결과는 이 대화에만 써 줘."};
 assert.equal(guide.WC[0].after,common.after);assert.equal(guide.WC[0].stop,common.stop);
@@ -19,7 +21,7 @@ for(const width of [1366,390,320]){await p.setViewportSize({width,height:900});
  }
  await p.screenshot({path:path.join(out,'guide-WC-'+width+'.png'),fullPage:true});await p.locator('#confirm').check();await p.reload();assert.ok(!await p.locator('#confirm').isChecked());
  for(const [os,tool]of [['Windows','Claude'],['Mac','Claude'],['Windows','ChatGPT'],['Mac','ChatGPT']]){
-  await p.goto(origin+'/participant/index.html?os='+os+'&tool='+tool+'#step3/prepare/0');await p.waitForSelector('h1');const text=await p.locator('main').innerText();const isWC=os==='Windows'&&tool==='Claude';assert.equal(text.includes(notice),isWC);if(isWC){assert.ok(!/uvx --version|brew|PowerShell|설치 스크립트/.test(text));assert.ok(text.includes('"READ_ONLY_MODE": "true"'));const link=p.locator('a[href*="../setup/"]');assert.ok((await link.getAttribute('href')).endsWith('#WC/W1'));assert.ok((await link.innerText()).includes('설치 뒤 연결 확인'));await p.screenshot({path:path.join(out,'participant-WC-'+width+'.png'),fullPage:true});}
+  await p.goto(origin+'/participant/index.html?os='+os+'&tool='+tool+'#step3/prepare/0');await p.waitForSelector('h1');const text=await p.locator('main').innerText();const isWC=os==='Windows'&&tool==='Claude';assert.equal(text.includes(participantNotice),isWC);if(isWC){assert.ok(!/uvx --version|brew|PowerShell|설치 스크립트/.test(text));assert.ok(text.includes('"READ_ONLY_MODE": "true"'));const link=p.locator('a[href*="../setup/"]');assert.ok((await link.getAttribute('href')).endsWith('#WC/W1'));assert.ok((await link.innerText()).includes('설치 뒤 연결 확인'));await p.screenshot({path:path.join(out,'participant-WC-'+width+'.png'),fullPage:true});}
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth===innerWidth));rows.push({width,os,tool});
  }
  await p.goto(origin+'/participant/index.html?os=Windows&tool=Claude#step3/build/2');await p.waitForSelector('[data-copy]');assert.ok((await p.locator('.copybox pre').innerText()).includes(common.wiki));assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth===innerWidth));

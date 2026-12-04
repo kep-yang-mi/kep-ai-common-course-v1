@@ -26,8 +26,8 @@ const check=(name,v)=>{assert.ok(v,name);checks++;};
   check(tag+' Windows-only sidebar hint',goals.includes('사이드바 열기')===(os==='Windows'&&tool==='Claude'));
   check(tag+' overview menu chips',tool==='Claude'?await p.locator('.goals .menu-chip').count()===2:true);
   await go('prepare/build/1');const b1=await p.locator('.screen-instruction').innerText();
-  check(tag+' build location per environment',tool==='Claude'?b1.includes('새 프로젝트')&&b1.includes('사이드바 열기')===(os==='Windows'):b1.includes('마우스를 올리면')&&b1.includes('＋ 만들기'));
-  if(tool==='ChatGPT'){await go('prepare/build/2');const b2=await p.locator('.screen-instruction').innerText();check(tag+' source folder safety',b2.includes('소스 폴더는 비워 두세요')&&b2.includes('다운로드·문서 폴더는 연결하지 마세요')&&b2.includes('기본 메모리는 그대로'));}
+  check(tag+' build location per environment',tool==='Claude'?b1.includes('새 프로젝트')&&b1.includes('사이드바 열기')===(os==='Windows'):b1.includes('마우스를 올린')&&b1.includes('＋ 만들기'));
+  if(tool==='ChatGPT'){await go('prepare/build/2');const b2=await p.locator('.screen-instruction').innerText();check(tag+' source folder safety',b2.includes('소스 폴더는 비워')&&b2.includes('다운로드·문서 폴더를 통째로 연결하지 마세요')&&b2.includes('기본 메모리 설정은 그대로'));}
   await go('prepare/build/0');const login=await p.locator('.screen-instruction').innerText();
   check(tag+' login place',tool==='Claude'?login.includes('Claude 데스크톱 앱')&&login.includes('claude.ai'):login.includes('chatgpt.com')&&login.includes('워크스페이스'));
   // file preview

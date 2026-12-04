@@ -15,7 +15,8 @@ const browser=await chromium.launch({channel:'chrome',headless:true});try{
   await p.locator('.step-card').first().locator('a').click();await p.waitForSelector('.phase-nav');let seen=0,step3=[];
   while(true){await p.waitForFunction(()=>document.getElementById('main').dataset.route===location.hash.slice(1));const r=await p.evaluate(()=>location.hash.slice(1));if(r==='overview')break;
    const info=await p.evaluate(()=>({route:location.hash.slice(1),text:document.querySelector('main').textContent,focused:document.activeElement.tagName,width:innerWidth,scroll:document.documentElement.scrollWidth}));
-   if(!r.startsWith('step1/'))check(os+' no tool-specific wiki lesson even in collapsed content '+r,!(r==='finish/overview/0'?/위키|컨플루언스|confluence|atlassian/i:forbidden).test(info.text));
+   // 12/4 lead wash: the finish lesson names the wiki as a general example of connected tools; setup terms stay out.
+   if(!r.startsWith('step1/'))check(os+' no tool-specific wiki lesson even in collapsed content '+r,!(['finish/overview/0','finish/build/0'].includes(r)?/컨플루언스|confluence|atlassian/i:forbidden).test(info.text));
    check(os+' no overflow '+r,info.scroll<=width);check(os+' focused heading '+r,info.focused==='H1');
    rows.push({os,route:r,width,scroll:info.scroll,checkedForWiki:!r.startsWith('step1/')});seen++;
    if(r.startsWith('step3/'))step3.push(r);
