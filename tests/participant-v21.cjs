@@ -15,26 +15,27 @@ const browser=await chromium.launch({channel:'chrome',headless:true});try{
   await p.locator('.step-card').first().locator('a').click();await p.waitForSelector('.phase-nav');let seen=0,step3=[];
   while(true){await p.waitForFunction(()=>document.getElementById('main').dataset.route===location.hash.slice(1));const r=await p.evaluate(()=>location.hash.slice(1));if(r==='overview')break;
    const info=await p.evaluate(()=>({route:location.hash.slice(1),text:document.querySelector('main').textContent,focused:document.activeElement.tagName,width:innerWidth,scroll:document.documentElement.scrollWidth}));
-   if(!r.startsWith('step1/'))check(os+' no wiki even in collapsed content '+r,!forbidden.test(info.text));
+   if(!r.startsWith('step1/'))check(os+' no tool-specific wiki lesson even in collapsed content '+r,!(r==='finish/overview/0'?/위키|컨플루언스|confluence|atlassian/i:forbidden).test(info.text));
    check(os+' no overflow '+r,info.scroll<=width);check(os+' focused heading '+r,info.focused==='H1');
    rows.push({os,route:r,width,scroll:info.scroll,checkedForWiki:!r.startsWith('step1/')});seen++;
    if(r.startsWith('step3/'))step3.push(r);
    if(r==='step3/build/0')check(os+' baseline precedes install',(await p.locator('h1').innerText()).includes('설치 전에'));
-   if(r==='step3/build/1'){check(os+' installation fallback before guide',(await p.locator('main').textContent()).includes('회사 계정에서 설치가 막혀 있으면 진행자 시연으로 봐요.'));check(os+' install guide opens safely',await p.locator('a[href*="../setup/index.html"]').getAttribute('target')==='_blank'&&await p.locator('a[href*="../setup/index.html"]').getAttribute('rel')==='noopener');}
+   if(r==='step3/prepare/0')check(os+' approved installation notice '+r,(await p.locator('main').textContent()).includes('회사 계정에서 Codex와 Superpowers를 쓸 수 있어요. 설치가 막히면 진행자 시연으로 봐요.'));
+   if(r==='step3/build/1'){check(os+' blocked install alternative',(await p.locator('.difference').innerText()).includes('설치가 막히면 더 누르지 말고 진행자 시연으로 봐요. 우회하지 않아요.'));check(os+' install guide opens safely',await p.locator('a[href*="../setup/index.html"]').getAttribute('target')==='_blank'&&await p.locator('a[href*="../setup/index.html"]').getAttribute('rel')==='noopener');}
    if(r==='step3/verify/3'){check(os+' experiment correct totals',info.text.includes('329,000')&&info.text.includes('83,000')&&info.text.includes('32,000'));check(os+' eight diagnoses',await p.locator('.diagnostics details').count()===8);}
    if(os==='Windows'&&r==='step3/overview/0')await p.screenshot({path:path.join(out,'WG-step3-effects-1366.png'),fullPage:true});
    if(os==='Mac'&&r==='step3/build/1'){check('MG setup route',(await p.locator('a[href*="../setup/index.html"]').getAttribute('href')).endsWith('#MG/G1'));await p.screenshot({path:path.join(out,'MG-step3-setup-link-390.png'),fullPage:true});}
    await p.locator('#next').click();await p.waitForTimeout(15);if(seen>90)throw Error('navigation did not end');
   }
-  check(os+' traverses 61 screens',seen===61);check(os+' Step3 has 9 screens',step3.length===9);
+  check(os+' traverses 51 screens after ten retired diagnostic questions are removed',seen===51);check(os+' Step3 has 9 screens',step3.length===9);
   const s3=step3.filter(r=>r.startsWith('step3/build/'));check(os+' baseline precedes setup entry',s3.join(',')==='step3/build/0,step3/build/1');
   await p.close();
  }
  const p=await browser.newPage({viewport:{width:320,height:640}});await p.goto(origin+'/index.html');await p.locator('[data-choice=Windows]').click();await p.locator('[data-choice=ChatGPT]').click();await p.locator('#enter').click();await p.waitForSelector('.step-grid');
  for(const r of ['overview','step3/prepare/0','step3/overview/0','step3/build/1','step3/verify/3','step4/prepare/0']){await p.evaluate(r=>CourseTutorial.go(r),r);await p.waitForFunction(r=>document.getElementById('main').dataset.route===r,r);check('320 overflow '+r,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));check('320 no wiki '+r,!forbidden.test(await p.locator('main').textContent()));}
  await p.locator('#tool').selectOption('Claude');await p.evaluate(()=>CourseTutorial.go('step3/verify/0'));await p.waitForFunction(()=>document.getElementById('main').dataset.route==='step3/verify/0');check('Claude wiki lesson retained',(await p.locator('main').innerText()).includes('위키'));
- check('diagnostic quiz variants are ready without replacing common Q6/Q7',data.quizVariants&&Object.keys(data.quizVariants.ChatGPT).length===0);
+ check('diagnostic has two build screens without retired quiz variants',data.steps[1].sections.build.length===2&&!('quizVariants' in data)&&!('quizTotal' in data));
  check('no production-only markers',!/\[확인 필요|임시본|§\d|WC-\d|A안:|B안:/.test(html));
  check('no errors',errors.length===0);check('no external requests',external.length===0);
- const result={passed:count,sha256:crypto.createHash('sha256').update(html).digest('hex'),rows,errors,external,scope:'ChatGPT Step1 is excluded by course scope; all other screens including collapsed content have no wiki/MCP terms.',captures:['WG-step3-effects-1366.png','MG-step3-setup-link-390.png'],notVerified:['actual plugin installation/company approval','global instructions write/approval dialog','real tool responses and Superpowers benefit','actual app screenshots']};fs.writeFileSync(path.join(out,'verification-v21.json'),JSON.stringify(result,null,2));console.log(JSON.stringify({passed:count,screens:rows.length,sha256:result.sha256,evidence:out}));
+ const result={passed:count,sha256:crypto.createHash('sha256').update(html).digest('hex'),rows,errors,external,scope:'ChatGPT Step1 is excluded by course scope; the common tomorrow-work recipe includes MCP. Other screens including collapsed content have no tool-specific wiki/MCP lessons.',captures:['WG-step3-effects-1366.png','MG-step3-setup-link-390.png'],notVerified:['actual plugin installation/company approval','global instructions write/approval dialog','real tool responses and Superpowers benefit','actual app screenshots']};fs.writeFileSync(path.join(out,'verification-v21.json'),JSON.stringify(result,null,2));console.log(JSON.stringify({passed:count,screens:rows.length,sha256:result.sha256,evidence:out}));
 }finally{await browser.close();await new Promise(r=>server.close(r));}})().catch(e=>{console.error(e);process.exitCode=1;});

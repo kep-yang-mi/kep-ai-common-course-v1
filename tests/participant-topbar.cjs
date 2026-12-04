@@ -16,7 +16,7 @@ for(const [width,height]of[[1366,900],[390,844],[320,640]]){
  const c=await p.context().newCDPSession(p);await c.send('DOM.enable');await c.send('CSS.enable');
  const {root:documentRoot}=await c.send('DOM.getDocument');
  const controls=[];
- for(const selector of ['.login','#os','#tool']){
+ for(const selector of ['#os','#tool']){
   const {nodeId}=await c.send('DOM.querySelector',{nodeId:documentRoot.nodeId,selector});
   const {fonts}=await c.send('CSS.getPlatformFontsForNode',{nodeId});
   const metrics=await p.locator(selector).evaluate(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();const range=document.createRange();range.selectNodeContents(e);return{font:s.fontFamily,size:s.fontSize,weight:s.fontWeight,lineHeight:s.lineHeight,rect:r.toJSON(),textRect:range.getBoundingClientRect().toJSON(),whiteSpace:s.whiteSpace};});
@@ -26,10 +26,10 @@ for(const [width,height]of[[1366,900],[390,844],[320,640]]){
  rows.push({width,controls});
  if(!captureOnly){
   for(const x of controls){check(width+' '+x.selector+' matching type',x.size==='14px'&&x.weight==='400');check(width+' '+x.selector+' height',Math.abs(x.rect.height-44)<=1);check(width+' '+x.selector+' font loaded',x.fonts.length>0&&x.fonts.every(f=>f.isCustomFont));check(width+' '+x.selector+' fits',x.rect.left>=0&&x.rect.right<=width);}
-  const login=controls[0];check(width+' login text not clipped',login.textRect.left>=login.rect.left&&login.textRect.right<=login.rect.right);check(width+' login single line',login.textRect.height<=parseFloat(login.lineHeight)*1.2);
-  if(width===1366)check('desktop vertical centers match',controls.every(x=>Math.abs((x.rect.top+x.rect.bottom)/2-(login.rect.top+login.rect.bottom)/2)<=1));
+  const first=controls[0];check(width+' operational action absent from header',await p.locator('header [data-personal]').count()===0);
+  if(width===1366)check('desktop vertical centers match',controls.every(x=>Math.abs((x.rect.top+x.rect.bottom)/2-(first.rect.top+first.rect.bottom)/2)<=1));
   check(width+' no document overflow',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await p.locator('.login').click();check(width+' login action remains available',await p.locator('dialog').isVisible());await p.keyboard.press('Escape');check(width+' focus returns to login',await p.locator('.login').evaluate(e=>e===document.activeElement));
+  const progress=p.locator('.hero-ops [data-personal=progress]');await progress.click();check(width+' overview progress action available',await p.locator('dialog').isVisible());await p.keyboard.press('Escape');check(width+' focus returns to overview progress',await progress.evaluate(e=>e===document.activeElement));
  }
  await p.close();
 }
