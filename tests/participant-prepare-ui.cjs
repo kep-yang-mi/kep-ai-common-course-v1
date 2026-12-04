@@ -49,6 +49,12 @@ const check=(name,v)=>{assert.ok(v,name);checks++;};
   // menu chips never inside copy boxes
   if(tool==='Claude'){await go('step2/build/1');check(tag+' Step 2 menu path chips',await p.locator('.screen-instruction .menu-chip').count()>=3&&(await p.locator('.screen-instruction').innerText()).includes('프로젝트 설정 › 메모리 › 프로젝트 지침'));}
   for(const route of ['step2/build/2','step2/build/4']){await go(route);check(tag+' no chips inside copy boxes '+route,await p.locator('.copybox .menu-chip,pre .menu-chip').count()===0);}
+  // files used by this Step (lead 17:00) and per-file descriptions (lead 17:30)
+  await go('step1/prepare/0');check(tag+' Step 1 files row',(await p.locator('.step-files').innerText()).includes('step1-meeting-memo.txt'));
+  await p.locator('[data-step-preview]').first().click();await p.waitForSelector('#file-preview[open]');check(tag+' Step 1 file preview',(await p.locator('#file-preview-text').textContent())===fs.readFileSync(path.join(root,'participant/practice/step1-meeting-memo.txt'),'utf8'));await p.keyboard.press('Escape');
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('[data-step-download]').first().click()]);check(tag+' Step 1 file download',dl.suggestedFilename()==='step1-meeting-memo.txt');
+  await go('prepare/prepare/0');check(tag+' prepare keeps the table only',await p.locator('.step-files').count()===0);
+  const desc=await p.locator('.resource-table tbody td:nth-child(3)').allInnerTexts();check(tag+' per-file descriptions',desc.length>0&&desc.every(t=>t&&!/^모두 가상 자료예요|^실습용 가상 자료예요/.test(t))&&desc.some(t=>t.includes('고객지원 3팀 주간회의 메모')));
   // vertical space
   for(const route of ['prepare/prepare/0','step1/build/0','step3/prepare/0']){await go(route);const m=await p.evaluate(()=>({h1:Math.round(document.querySelector('main h1').getBoundingClientRect().top),next:Math.round(document.getElementById('next').getBoundingClientRect().bottom)}));metrics[tag+' '+route]=m;check(tag+' heading near top '+route,m.h1<=261);}
   await ctx.close();
