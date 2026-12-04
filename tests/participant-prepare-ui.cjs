@@ -14,29 +14,29 @@ const check=(name,v)=>{assert.ok(v,name);checks++;};
   ctx.setDefaultTimeout(10000);const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin))external.push(r.url());});
   const go=async route=>{await p.goto(origin+'/participant/?os='+os+'&tool='+tool+'#'+route);await p.waitForFunction(r=>document.querySelector('main')?.dataset.route===r,route);};
   const tag=os+' '+tool;
-  for(const route of ['prepare/prepare/0','prepare/overview/0','prepare/build/0','prepare/build/1','prepare/build/2','prepare/verify/0']){
-   await go(route);const text=await p.locator('main').innerText();
-   check(tag+' everyone creates a new project '+route,!/프로젝트가 없으면|이미 있다면|같은 이름의 프로젝트|있으면 그 프로젝트/.test(text));
-   check(tag+' no path row or facilitator chip '+route,await p.locator('.progress-meta,.mode-time').count()===0&&!text.includes('진행자와 함께'));
-   check(tag+' one current phase '+route,await p.locator('.phase-nav [aria-current=page]').count()===1);
-  }
-  await go('prepare/overview/0');const goals=await p.locator('.goals').innerText();
-  check(tag+' overview says new project',goals.includes('프로젝트를 새로 만듭니다'));
-  check(tag+' overview menu location',tool==='Claude'?goals.includes('새 프로젝트'):goals.includes('마우스를 올리면'));
-  check(tag+' Windows-only sidebar hint',goals.includes('사이드바 열기')===(os==='Windows'&&tool==='Claude'));
-  check(tag+' overview menu chips',tool==='Claude'?await p.locator('.goals .menu-chip').count()===2:true);
-  await go('prepare/build/1');const b1=await p.locator('.screen-instruction').innerText();
-  check(tag+' build location per environment',tool==='Claude'?b1.includes('새 프로젝트')&&b1.includes('사이드바 열기')===(os==='Windows'):b1.includes('마우스를 올린')&&b1.includes('＋ 만들기'));
-  if(tool==='ChatGPT'){await go('prepare/build/2');const b2=await p.locator('.screen-instruction').innerText();check(tag+' source folder safety',b2.includes('소스 폴더는 비워')&&b2.includes('다운로드·문서 폴더를 통째로 연결하지 마세요')&&b2.includes('기본 메모리 설정은 그대로'));}
-  await go('prepare/build/0');const login=await p.locator('.screen-instruction').innerText();
-  check(tag+' login place',tool==='Claude'?login.includes('Claude 데스크톱 앱')&&login.includes('claude.ai'):login.includes('chatgpt.com')&&login.includes('워크스페이스'));
+  // 12/4 (lead 17:34–17:37): prepare is one page — goal, ① app, ② account, ③ create project, ④ files, 4 checks.
+  await go('prepare/prepare/0');const text=await p.locator('main').innerText();
+  check(tag+' everyone creates a new project',!/프로젝트가 없으면|이미 있다면|같은 이름의 프로젝트|있으면 그 프로젝트/.test(text));
+  check(tag+' no path row or facilitator chip',await p.locator('.progress-meta,.mode-time').count()===0&&!text.includes('진행자와 함께'));
+  check(tag+' no sub-tab bar on prepare',!(await p.locator('.phase-nav').isVisible()));
+  check(tag+' goal first',(await p.locator('.prep-goal').innerText()).startsWith('오늘 실습을 시작할 자리를 만들어요'));
+  check(tag+' four sections in order',JSON.stringify(await p.locator('.prep-sec h2').allInnerTexts())===JSON.stringify(['① 앱 준비','② 회사 계정 확인','③ 공통과정 프로젝트 생성하기','④ 실습 파일']));
+  const sec=async id=>p.locator('#'+id).innerText();
+  const app=await sec('prep-app');check(tag+' app prep per tool',tool==='Claude'?app.includes('Claude 데스크톱 앱을 설치하고 열어요')&&app.includes('최신 버전'):app.includes('Codex 앱이 필요해요')&&app.includes('chatgpt.com'));
+  check(tag+' app prep links the setup guide',(await p.locator('#prep-app a').getAttribute('href')).startsWith('../setup/index.html#'));
+  const acc=await sec('prep-account');check(tag+' account check',tool==='Claude'?acc.includes('kakaocloud-corp로 시작하는 Team · Standard 시트'):acc.includes('워크스페이스'));
+  const proj=await sec('prep-project');
+  check(tag+' project location per environment',tool==='Claude'?proj.includes('마우스를 올리면')&&proj.includes('컨텍스트 추가는 하지 마세요')&&proj.includes('비공개')&&proj.includes('사이드바 열기')===(os==='Windows'):proj.includes('＋ 만들기')&&proj.includes('소스 폴더는 비워')&&proj.includes('다운로드·문서 폴더를 통째로 연결하지 마세요')&&proj.includes('기본 메모리 설정은 그대로'));
+  check(tag+' project menu chips',await p.locator('#prep-project .menu-chip').count()>=2);
+  check(tag+' four checks',await p.locator('#prep-check input').count()===4);
+  for(const [old,anchor]of [['prepare/build/1','prep-project'],['prepare/verify/0','prep-check'],['prepare/overview/0','']]){await p.goto(origin+'/participant/?os='+os+'&tool='+tool+'#'+old);await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='prepare/prepare/0'&&location.hash==='#prepare/prepare/0');await p.waitForTimeout(100);check(tag+' old route '+old+' opens the page',anchor?Math.abs(await p.locator('#'+anchor).evaluate(e=>e.getBoundingClientRect().top))<400&&await p.evaluate(()=>scrollY)>0:await p.evaluate(()=>scrollY)===0);}
   // file preview
   await go('prepare/prepare/0');
   check(tag+' files table header and two buttons',(await p.locator('.resource-table thead').innerText()).includes('파일 받기')&&await p.locator('.resource-table tbody tr').first().locator('button').count()===2&&await p.locator('.resource-table a,.resource-table [data-resource-copy]').count()===0);
   const row=p.locator('.resource-table tbody tr').first();const name=(await row.locator('th').innerText()).trim();
   const cell=await row.locator('td').first().evaluate(e=>getComputedStyle(e).verticalAlign);check(tag+' cells centred',cell==='middle');
   const btns=await row.locator('.resource-actions button').evaluateAll(bs=>bs.map(b=>b.getBoundingClientRect()));check(tag+' buttons one line same height 8px gap',btns.length===2&&Math.abs(btns[0].top-btns[1].top)<1&&Math.abs(btns[0].height-btns[1].height)<1&&Math.round(btns[1].left-btns[0].right)===8);
-  await p.evaluate(()=>scrollTo(0,120));const before={url:p.url(),y:await p.evaluate(()=>scrollY)};
+  await row.scrollIntoViewIfNeeded();const before={url:p.url(),y:await p.evaluate(()=>scrollY)};
   await row.locator('[data-preview]').click();await p.waitForSelector('#file-preview[open]');
   check(tag+' preview shows file',(await p.locator('#file-preview-title').innerText())===name&&(await p.locator('#file-preview-text').textContent())===fs.readFileSync(path.join(root,'participant/practice',name),'utf8'));
   await p.locator('#preview-copy').click();check(tag+' preview copy',(await p.evaluate(()=>__copied.at(-1)))===fs.readFileSync(path.join(root,'participant/practice',name),'utf8'));
@@ -44,17 +44,17 @@ const check=(name,v)=>{assert.ok(v,name);checks++;};
   await row.locator('[data-preview]').click();await p.waitForSelector('#file-preview[open]');await p.mouse.click(5,5);check(tag+' outside click closes',!(await p.locator('#file-preview').evaluate(d=>d.open)));
   await row.locator('[data-preview]').click();await p.waitForSelector('#file-preview[open]');await p.keyboard.press('Escape');check(tag+' Escape closes',!(await p.locator('#file-preview').evaluate(d=>d.open))&&new URL(p.url()).searchParams.get('os')===os&&new URL(p.url()).searchParams.get('tool')===tool);
   // done state in phase bar
-  await p.locator('.confirm input').check();await go('prepare/overview/0');check(tag+' completed phase shows check',(await p.locator('.phase-nav a').first().getAttribute('class')).includes('done')&&(await p.locator('.phase-nav a').first().innerText()).includes('✓'));
+  await go('step1/prepare/0');await p.locator('.confirm input').check();await go('step1/overview/0');check(tag+' completed phase shows check',(await p.locator('.phase-nav a').first().getAttribute('class')).includes('done')&&(await p.locator('.phase-nav a').first().innerText()).includes('✓'));
   const bar=await p.locator('.phase-nav a').first().evaluate(e=>e.getBoundingClientRect().height);check(tag+' flat desktop phase bar',bar>=32&&bar<=36);
   // menu chips never inside copy boxes
   if(tool==='Claude'){await go('step2/build/1');check(tag+' Step 2 menu path chips',await p.locator('.screen-instruction .menu-chip').count()>=3&&(await p.locator('.screen-instruction').innerText()).includes('프로젝트 설정 › 메모리 › 프로젝트 지침'));}
   for(const route of ['step2/build/2','step2/build/4']){await go(route);check(tag+' no chips inside copy boxes '+route,await p.locator('.copybox .menu-chip,pre .menu-chip').count()===0);}
   // vertical space
-  for(const route of ['prepare/build/1','step1/build/0','step3/prepare/0']){await go(route);const m=await p.evaluate(()=>({h1:Math.round(document.querySelector('main h1').getBoundingClientRect().top),next:Math.round(document.getElementById('next').getBoundingClientRect().bottom)}));metrics[tag+' '+route]=m;check(tag+' heading near top '+route,m.h1<=261);}
+  for(const route of ['prepare/prepare/0','step1/build/0','step3/prepare/0']){await go(route);const m=await p.evaluate(()=>({h1:Math.round(document.querySelector('main h1').getBoundingClientRect().top),next:Math.round(document.getElementById('next').getBoundingClientRect().bottom)}));metrics[tag+' '+route]=m;check(tag+' heading near top '+route,m.h1<=261);}
   await ctx.close();
  }
- const m=await browser.newPage({viewport:{width:390,height:844}});await m.goto(origin+'/participant/?os=Windows&tool=Claude#prepare/overview/0');await m.waitForFunction(()=>document.querySelector('main')?.dataset.route==='prepare/overview/0');
- const mob=await m.evaluate(()=>({h1:Math.round(document.querySelector('main h1').getBoundingClientRect().top),scroll:document.documentElement.scrollWidth,tab:Math.round(document.querySelector('.phase-nav a').getBoundingClientRect().height)}));metrics['mobile 390 prepare/overview/0']=mob;
+ const m=await browser.newPage({viewport:{width:390,height:844}});await m.goto(origin+'/participant/?os=Windows&tool=Claude#step1/overview/0');await m.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step1/overview/0');
+ const mob=await m.evaluate(()=>({h1:Math.round(document.querySelector('main h1').getBoundingClientRect().top),scroll:document.documentElement.scrollWidth,tab:Math.round(document.querySelector('.phase-nav a').getBoundingClientRect().height)}));metrics['mobile 390 step1/overview/0']=mob;
  check('mobile no overflow',mob.scroll<=390);check('mobile tabs keep 44px touch',mob.tab>=44);check('mobile current label only',await m.evaluate(()=>{const w=e=>e.getBoundingClientRect().width;return w(document.querySelector('.phase-nav a[aria-current] .pn-label'))>20&&[...document.querySelectorAll('.phase-nav a:not([aria-current]) .pn-label')].every(e=>w(e)<=1);}));
  await m.goto(origin+'/participant/?os=Windows&tool=Claude#prepare/prepare/0');await m.waitForFunction(()=>document.querySelector('main')?.dataset.route==='prepare/prepare/0');
  const r=m.locator('.resource-table tbody tr').first();for(const sel of ['[data-preview]','[data-download]'])check('mobile 44px '+sel,(await r.locator(sel).evaluate(e=>e.getBoundingClientRect().height))>=44);

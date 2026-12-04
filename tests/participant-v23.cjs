@@ -7,8 +7,9 @@ function protectedPayloads(x,p='',r={}){if(Array.isArray(x))x.forEach((v,i)=>pro
 const protectedMap=protectedPayloads(course),hash=crypto.createHash('sha256').update(Object.keys(protectedMap).sort().map(k=>k+'\0'+protectedMap[k]).join('\n')).digest('hex');
 // Baseline 22f1097 had55 protected payloads. Approved: Q4 and skill check added;
 // the question file changes its count and appends Q4; checklist route moves to index5.
+// 12/4 (lead 17:35): prepare became one page, so file payload paths moved into the page; values unchanged.
 // participant-revfactory separately compares all pre-existing copies/resources to that baseline.
-check('57 protected payloads match approved revfactory revision',Object.keys(protectedMap).length===57&&hash==='462944a1ed7993bc3eab07cf74616efc90a28c52c57a80ee0a71f4717c657df0');
+check('57 protected payloads match approved revfactory revision',Object.keys(protectedMap).length===57&&hash==='b1644720db277f3d2f4698459e160bf29c756e6b11822fc5d92b3d0042f3138b');
 check('pending presenter example is not invented',course.steps[3].sectionsByTool.ChatGPT.build[0].ifDifferentExtra==='');
 check('pending alternative handson result is not asserted',course.steps[5].sections.verify[0].alternativeResult==='');
 (async()=>{const server=http.createServer((req,res)=>{try{let n=new URL(req.url,'http://local').pathname;if(n.endsWith('/'))n+='index.html';const f=path.join(docs,n);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.txt':'text/plain; charset=utf-8','.woff2':'font/woff2'})[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));}catch{res.statusCode=404;res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,b=await chromium.launch({channel:'chrome',headless:true});
@@ -23,7 +24,7 @@ try{for(const width of [1366,390,320])for(const tool of ['Claude','ChatGPT']){
  check(tag+' diagnostic remains separate entry without submission',await p.locator('.diagnostic-entry a').getAttribute('href')==='#step1/build/0'&&(await p.locator('.diagnostic-entry').innerText()).includes('제출하지 않습니다'));
  check(tag+' capture-pending three cards preserved',await p.locator('.learn').count()===3);
  await p.locator('#start-practice').click();await p.waitForFunction(()=>location.hash==='#prepare/prepare/0'&&document.querySelector('main').dataset.route==='prepare/prepare/0');check(tag+' direct start opens prepare',await p.locator('.phase-nav').count()===1);
- for(const r of ['prepare/prepare/0','prepare/overview/0','prepare/build/0','prepare/build/1','prepare/build/2','prepare/verify/0','prepare/wrap/0']){await go(r);await p.locator('.confirm input').check();}
+ for(const r of ['prepare/prepare/0']){await go(r);await p.locator('.confirm input').check();}
  await go('overview');check(tag+' resume skips unvisited optional Step1',await p.locator('#start-practice').getAttribute('href')==='#step2/prepare/0'&&await p.locator('#start-practice').innerText()==='이어서 하기 →');
  await go('step1/build/0');await p.locator('.confirm input').check();await go('overview');check(tag+' diagnostic checks do not trap resume',await p.locator('#start-practice').getAttribute('href')==='#step2/prepare/0');
  for(const[route,label,optional,result]of [['step1/build/1','직접 실습',true,false],['step1/verify/0','시연·개별 실습',true,false],['step2/verify/0','직접 실습',false,false],['step2/verify/1','시연·개별 실습',false,false],['step4/build/0','시연·개별 실습',true,false],...(tool==='Claude'?[['step3/prepare/0','진행자와 함께',false,false],['step3/build/1','시연·개별 실습',false,false],['step3/verify/0','시연·개별 실습',false,true]]:[['step3/build/0','시연·개별 실습',false,false],['step3/build/1','진행자와 함께',false,false],['step3/verify/3','시연·개별 실습',false,true]])]){
