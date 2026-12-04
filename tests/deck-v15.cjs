@@ -24,7 +24,7 @@ report.checks.diagnosticPrompt=['참여자 페이지와 진단 프롬프트','�
 report.checks.diagnosticTimeline=text(2).includes('진단 프롬프트')&&!text(2).includes('진단 퀴즈');
 report.checks.timeline=['14:30','14:55','함께 설치','온라인 출석','회사 계정으로 이름을 바꾸지 말고 들어와 주세요'].every(t=>text(2).includes(t));
 report.checks.A=['rules.md','지침을 넣고 저장','같은 원칙을 스킬로','확인 질문','확인 질문 2·3과 더 해보기는 15:00 이후에'].every(t=>text(14).includes(t));
-report.checks.B=['M1~M12','S1~S5','H1~H10','G1~G8','M12 · S5 · H10 · G8','더 누르지 말고','비밀번호·토큰','진행자 시연','15:00 개별 실습'].every(t=>text(15).includes(t));
+report.checks.B=['M1~M12','W1','사내 MCP 안내','G1~G8','M12 · W1 · G8','더 누르지 말고','비밀번호·토큰','진행자 시연','15:00 개별 실습'].every(t=>text(15).includes(t));
 report.checks.mission=['두 미션 중 하나','구글폼으로 제출','12월 30일'].every(t=>text(16).includes(t));
 report.checks.closing=['12월 18일(금)까지 레인보우','확인 질문 2·3','설치 마무리','〔Claude〕','〔ChatGPT〕','내 진행 보기'].every(t=>text(19).includes(t));
 const cfg=await p.evaluate(()=>JSON.parse(document.querySelector('#deck-certification-copy').textContent));
