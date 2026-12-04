@@ -13,7 +13,7 @@ browser=await chromium.launch({channel:'chrome',headless:true});
 const page=await browser.newPage({viewport:{width:1366,height:1000},reducedMotion:'reduce'});
 const installURL='https://chatgpt.com/download/';
 await page.context().route(installURL,r=>r.fulfill({status:200,contentType:'text/html',body:'<title>Official download link test</title>'}));
-page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&r.url()!==origin+'/setup/index.html')network.push(r.url());});
+page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&r.url()!==origin+'/setup/index.html'&&!Object.values(data).flat().flatMap(c=>c.images||[]).some(image=>new URL(image.src,origin+'/setup/index.html').href===r.url()))network.push(r.url());});
 if(process.env.SETUP_VERIFY!=='links'){
 await page.goto(origin+'/setup/index.html');await page.locator('[data-env]').first().waitFor();
 check('four environment choices',await page.locator('[data-env]').count()===4);
@@ -25,8 +25,8 @@ await page.goto(origin+'/setup/index.html#'+key+'/'+data[key][0].id);
 for(let i=0;i<data[key].length;i++){
  const c=data[key][i];await page.waitForFunction(id=>document.querySelector('.card-number')?.textContent===id,c.id);
  const text=await page.locator('main').textContent();
- check(key+'/'+c.id+' one capture slot',await page.locator('.capture-placeholder').count()===1);
- check(key+'/'+c.id+' one red box',await page.locator('.red-box').count()===1);
+ check(key+'/'+c.id+' correct capture slots',await page.locator('.capture-placeholder').count()===(!c.images?.length||c.keepPlaceholder?1:0)&&await page.locator('.capture-real').count()===(c.images?.length||0));
+ check(key+'/'+c.id+' pending red box only',await page.locator('.red-box').count()===(!c.images?.length||c.keepPlaceholder?1:0));
  check(key+'/'+c.id+' focus heading',await page.locator('h1').evaluate(e=>e===document.activeElement));
  check(key+'/'+c.id+' expected screen',text.includes(c.after));
  check(key+'/'+c.id+' stop condition',!c.stop||await page.locator('.stop').count()===1);
