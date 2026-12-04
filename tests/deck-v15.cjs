@@ -25,7 +25,7 @@ report.checks.diagnosticTimeline=text(2).includes('진단 프롬프트')&&!text(
 report.checks.timeline=['14:30','14:55','함께 설치','온라인 출석','회사 계정으로 이름을 바꾸지 말고 들어와 주세요'].every(t=>text(2).includes(t));
 report.checks.A=['rules.md','지침 넣고 확인','같은 원칙을 스킬로','확인 질문','확인 질문 2~4과 더 해보기는 15:00 이후에'].every(t=>text(14).includes(t));
 report.checks.B=['M1~M12','W1','사내 MCP 안내','G1~G8','M12 · W1 · G8','더 누르지 말고','비밀번호·토큰','진행자 시연','15:00 개별 실습'].every(t=>text(15).includes(t));
-report.checks.mission=['두 미션 중 하나','구글폼으로 제출','12월 30일'].every(t=>text(16).includes(t));
+report.checks.mission=['세 미션 중 하나','개념 쉽게 풀어 줘 MCP 연결하기','구글폼으로 제출','12월 30일'].every(t=>text(16).includes(t));
 report.checks.closing=['12월 18일(금)까지 레인보우','확인 질문 2~4','설치 마무리','〔Claude〕','〔ChatGPT〕','내 진행 보기'].every(t=>text(19).includes(t));
 const cfg=await p.evaluate(()=>JSON.parse(document.querySelector('#deck-certification-copy').textContent));
 report.checks.certificationConfirmed=cfg.status==='confirmed'&&cfg.groups.length===2&&['핸즈온 결과 + 미션 제출로 뱃지','실습 화면 1장 + 체크리스트'].every(t=>text(17).includes(t))&&!text(17).includes('3/3')&&!text(17).includes('핸즈온 세션 참석')&&!Object.hasOwn(cfg,'quiz')&&!/진단|퀴즈/.test(text(17));
