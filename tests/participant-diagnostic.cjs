@@ -18,9 +18,9 @@ const wiki='위키에서 "클로드 활용법" 페이지를 찾아 읽고, 오�
   check(tag+' no quiz answer inputs',await p.locator('.answer input,.quiz-question,[data-personal=quiz]').count()===0);
   await p.locator('#next').click();await p.waitForFunction(()=>document.querySelector('main').dataset.route==='step1/build/1');check(tag+' diagnostic has two build screens',(await p.locator('.screen-heading .eyebrow').innerText()).includes('2/2'));
   check(tag+' only Step2 handoff',await p.locator('.lesson-links a').count()===1&&await p.locator('.lesson-links a').getAttribute('href')==='#step2/prepare/0');
-  await go('overview');check(tag+' diagnostic entry no submission',(await p.locator('.diagnostic-entry').innerText()).includes('제출은 없어요'));
-  check(tag+' full course spine',await p.locator('.course-spine').count()===1&&(await p.locator('.course-spine').innerText()).includes('판단과 게시는 늘 내가 해요'));
-  await go('step2/build/0');check(tag+' current step marked in spine',await p.locator('.course-spine strong').innerText()==='Step 2 전달을 저장(지침·스킬)');
+  await go('overview');check(tag+' diagnostic entry no submission',(await p.locator('.diagnostic-entry').innerText()).includes('제출하지 않습니다'));
+  check(tag+' no repeated course slogan on overview',await p.locator('.course-spine').count()===0);
+  await go('step2/build/0');check(tag+' current step marked in navigation',await p.locator('#stepper [aria-current=step]').count()===1&&await p.locator('.course-spine').count()===0);
   await p.locator('.confirm input').check();await p.reload();check(tag+' reload keeps environment and route but resets check',await p.locator('#tool').inputValue()===tool&&new URL(p.url()).hash==='#step2/build/0'&&!await p.locator('.confirm input').isChecked());
   await go('finish/verify/0');check(tag+' finish has no diagnostic submission',await p.locator('[data-personal=quiz],.quiz-handoff').count()===0&&!/진단 퀴즈|10문항/.test(await p.locator('main').innerText()));
   check(tag+' retired target carries no answer or step',await p.evaluate(()=>CourseTutorial.submissionParams('quiz'))==='');
