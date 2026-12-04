@@ -212,7 +212,7 @@ docs/                    공개 주소로 열리는 파일 (GitHub Pages)
   deck/                    발표 장표 (서드파티 라이선스 포함)
   wrapup/                  랩업 (content.js 문구, wrapup.js·wrapup.css, assets/ 글꼴·라이선스)
   assets/                  공용 자산: wrapup-release.js(랩업 공개 스위치), wrapup/ 이미지
-  ceo-report/              CEO 보고 ceo-report.html·부록 ceo-next-topics.html, A4 PDF
+  ceo-report/              CEO 보고 ceo-report.html·부록 ceo-next-topics.html
   .nojekyll                GitHub Pages의 Jekyll 변환 끄기
 plan/ceo-plan.md         CEO 보고 기획안 (보고 페이지의 내용 정본)
 notice/                  과정 안내 공지 notice.md, 1차 공지 원문
