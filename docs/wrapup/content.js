@@ -3,7 +3,7 @@ window.WrapupContent = {
     'IMG-P1': {src:'project-claude.svg',title:'Claude · 프로젝트 지침',note:'설명 그림 · 왼쪽 프로젝트에서 공통과정을 열고 프로젝트 지침을 확인해요. 실제 제품 화면과 다를 수 있습니다.'},
     'IMG-P2': {src:'project-chatgpt.svg',title:'ChatGPT · 프로젝트 지침',note:'설명 그림 · 프로젝트의 더 보기 메뉴에서 프로젝트 설정과 지침을 찾아요. 실제 제품 화면과 다를 수 있습니다.'},
     'IMG-P3': {src:'project-check.svg',title:'프로젝트 안의 새 대화인지 확인',note:'설명 그림 · 프로젝트 이름을 확인한 뒤 새 대화에서 물어보세요. 지침이 끝 문장까지 있는지도 확인해요.'},
-    'IMG-S1': {src:'../claude-mac-captures/ai-v1_MC-A5_add-menu.png',title:'Claude · AI에게 스킬 만들기 요청',note:'Mac 실제 화면 · 설정 › 플러그인 › Skills › 추가 › Claude로 만들기를 열어요. 대화에 회사 AI 원칙이라는 이름과 설명, 원칙 전체를 보내 스킬 생성을 요청하고 내용을 확인한 뒤 저장해요.'},
+    'IMG-S1': {src:'../claude-mac-captures/ai-v1_MC-A5_add-menu.png',title:'Claude · AI에게 스킬 만들기 요청',note:'Mac 실제 화면 · 사용자 지정 › Skills › + 추가 › Claude로 만들기를 열어요. 대화에 회사 AI 원칙이라는 이름과 설명, 원칙 전체를 보내 스킬 생성을 요청하고 내용을 확인한 뒤 저장해요.'},
     'IMG-S2': {src:'codex-installed.png',title:'ChatGPT · Codex 플러그인 설치 확인',note:'Mac 실제 화면 · Superpowers 플러그인 설치됨 알림. 설치 목록·프로필·제공자 이름은 잘라 냈어요. 설치만으로 모든 응답에 적용됐다고 판단하지 않아요.',box:[1,8,97,82]},
     'IMG-S3': {src:'skill-check.svg',title:'스킬이 켜져 있는지·설명이 있는지 확인',note:'설명 그림 · 스킬 사용 상태와 설명을 확인해요. ChatGPT에서 @로 직접 골라 보내야 할 수 있어요. 도구별 실제 호출 방식은 확인 중이에요.'},
     'IMG-S4': {src:'codex-new-chat.png',title:'ChatGPT · Codex 새 채팅',note:'Mac 실제 화면 · 설치 뒤에는 새 채팅에서 다시 요청해요. 세션·프로젝트 목록은 포함하지 않았어요.',box:[12,40,41,50]},
