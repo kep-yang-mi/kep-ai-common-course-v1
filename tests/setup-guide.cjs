@@ -20,13 +20,13 @@ check('four environment choices',await page.locator('[data-env]').count()===4);
 check('no account input',await page.locator('input').count()===0);
 await page.screenshot({path:path.join(out,'entry-1366.png'),fullPage:true});
 // One complete path for each distinct card sequence; the same G cards render per OS.
-for(const key of ['MC','WC','WC-S','MG','WG']){
+for(const key of ['MC','WC','MG','WG']){
 await page.goto(origin+'/setup/index.html#'+key+'/'+data[key][0].id);
 for(let i=0;i<data[key].length;i++){
  const c=data[key][i];await page.waitForFunction(id=>document.querySelector('.card-number')?.textContent===id,c.id);
  const text=await page.locator('main').textContent();
- check(key+'/'+c.id+' correct capture slots',await page.locator('.capture-placeholder').count()===(!c.images?.length||c.keepPlaceholder?1:0)&&await page.locator('.capture-real').count()===(c.images?.length||0));
- check(key+'/'+c.id+' pending red box only',await page.locator('.red-box').count()===(!c.images?.length||c.keepPlaceholder?1:0));
+ check(key+'/'+c.id+' correct capture slots',await page.locator('.capture-placeholder').count()===(!c.internalGuide&&(!c.images?.length||c.keepPlaceholder)?1:0)&&await page.locator('.capture-real').count()===(c.images?.length||0));
+ check(key+'/'+c.id+' pending red box only',await page.locator('.red-box').count()===(!c.internalGuide&&(!c.images?.length||c.keepPlaceholder)?1:0));
  check(key+'/'+c.id+' focus heading',await page.locator('h1').evaluate(e=>e===document.activeElement));
  check(key+'/'+c.id+' expected screen',text.includes(c.after));
  check(key+'/'+c.id+' stop condition',!c.stop||await page.locator('.stop').count()===1);
@@ -58,11 +58,8 @@ await page.screenshot({path:path.join(out,'MC-M3-large-1366.png'),fullPage:true}
 await page.locator('#presenter').click();await page.locator('#card-jump').selectOption('M8');await page.waitForURL('**#MC/M8');
 check('existing settings stop',(await page.locator('.stop').innerText()).includes('mcpServers'));
 await page.screenshot({path:path.join(out,'MC-M8-1366.png'),fullPage:true});
-await page.goto(origin+'/setup/index.html#WC/W0');check('manual default',await page.locator('#card-jump option').last().getAttribute('value')==='H10');
-await page.locator('#script-branch summary').click();await page.locator('#switch-branch').click();await page.waitForURL('**#WC-S/W0');await page.locator('#next').click();await page.waitForURL('**#WC-S/S1');
-check('script no file URL',await page.locator('a[download]').count()===0);
-await page.screenshot({path:path.join(out,'WC-S1-1366.png'),fullPage:true});
-for(const [key,id]of [['MC','M10'],['WC','H6'],['MG','G7'],['MG','G1'],['WG','G1']]){
+await page.goto(origin+'/setup/index.html#WC-S/S1');await page.waitForURL('**#WC/W1');check('legacy script opens internal notice',(await page.locator('main').innerText()).includes('Windows는 사내에 배포된 MCP 안내를 따라 설치해요.'));check('Windows has no script branch or download',await page.locator('#script-branch,.placeholder-action,a[download]').count()===0);
+for(const [key,id]of [['MC','M10'],['WC','W1'],['MG','G7'],['MG','G1'],['WG','G1']]){
 await page.goto(origin+'/setup/index.html#'+key+'/'+id);await page.setViewportSize({width:390,height:844});
 await page.screenshot({path:path.join(out,key+'-'+id+'-390.png'),fullPage:true});
 check(key+' mobile no overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -90,7 +87,7 @@ await guide.waitForURL('**/setup/index.html#'+type+'/*');
 check(type+' original tab retains progress',await integration.locator('.confirm [data-check]').isChecked());
 check(type+' original route retained',integration.url().endsWith('#step3/prepare/0'));
 check(type+' noopener',await guide.evaluate(()=>window.opener===null));
-await guide.locator('#test-card').click();
+if(type!=='WC')await guide.locator('#test-card').click();else check('WC is already the single confirmation card',await guide.locator('#card-jump option').count()===1);
 await guide.locator('#back-course').waitFor();
 check(type+' original tab instruction',await guide.locator('.notice').last().isVisible()&&(await guide.locator('.notice').last().innerText()).includes('원래 참여자'));
 await guide.locator('#back-course').click();await guide.waitForURL(u=>u.pathname.endsWith('/participant/index.html')&&u.searchParams.get('os')===os&&u.searchParams.get('tool')===tool&&u.hash==='#step3/build/0');
@@ -99,7 +96,7 @@ check(type+' original progress unchanged after fresh link',await integration.loc
 await guide.close();
 }
 check('no unattended installation commands',!/curl\s|winget\s|brew install/.test(html));
-check('readonly config only on verified cards',Object.entries(data).flatMap(([key,list])=>list.filter(c=>c.config).map(c=>key+'/'+c.id)).sort().join(',')==='MC/M10,WC/H8');
+check('readonly config only on verified cards',Object.entries(data).flatMap(([key,list])=>list.filter(c=>c.config).map(c=>key+'/'+c.id)).sort().join(',')==='MC/M10');
 check('only verified public download URL',(html.match(/https?:\/\/[^"'<>`\s]+/g)||[]).every(u=>u===installURL));
 check('participant revision has no role name',!/planner|designer|developer|by pm/i.test(await integration.evaluate(()=>CourseTutorial.revision)));
 const result={sha256:crypto.createHash('sha256').update(html).digest('hex'),checks:checks.length,checkNames:checks,visited:rows,errors,guideExtraHttpRequests:network};
