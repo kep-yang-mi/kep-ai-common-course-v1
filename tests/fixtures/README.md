@@ -1,0 +1,1 @@
+`revfactory-base.json`은 승인 전 main 22f1097의 변경 방지 기준입니다. 질문1~3 데이터와 기존 copy/copies/files 객체의 SHA256, 실습 파일13개의 SHA256, 끝에 질문4를 추가할 txt 원문을 담습니다. 실행 중 git·네트워크를 사용하지 않으므로 archive/얕은 clone에서도 같은 비교를 합니다. 기대값을 현재 제품에서 자동으로 갱신하지 않습니다.

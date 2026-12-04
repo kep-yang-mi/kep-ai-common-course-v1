@@ -27,7 +27,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});try{
    if(os==='Mac'&&r==='step3/build/1'){check('MG setup route',(await p.locator('a[href*="../setup/index.html"]').getAttribute('href')).endsWith('#MG/G1'));await p.screenshot({path:path.join(out,'MG-step3-setup-link-390.png'),fullPage:true});}
    await p.locator('#next').click();await p.waitForTimeout(15);if(seen>90)throw Error('navigation did not end');
   }
-  check(os+' traverses 51 screens after ten retired diagnostic questions are removed',seen===51);check(os+' Step3 has 9 screens',step3.length===9);
+  check(os+' traverses 53 screens including normal-work and skill checks',seen===53);check(os+' Step3 has 9 screens',step3.length===9);
   const s3=step3.filter(r=>r.startsWith('step3/build/'));check(os+' baseline precedes setup entry',s3.join(',')==='step3/build/0,step3/build/1');
   await p.close();
  }
