@@ -84,16 +84,18 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
         check('no overflow ' + width + ' ' + route, measure.scroll <= width);
         check('repeated timing line removed ' + route, await p.locator('.practice-timing').count() === 0);
         if(route==='finish/build/0') {
-          const [popup] = await Promise.all([context.waitForEvent('page'), p.locator('a.resource-open').click()]);
-          await popup.waitForLoadState();
-          check('mission opens public document ' + width, popup.url() === origin + prefix + 'participant/practice/mission2-find-chunsik.txt');
-          check('opened document matches sample ' + width, await popup.locator('body').innerText() === sample.toString());
-          await popup.close();
+          const before = p.url();
+          await p.locator('[data-preview]').click();
+          await p.waitForSelector('#file-preview[open]');
+          check('mission previews public document ' + width, (await p.locator('#file-preview-title').innerText()) === 'mission2-find-chunsik.txt');
+          check('previewed document matches sample ' + width, await p.locator('#file-preview-text').textContent() === sample.toString());
+          await p.locator('#preview-copy').click();
+          check('mission clipboard bytes ' + width, await p.evaluate(() => __copied.at(-1)) === sample.toString());
+          await p.keyboard.press('Escape');
+          check('preview closes to same page ' + width, p.url() === before && !(await p.locator('#file-preview').evaluate(d => d.open)));
           const [download] = await Promise.all([p.waitForEvent('download'), p.locator('[data-download]').click()]);
           check('mission download name ' + width, download.suggestedFilename() === 'mission2-find-chunsik.txt');
           check('mission download bytes ' + width, sha(fs.readFileSync(await download.path())) === sampleHash);
-          await p.locator('[data-resource-copy]').click();
-          check('mission clipboard bytes ' + width, await p.evaluate(() => __copied.at(-1)) === sample.toString());
           await p.locator('.copybox [data-copy]').click();
           check('mission prompt is copyable ' + width, (await p.evaluate(() => __copied.at(-1))).startsWith('이 문서의 2부에서 1부와 다르거나'));
           await p.locator('[data-personal=mission]').click();

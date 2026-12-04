@@ -29,7 +29,7 @@ for(const [width,height]of[[1366,900],[390,844],[320,640]]){
   const first=controls[0];check(width+' operational action absent from header',await p.locator('header [data-personal]').count()===0);
   if(width===1366)check('desktop vertical centers match',controls.every(x=>Math.abs((x.rect.top+x.rect.bottom)/2-(first.rect.top+first.rect.bottom)/2)<=1));
   check(width+' no document overflow',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  const progress=p.locator('.hero-ops [data-personal=progress]');await progress.click();check(width+' overview progress action available',await p.locator('dialog').isVisible());await p.keyboard.press('Escape');check(width+' focus returns to overview progress',await progress.evaluate(e=>e===document.activeElement));
+  const progress=p.locator('.hero-ops [data-personal=progress]');await progress.click();check(width+' overview progress action available',await p.locator('#personal-dialog').isVisible());await p.keyboard.press('Escape');check(width+' focus returns to overview progress',await progress.evaluate(e=>e===document.activeElement));
  }
  await p.close();
 }

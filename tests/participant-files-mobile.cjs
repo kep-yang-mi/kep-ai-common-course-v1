@@ -11,11 +11,13 @@ try{for(const width of [320,390])for(const os of ['Windows','Mac'])for(const too
   assert(await p.locator('.resource-table').evaluate(e=>e.scrollWidth<=e.clientWidth&&e.scrollLeft===0),'table needs horizontal scrolling');
   const rows=p.locator('.resource-table tbody tr');for(let i=0;i<await rows.count();i++){
    const row=rows.nth(i);await row.scrollIntoViewIfNeeded();assert(await row.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;}),'card outside viewport');
-   for(const sel of ['.resource-open','[data-download]','[data-resource-copy]'])assert(await row.locator(sel).evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.height>=44&&e.scrollWidth<=e.clientWidth;}),'button clipped');
-   const href=await row.locator('.resource-open').getAttribute('href'),expected=fs.readFileSync(path.join(docs,'participant',href));
-   const [popup]=await Promise.all([ctx.waitForEvent('page'),row.locator('.resource-open').click()]);await popup.waitForLoadState();assert(popup.url().endsWith(href));await popup.close();report.actions++;
-   const [download]=await Promise.all([p.waitForEvent('download'),row.locator('[data-download]').click()]);assert.equal(await download.failure(),null);assert.equal(sha(fs.readFileSync(await download.path())),sha(expected));report.actions++;
-   await row.locator('[data-resource-copy]').click();assert.equal(await p.evaluate(()=>__copied.at(-1)),expected.toString());report.actions++;
+   for(const sel of ['[data-preview]','[data-download]'])assert(await row.locator(sel).evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.height>=44&&e.scrollWidth<=e.clientWidth;}),'button clipped');
+   const name=(await row.locator('th').innerText()).trim(),expected=fs.readFileSync(path.join(docs,'participant','practice',name));
+   const before=p.url();await row.locator('[data-preview]').click();await p.waitForSelector('#file-preview[open]');assert.equal(await p.locator('#file-preview-text').textContent(),expected.toString(),'preview shows file');assert(await p.locator('#file-preview').evaluate(d=>{const r=d.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;}),'preview inside viewport');report.actions++;
+   const [download]=await Promise.all([p.waitForEvent('download'),p.locator('#preview-download').click()]);assert.equal(await download.failure(),null);assert.equal(sha(fs.readFileSync(await download.path())),sha(expected));report.actions++;
+   await p.locator('#preview-copy').click();assert.equal(await p.evaluate(()=>__copied.at(-1)),expected.toString());report.actions++;
+   await p.keyboard.press('Escape');await p.waitForSelector('#file-preview:not([open])',{state:'attached'});assert.equal(p.url(),before,'preview keeps page');assert(await row.locator('[data-preview]').evaluate(e=>document.activeElement===e),'focus returns to preview button');report.actions++;
+   const [rowDownload]=await Promise.all([p.waitForEvent('download'),row.locator('[data-download]').click()]);assert.equal(await rowDownload.failure(),null);assert.equal(sha(fs.readFileSync(await rowDownload.path())),sha(expected));report.actions++;
    assert.equal(await p.locator('.resource-table').evaluate(e=>e.scrollLeft),0,'actions caused horizontal scrolling');
   }
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));report.screens.push({width,os,tool,route,files:await rows.count()});await p.screenshot({path:path.join(out,[width,os,tool,route.replaceAll('/','-')].join('-')+'.png'),fullPage:true});
