@@ -5,9 +5,10 @@ const out=process.env.V23_EVIDENCE||fs.mkdtempSync(path.join(require('os').tmpdi
 const check=(name,ok)=>{assert.ok(ok,name);checks++;};
 function protectedPayloads(x,p='',r={}){if(Array.isArray(x))x.forEach((v,i)=>protectedPayloads(v,p+'/'+i,r));else if(x&&typeof x==='object')for(const[k,v]of Object.entries(x)){const key=p+'/'+k;if(k==='content'||k==='text'&&/\/(?:copy|copies)\//.test(key))r[key]=v;else protectedPayloads(v,key,r);}return r;}
 const protectedMap=protectedPayloads(course),hash=crypto.createHash('sha256').update(Object.keys(protectedMap).sort().map(k=>k+'\0'+protectedMap[k]).join('\n')).digest('hex');
-// Baseline f735c0d had54 protected payloads. Approved changes: two identical
-// read-only wiki requests; added: one diagnostic prompt. All other52 unchanged.
-check('55 protected payloads match approved diagnostic and read-only wiki revision',Object.keys(protectedMap).length===55&&hash==='f9c94f5289f9d5a57e82504bd1ac4eac06380035429d0ef1476063d7cbf70d56');
+// Baseline 22f1097 had55 protected payloads. Approved: Q4 and skill check added;
+// the question file changes its count and appends Q4; checklist route moves to index5.
+// participant-revfactory separately compares all pre-existing copies/resources to that baseline.
+check('57 protected payloads match approved revfactory revision',Object.keys(protectedMap).length===57&&hash==='462944a1ed7993bc3eab07cf74616efc90a28c52c57a80ee0a71f4717c657df0');
 check('pending presenter example is not invented',course.steps[3].sectionsByTool.ChatGPT.build[0].ifDifferentExtra==='');
 check('pending alternative handson result is not asserted',course.steps[5].sections.verify[0].alternativeResult==='');
 (async()=>{const server=http.createServer((req,res)=>{try{let n=new URL(req.url,'http://local').pathname;if(n.endsWith('/'))n+='index.html';const f=path.join(docs,n);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.txt':'text/plain; charset=utf-8','.woff2':'font/woff2'})[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));}catch{res.statusCode=404;res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,b=await chromium.launch({channel:'chrome',headless:true});

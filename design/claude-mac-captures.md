@@ -18,11 +18,11 @@
 | ai-v1_MC-A2_new-project.png | 참여자 Mac Claude 준비 구축2 | 새 프로젝트 입력창 |
 | ai-v1_MC-A3_project-created.png | 준비 구축3·Step2 구축1 | 공통과정 프로젝트와 지침 추가 위치 |
 | ai-v1_MC-A5_add-menu.png | Step2 구축4·랩업 스킬 | 추가 › Claude로 만들기 메뉴 |
-| ai-v1_MC-A6_plugin-added.png | Step2 검증4의 Claude 선택 업로드 접힘 | 파일 업로드 예시. AI에게 생성 요청한 결과로 사용하지 않음 |
-| ai-v1_MC-A6_skill-detail.png | Step2 검증4의 Claude 선택 업로드 접힘 | 파일 업로드 예시. AI에게 생성 요청한 결과로 사용하지 않음 |
-| ai-v1_MC-A6_upload-md-error.png | Step2 검증4의 Claude 선택 업로드 접힘 | 파일 업로드 예시. AI에게 생성 요청한 결과로 사용하지 않음 |
-| ai-v1_MC-A6_upload-md-preview.png | Step2 검증4의 Claude 선택 업로드 접힘 | 파일 업로드 예시. AI에게 생성 요청한 결과로 사용하지 않음 |
-| ai-v1_MC-A6_upload-skill-preview.png | Step2 검증4의 Claude 선택 업로드 접힘 | 파일 업로드 예시. AI에게 생성 요청한 결과로 사용하지 않음 |
+| ai-v1_MC-A6_plugin-added.png | Step2 검증6의 Claude 선택 업로드 접힘 | 파일 업로드 예시. AI에게 생성 요청한 결과로 사용하지 않음 |
+| ai-v1_MC-A6_skill-detail.png | Step2 검증6의 Claude 선택 업로드 접힘 | 파일 업로드 예시. AI에게 생성 요청한 결과로 사용하지 않음 |
+| ai-v1_MC-A6_upload-md-error.png | Step2 검증6의 Claude 선택 업로드 접힘 | 파일 업로드 예시. AI에게 생성 요청한 결과로 사용하지 않음 |
+| ai-v1_MC-A6_upload-md-preview.png | Step2 검증6의 Claude 선택 업로드 접힘 | 파일 업로드 예시. AI에게 생성 요청한 결과로 사용하지 않음 |
+| ai-v1_MC-A6_upload-skill-preview.png | Step2 검증6의 Claude 선택 업로드 접힘 | 파일 업로드 예시. AI에게 생성 요청한 결과로 사용하지 않음 |
 
 ## 공개 전 점검
 

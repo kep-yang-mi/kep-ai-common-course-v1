@@ -71,9 +71,9 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
         await p.evaluate(r => CourseTutorial.go(r), route);
         await p.waitForFunction(r => document.getElementById('main').dataset.route === r, route);
       };
-      for (const route of ['step1/build/0','step1/build/1','step2/verify/3','finish/prepare/0','finish/overview/0','finish/build/0','finish/verify/0','finish/wrap/0']) {
+      for (const route of ['step1/build/0','step1/build/1','step2/verify/5','finish/prepare/0','finish/overview/0','finish/build/0','finish/verify/0','finish/wrap/0']) {
         await go(route);
-        if(route==='step2/verify/3') {
+        if(route==='step2/verify/5') {
           await p.locator('.diagnostics > summary').click();
           await p.locator('.diagnostics details').nth(4).locator('summary').click();
           await p.locator('.diagnostics [data-copy]').click();
