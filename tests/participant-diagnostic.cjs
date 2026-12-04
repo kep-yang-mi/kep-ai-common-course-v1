@@ -31,11 +31,12 @@ const wiki='위키에서 "클로드 활용법" 페이지를 찾아 읽고, 오�
   }
   check(tag+' no overflow',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.close();
  }
- for(const width of [1366,390,320])for(const [env,id]of [['MC','M10'],['WC','H8']]){
+ for(const width of [1366,390,320])for(const [env,id]of [['MC','M10']]){
   const p=await browser.newPage({viewport:{width,height:900}});await p.addInitScript(()=>{window.__copied=null;Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>window.__copied=s}});});p.on('pageerror',e=>errors.push(e.message));
   await p.goto(origin+'/setup/index.html#'+env+'/'+id);const button=p.locator('[data-copy-config]');check(width+env+' config copy enabled',await button.isEnabled());await button.click();const json=JSON.parse(await p.evaluate(()=>__copied));
   assert.deepEqual(Object.keys(json.mcpServers),['atlassian']);const server=json.mcpServers.atlassian;check(width+env+' exact server and args',server.command==='uvx'&&JSON.stringify(server.args)==='["mcp-atlassian"]');check(width+env+' readonly is string true',server.env.READ_ONLY_MODE==='true');
   check(width+env+' no private URL or token',!/^https?:/.test(server.env.CONFLUENCE_URL)&&!/[\[\]]/.test(server.env.CONFLUENCE_PERSONAL_TOKEN));check(width+env+' no config overflow',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.close();
  }
+ for(const width of [1366,390,320]){const p=await browser.newPage({viewport:{width,height:900}});await p.goto(origin+'/setup/index.html#WC/W1');check(width+'WC readonly line preserved',(await p.locator('main').innerText()).includes('\"READ_ONLY_MODE\": \"true\"'));check(width+'WC no duplicate installation config',await p.locator('[data-copy-config]').count()===0);await p.close();}
  check('no runtime errors',!errors.length);check('no broken requests',!bad.length);check('no external requests',!external.length);console.log(JSON.stringify({checks,errors,bad,external}));
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();if(server)await new Promise(r=>server.close(r));});
