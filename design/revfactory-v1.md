@@ -17,6 +17,6 @@
 
 기존 체크리스트의 URL은 `#step2/verify/3`에서 `#step2/verify/5`로 이동했습니다. 관련 테스트와 캡처 배치 문서도 맞췄습니다. 참여자 글꼴에는 새 글자 ‘눕’만 추가했고 기존 cmap은 전부 보존했습니다.
 
-검증: `tests/participant-revfactory.cjs`, `tests/revfactory-qa.cjs`, `tests/deck-keys.cjs`, `tests/deck-v15.cjs` 및 영향을 받는 기존 참여자 검사. 새 테스트는 실사용 이동·복사·키 입력을 기준으로 합니다. TF 키트의 기존 운영 메모와 무관한 내용은 고치지 않았습니다.
+검증: `tests/participant-revfactory.cjs`, `tests/revfactory-qa.cjs`, `tests/deck-keys.cjs`, `tests/deck-v15.cjs` 및 영향을 받는 기존 참여자 검사. 새 테스트는 실사용 이동·복사·키 입력을 기준으로 합니다. 공개 금지 검사에서 TF 키트에 남은 기존 담당자 이름 3곳을 발견해 “확정 원칙”으로 바꿨습니다. 다른 기존 운영 메모는 그대로입니다.
 
 미검증: 실제 회사 계정의 AI 응답·스킬 사용 UI, 사내 배포 안내, 실제 기기/Safari·스크린리더·프로젝터·시간 리허설, Pages 배포. 성공 문구는 예상 기준이며 실제 응답 성공을 보증하지 않습니다. 되돌리기는 이 PR의 두 commit을 역순으로 revert합니다.
