@@ -26,8 +26,8 @@ const check=(name,ok)=>{report.checks++;if(!ok)report.failed.push(name);};
     check(tag+' no retired diagnostic quiz '+route,!/진단\s*퀴즈|10문항/.test(scan.text)&&((route.startsWith('step4/')||route==='finish/build/0')||!/퀴즈/.test(scan.text)));
     check(tag+' no overflow '+route,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(route==='step4/build/2'||route==='step4/verify/0')check(tag+' selected tool body '+route,!(await p.locator('.screen-instruction').innerText()).includes(tool==='Claude'?'ChatGPT':'Claude'));
-    if(route==='step4/build/0')check(tag+' public sample label',(await p.locator('.screen-heading').innerText()).includes('아래는 실습용 공개 글 예시예요.'));
-    if(route==='step3/wrap/0')check(tag+' optional step without time',(await p.locator('.prose').innerText())==='Step 4는 선택이에요.');
+    if(route==='step4/build/0')check(tag+' public sample label',(await p.locator('.screen-heading').innerText()).includes('실습용 공개 글 예시'));
+    if(route==='step3/wrap/0')check(tag+' optional step without time',(await p.locator('.prose').innerText())==='Step 4는 선택 실습이에요.');
     if(route==='finish/verify/0')check(tag+' completion button',(await p.locator('[data-personal=progress]').innerText())==='내 진행 보기');
     if(width===320&&['prepare/prepare/0','finish/build/0'].includes(route)){
      check(tag+' card table '+route,await p.locator('.table-scroll').evaluate(e=>e.scrollWidth<=e.clientWidth&&e.scrollLeft===0));

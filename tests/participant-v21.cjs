@@ -11,7 +11,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});try{
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))external.push(r.url());});
   await p.goto(origin+'/index.html');await p.locator('[data-choice='+os+']').click();await p.locator('[data-choice=ChatGPT]').click();await p.locator('#enter').click();await p.waitForSelector('.step-grid');
   check(os+' overview removes wiki',!forbidden.test(await p.locator('main').textContent()));
-  check(os+' exact Step4 name',(await p.locator('.step-card').nth(4).innerText()).includes('카카오클라우드 자격증을 AI로 빠르게 내 손으로!'));
+  check(os+' exact Step4 name',(await p.locator('.step-card').nth(4).innerText()).includes('공개 자료로 카카오클라우드 자격증 공부하기'));
   await p.locator('.step-card').first().locator('a').click();await p.waitForSelector('.phase-nav');let seen=0,step3=[];
   while(true){await p.waitForFunction(()=>document.getElementById('main').dataset.route===location.hash.slice(1));const r=await p.evaluate(()=>location.hash.slice(1));if(r==='overview')break;
    const info=await p.evaluate(()=>({route:location.hash.slice(1),text:document.querySelector('main').textContent,focused:document.activeElement.tagName,width:innerWidth,scroll:document.documentElement.scrollWidth}));
@@ -19,9 +19,9 @@ const browser=await chromium.launch({channel:'chrome',headless:true});try{
    check(os+' no overflow '+r,info.scroll<=width);check(os+' focused heading '+r,info.focused==='H1');
    rows.push({os,route:r,width,scroll:info.scroll,checkedForWiki:!r.startsWith('step1/')});seen++;
    if(r.startsWith('step3/'))step3.push(r);
-   if(r==='step3/build/0')check(os+' baseline precedes install',(await p.locator('h1').innerText()).includes('설치 전에'));
-   if(r==='step3/prepare/0')check(os+' approved installation notice '+r,(await p.locator('main').textContent()).includes('회사 계정에서 Codex와 Superpowers를 쓸 수 있어요. 설치가 막히면 진행자 시연으로 봐요.'));
-   if(r==='step3/build/1'){check(os+' blocked install alternative',(await p.locator('.difference').innerText()).includes('설치가 막히면 더 누르지 말고 진행자 시연으로 봐요. 우회하지 않아요.'));check(os+' install guide opens safely',await p.locator('a[href*="../setup/index.html"]').getAttribute('target')==='_blank'&&await p.locator('a[href*="../setup/index.html"]').getAttribute('rel')==='noopener');}
+   if(r==='step3/build/0')check(os+' baseline precedes install',(await p.locator('h1').innerText()).includes('설치 전 답변'));
+   if(r==='step3/prepare/0')check(os+' approved installation notice '+r,(await p.locator('main').textContent()).includes('회사 계정에서 Codex와 Superpowers를 사용할 수 있어요. 설치가 막히면 진행자 시연을 보세요.'));
+   if(r==='step3/build/1'){check(os+' blocked install alternative',(await p.locator('.difference').innerText()).includes('설치가 막히면 더 진행하거나 우회하지 말고 진행자 시연을 보세요.'));check(os+' install guide opens safely',await p.locator('a[href*="../setup/index.html"]').getAttribute('target')==='_blank'&&await p.locator('a[href*="../setup/index.html"]').getAttribute('rel')==='noopener');}
    if(r==='step3/verify/3'){check(os+' experiment correct totals',info.text.includes('329,000')&&info.text.includes('83,000')&&info.text.includes('32,000'));check(os+' eight diagnoses',await p.locator('.diagnostics details').count()===8);}
    if(os==='Windows'&&r==='step3/overview/0')await p.screenshot({path:path.join(out,'WG-step3-effects-1366.png'),fullPage:true});
    if(os==='Mac'&&r==='step3/build/1'){check('MG setup route',(await p.locator('a[href*="../setup/index.html"]').getAttribute('href')).endsWith('#MG/G1'));await p.screenshot({path:path.join(out,'MG-step3-setup-link-390.png'),fullPage:true});}
