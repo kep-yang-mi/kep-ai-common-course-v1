@@ -23,12 +23,12 @@ const check=(name,ok)=>{report.checks++;if(!ok)report.failed.push(name);};
     const scan=await p.locator('main').evaluate(el=>{const c=el.cloneNode(true);c.querySelectorAll('.copybox pre').forEach(pre=>{if(pre.textContent.includes('[가상 회의 메모'))pre.remove();});return {text:c.textContent,broken:[...c.querySelectorAll('.screen-heading p,.copy-head span,.criterion p,.learn p,.diagnosis-body p,.prose p,.prose li,.validation label')].map(e=>e.textContent).filter(s=>/(?:→|려면)\s*$/.test(s))};});
     check(tag+' draft copy '+route,!/\(확인 중\)|임시|후보|확인이 필요해요|메뉴 이름(?:과 제공 여부)?는 실제 화면 확인/.test(scan.text));check(tag+' complete sentences '+route,scan.broken.length===0&&!/—\s*로(?=\s|[.,]|$)|``|\.txt\s+\)|—\s*진행자 확인\s*\)/.test(scan.text));
     check(tag+' no menu capture placeholder '+route,!/\[메뉴\s*:/.test(scan.text));
-    check(tag+' no retired diagnostic quiz '+route,!/진단\s*퀴즈|10문항/.test(scan.text)&&((route.startsWith('step4/')||route==='finish/build/0')||!/퀴즈/.test(scan.text)));
+    check(tag+' no retired diagnostic quiz '+route,!/진단\s*퀴즈|10문항/.test(scan.text)&&((route.startsWith('step4/')||route==='finish/build/0'||route==='prepare/prepare/0')||!/퀴즈/.test(scan.text)));
     check(tag+' no overflow '+route,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(route==='step4/build/2'||route==='step4/verify/0')check(tag+' selected tool body '+route,!(await p.locator('.screen-instruction').innerText()).includes(tool==='Claude'?'ChatGPT':'Claude'));
     if(route==='step4/build/0')check(tag+' public sample label',(await p.locator('.screen-heading').innerText()).includes('공개 글 예시'));
     if(route==='step3/wrap/0')check(tag+' optional step without time',(await p.locator('.prose').innerText())==='Step 4는 선택 실습이에요.');
-    if(route==='finish/verify/0')check(tag+' completion button',(await p.locator('[data-personal=progress]').innerText())==='내 진행 보기');
+    if(route==='finish/verify/0')check(tag+' completion button',(await p.locator('[data-personal=progress]').innerText())==='제출 내역 확인 방법');
     if(width===320&&['prepare/prepare/0','finish/build/0'].includes(route)){
      check(tag+' card table '+route,await p.locator('.table-scroll').evaluate(e=>e.scrollWidth<=e.clientWidth&&e.scrollLeft===0));
      const row=p.locator('.help-table tbody tr').first();await row.scrollIntoViewIfNeeded();
@@ -45,8 +45,8 @@ const check=(name,ok)=>{report.checks++;if(!ok)report.failed.push(name);};
    if(process.env.QA_BASELINE){await ctx.close();continue;}
    for(const route of ['step2/build/2','finish/verify/0']){await go(route);await p.locator('.confirm input').check();await p.reload();check(tag+' reload preserves environment '+route,await p.locator('.phase-nav').count()===1&&await p.locator('#os').inputValue()===os&&await p.locator('#tool').inputValue()===tool&&new URL(p.url()).hash==='#'+route);check(tag+' reload resets checks '+route,!await p.locator('.confirm input').isChecked()&&await p.evaluate(()=>Object.values(CourseTutorial.state().checks).every(x=>x.length===0)));}
    await p.goto(origin+'/participant/?os='+os+'&tool='+tool+'#step4/build/2');check(tag+' shared link preserves environment',await p.locator('.phase-nav').count()===1&&await p.locator('#tool').inputValue()===tool);
-   await go('overview');await p.locator('.hero-ops [data-personal]').click();check(tag+' submission dialog title',await p.locator('#personal-title').innerText()==='제출은 아지트 안내 글에서 해 주세요');await p.locator('#close-personal').click();
-   await go('finish/build/0');await p.locator('[data-personal=mission]').click();check(tag+' mission dialog title',await p.locator('#personal-title').innerText()==='제출은 아지트 안내 글에서 해 주세요');await p.locator('#close-personal').click();
+   await go('overview');await p.locator('.hero-ops [data-personal]').click();check(tag+' submission dialog title',await p.locator('#personal-title').innerText()==='제출 내역 확인 방법'&&(await p.locator('#personal-note').innerText()).includes('[내 진행 보기]')&&(await p.locator('#personal-note').innerText()).includes('AI 공통과정 오늘 수고하셨어요'));await p.locator('#close-personal').click();
+   await go('finish/build/0');await p.locator('[data-personal=mission]').click();check(tag+' mission dialog title',await p.locator('#personal-title').innerText()==='제출 경로 안내'&&(await p.locator('#personal-note').innerText()).includes('[미션 제출]')&&(await p.locator('#personal-note').innerText()).includes('‘AI 공통과정’으로 검색'));await p.locator('#close-personal').click();
    await p.goto(origin+'/participant/?setup='+(os==='Mac'?'M':'W')+(tool==='Claude'?'C':'G')+'#step3/build/0');check(tag+' guidebook compatibility',await p.locator('.phase-nav').count()===1&&await p.locator('#os').inputValue()===os&&await p.locator('#tool').inputValue()===tool&&new URL(p.url()).searchParams.get('os')===os&&new URL(p.url()).searchParams.get('tool')===tool);
    await p.locator('#tool').selectOption(tool==='Claude'?'ChatGPT':'Claude');check(tag+' changed tool URL',new URL(p.url()).searchParams.get('tool')!==tool);
    await p.locator('#os').selectOption(os==='Mac'?'Windows':'Mac');check(tag+' changed OS URL',new URL(p.url()).searchParams.get('os')!==os);

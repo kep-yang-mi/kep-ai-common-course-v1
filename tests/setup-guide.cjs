@@ -26,7 +26,7 @@ for(let i=0;i<data[key].length;i++){
  const c=data[key][i];await page.waitForFunction(id=>document.querySelector('.card-number')?.textContent===id,c.id);
  const text=await page.locator('main').textContent();
  check(key+'/'+c.id+' correct capture slots',await page.locator('.capture-placeholder').count()===(!c.internalGuide&&(!c.images?.length||c.keepPlaceholder)?1:0)&&await page.locator('.capture-real').count()===(c.images?.length||0));
- check(key+'/'+c.id+' pending red box only',await page.locator('.red-box').count()===(!c.internalGuide&&(!c.images?.length||c.keepPlaceholder)?1:0));
+ check(key+'/'+c.id+' pending placeholder is one line, no red-box wording',await page.locator('.red-box').count()===0&&await page.locator('.capture-placeholder').count()===(!c.internalGuide&&(!c.images?.length||c.keepPlaceholder)?1:0)&&!(await page.locator('main').innerText()).includes('빨간 표시'));
  check(key+'/'+c.id+' focus heading',await page.locator('h1').evaluate(e=>e===document.activeElement));
  check(key+'/'+c.id+' expected screen',text.includes(c.after));
  check(key+'/'+c.id+' stop condition',!c.stop||await page.locator('.stop').count()===1);
@@ -37,7 +37,7 @@ for(let i=0;i<data[key].length;i++){
   const link=page.locator('.placeholder-action a');check(key+' official download link',await link.getAttribute('href')===installURL&&await link.getAttribute('target')==='_blank'&&(await link.getAttribute('rel')).includes('noopener')&&await link.isEnabled());
   const [popup]=await Promise.all([page.waitForEvent('popup'),link.click()]);await popup.waitForLoadState();check(key+' download opens safely',popup.url()===installURL&&await popup.evaluate(()=>window.opener===null));await popup.close();
  }else if(c.config)check(key+'/'+c.id+' verified readonly config copy',await page.locator('[data-copy-config]').isEnabled());
- else if(c.action)check(key+'/'+c.id+' unavailable placeholder',await page.locator('.placeholder-action button').isDisabled()&&(await page.locator('.placeholder-action button').innerText()).endsWith(' · 준비 중'));
+ else if(c.action)check(key+'/'+c.id+' unconfirmed action is hidden (12/4 QA)',await page.locator('.placeholder-action').count()===0&&!(await page.locator('main').innerText()).includes('· 준비 중'));
  if(key.endsWith('G'))check(key+'/'+c.id+' no Claude flow',!/atlassian|MCP|위키|토큰 만들기/i.test(text));
  rows.push({key,id:c.id});
  if(i<data[key].length-1)await page.locator('#next').click();
@@ -89,8 +89,8 @@ check(type+' original route retained',integration.url().endsWith('#step3/prepare
 check(type+' noopener',await guide.evaluate(()=>window.opener===null));
 if(type!=='WC')await guide.locator('#test-card').click();else check('WC has one confirmation card',await guide.locator('#card-jump option').count()===1);
 await guide.locator('#back-course').waitFor();
-check(type+' original tab instruction',await guide.locator('.notice').last().isVisible()&&(await guide.locator('.notice').last().innerText()).includes('원래 참여자'));
-await guide.locator('#back-course').click();await guide.waitForURL(u=>u.pathname.endsWith('/participant/index.html')&&u.searchParams.get('os')===os&&u.searchParams.get('tool')===tool&&u.hash==='#step3/build/0');
+check(type+' original tab instruction above the button',await guide.locator('.notice').last().isVisible()&&(await guide.locator('.notice').last().innerText()).includes('실습 탭이 열려 있으면 그 탭으로 돌아가')&&await guide.evaluate(()=>!!(document.querySelectorAll('.notice')[document.querySelectorAll('.notice').length-1].compareDocumentPosition(document.getElementById('back-course'))&Node.DOCUMENT_POSITION_FOLLOWING)));
+await guide.locator('#back-course').click();await guide.waitForURL(u=>u.pathname.endsWith('/participant/index.html')&&u.searchParams.get('os')===os&&u.searchParams.get('tool')===tool&&u.hash===(tool==='ChatGPT'?'#step3/verify/0':'#step3/build/0'));
 check(type+' return environment',await guide.evaluate(()=>CourseTutorial.state().type)===type);
 check(type+' original progress unchanged after fresh link',await integration.locator('.confirm [data-check]').isChecked());
 await guide.close();

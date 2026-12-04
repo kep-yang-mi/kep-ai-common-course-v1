@@ -13,9 +13,10 @@ browser=await chromium.launch({channel:'chrome',headless:true});const page=await
 page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin))requests.push(r.url())});
 await page.goto(origin+'/wrapup/');check('closed direct entry',await page.locator('#closed').isVisible());check('closed content hidden',!(await page.locator('#wrapup').isVisible()));check('no preview query bypass',!(await (await page.goto(origin+'/wrapup/?preview=1')).status()>399)&&!(await page.locator('#wrapup').isVisible()));
 await page.screenshot({path:path.join(out,'closed-1440.png'),fullPage:true});
-await page.goto(origin+'/participant/index.html?setup=MC#finish/wrap/0');check('finish has release date',(await page.locator('#wrapup-entry').innerText()).includes('12/10 15:30'));check('closed finish has no link',await page.locator('#wrapup-entry a').count()===0);
+// 12/4 QA: the review-material notice moved off the survey screen (finish/wrap) to the result screen.
+await page.goto(origin+'/participant/index.html?setup=MC#finish/verify/0');check('finish has release date',(await page.locator('#wrapup-entry').innerText()).includes('12/10 15:30'));check('closed finish has no link',await page.locator('#wrapup-entry a').count()===0);
 enabled=true;
-await page.goto(origin+'/participant/index.html?setup=MG#finish/wrap/0');check('open finish link',await page.locator('#wrapup-entry a').count()===1);await page.locator('#wrapup-entry a').click();check('tool carried from participant',await page.locator('#tool').inputValue()==='ChatGPT');check('open content visible',await page.locator('#wrapup').isVisible());
+await page.goto(origin+'/participant/index.html?setup=MG#finish/verify/0');check('open finish link',await page.locator('#wrapup-entry a').count()===1);await page.locator('#wrapup-entry a').click();check('tool carried from participant',await page.locator('#tool').inputValue()==='ChatGPT');check('open content visible',await page.locator('#wrapup').isVisible());
 check('three keyword cards',await page.locator('.keyword').count()===3);check('headline',await page.locator('#wrapup h1').innerText()==='프로젝트·스킬·MCP 복습');
 for(const tool of ['Claude','ChatGPT']){
  await page.selectOption('#tool',tool);await page.evaluate(()=>document.fonts.ready);

@@ -12,7 +12,8 @@ const browser=await chromium.launch({channel:'chrome',headless:true});try{
   await p.goto(origin+'/index.html');await p.locator('[data-choice='+os+']').click();await p.locator('[data-choice=ChatGPT]').click();await p.locator('#enter').click();await p.waitForSelector('.step-grid');
   check(os+' overview removes wiki',!forbidden.test(await p.locator('main').textContent()));
   check(os+' exact Step4 name',(await p.locator('.step-card').nth(4).innerText()).includes('공개 자료로 카카오클라우드 자격증 공부하기'));
-  await p.locator('.step-card').first().locator('a').click();await p.waitForSelector('.phase-nav');let seen=0,step3=[];
+  // 12/4 (lead 17:35): prepare is one page, so 7 prepare screens became 1 (53 -> 47).
+  await p.locator('.step-card').first().locator('a').click();await p.waitForSelector('main h1');let seen=0,step3=[];
   while(true){await p.waitForFunction(()=>document.getElementById('main').dataset.route===location.hash.slice(1));const r=await p.evaluate(()=>location.hash.slice(1));if(r==='overview')break;
    const info=await p.evaluate(()=>({route:location.hash.slice(1),text:document.querySelector('main').textContent,focused:document.activeElement.tagName,width:innerWidth,scroll:document.documentElement.scrollWidth}));
    // 12/4 lead wash: the finish lesson names the wiki as a general example of connected tools; setup terms stay out.
@@ -28,7 +29,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});try{
    if(os==='Mac'&&r==='step3/build/1'){check('MG setup route',(await p.locator('a[href*="../setup/index.html"]').getAttribute('href')).endsWith('#MG/G1'));await p.screenshot({path:path.join(out,'MG-step3-setup-link-390.png'),fullPage:true});}
    await p.locator('#next').click();await p.waitForTimeout(15);if(seen>90)throw Error('navigation did not end');
   }
-  check(os+' traverses 53 screens including normal-work and skill checks',seen===53);check(os+' Step3 has 9 screens',step3.length===9);
+  check(os+' traverses 47 screens including normal-work and skill checks',seen===47);check(os+' Step3 has 9 screens',step3.length===9);
   const s3=step3.filter(r=>r.startsWith('step3/build/'));check(os+' baseline precedes setup entry',s3.join(',')==='step3/build/0,step3/build/1');
   await p.close();
  }
