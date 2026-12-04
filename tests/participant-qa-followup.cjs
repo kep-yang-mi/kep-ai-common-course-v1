@@ -32,12 +32,13 @@ const check=(name,ok)=>{report.checks++;if(!ok)report.failed.push(name);};
     if(width===320&&['prepare/prepare/0','finish/build/0'].includes(route)){
      check(tag+' card table '+route,await p.locator('.table-scroll').evaluate(e=>e.scrollWidth<=e.clientWidth&&e.scrollLeft===0));
      const row=p.locator('.help-table tbody tr').first();await row.scrollIntoViewIfNeeded();
-     for(const sel of ['.resource-open','[data-download]','[data-resource-copy]']){
+     for(const sel of ['[data-preview]','[data-download]']){
       const el=row.locator(sel);await el.scrollIntoViewIfNeeded();check(tag+' action in viewport '+route+sel,await el.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.width>0&&r.height>=44;}));
      }
-     const [popup]=await Promise.all([ctx.waitForEvent('page'),row.locator('.resource-open').click()]);await popup.waitForLoadState();check(tag+' opens file '+route,popup.url().includes('/practice/'));await popup.close();
+     const before=p.url();await row.locator('[data-preview]').click();await p.waitForSelector('#file-preview[open]');check(tag+' previews file '+route,(await p.locator('#file-preview-text').textContent()).length>0);
+     await p.locator('#preview-copy').click();check(tag+' copies file '+route,await p.evaluate(()=>__copies.at(-1)?.length>0));
+     await p.locator('#preview-close').click();check(tag+' preview closes on same page '+route,p.url()===before&&!(await p.locator('#file-preview').evaluate(d=>d.open)));
      const [download]=await Promise.all([p.waitForEvent('download'),row.locator('[data-download]').click()]);check(tag+' downloads file '+route,(await download.failure())===null);
-     await row.locator('[data-resource-copy]').click();check(tag+' copies file '+route,await p.evaluate(()=>__copies.at(-1)?.length>0));
      await p.screenshot({path:path.join(out,os+'-'+tool+'-'+route.replaceAll('/','-')+'.png'),fullPage:true});
     }
    }
