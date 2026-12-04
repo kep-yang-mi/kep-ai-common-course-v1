@@ -178,7 +178,7 @@ details.step[open]>summary::after{content:"접기"}
 details.step>summary .meta{font-weight:400}
 details.step[open]>summary{margin-bottom:var(--spacing-3)}
 .mission h4{display:flex;gap:var(--spacing-2);align-items:center;flex-wrap:wrap}
-</style>
+.tbl.qa-table table{min-width:0;table-layout:fixed}.qa-table th,.qa-table td{overflow-wrap:anywhere}.qa-table th:first-child{width:12%}.qa-table th:nth-child(2){width:34%}</style>
 </head>
 <body data-tool="claude">
 <main>
@@ -352,7 +352,7 @@ details.step[open]>summary{margin-bottom:var(--spacing-3)}
   <p>회사 원칙을 프로젝트 지침에 저장합니다.</p>
   <div class="toolbox" data-tool="claude"><code>공통과정</code> 프로젝트 "Set project instructions"에 붙여 넣고 저장<span class="src">출처: support.claude.com/en/articles/9519177</span><span class="src">(선택, 개발 직군) Claude Code는 <code>~/.claude/CLAUDE.md</code></span></div>
   <div class="toolbox" data-tool="chatgpt"><code>공통과정</code> 프로젝트 점 세 개 메뉴 → 프로젝트 설정 → 지침. 프로젝트 지침은 그 프로젝트 안에서 개인 맞춤 지침보다 우선<span class="src">출처: help.openai.com/en/articles/10169521</span><span class="src">(선택, 개발 직군) Codex는 <code>~/.codex/AGENTS.md</code></span></div>
-  <p class="label">rules.md <span class="tbd">확인 필요: Jamie 최종본으로 교체 · 짧은 버전/전체본 결정</span></p>
+  <p class="label">rules.md <span class="tbd">확인 필요: 확정 원칙으로 교체 · 짧은 버전/전체본 결정</span></p>
   <div class="copy"><pre># 카카오엔터프라이즈 AI 활용 원칙 (rules.md)
 
 AI를 쓰기 전, 다섯 가지 질문
@@ -459,12 +459,14 @@ AI를 쓰기 전, 다섯 가지 질문
 </section>
 
 <!-- ================= 5. 사전 준비 ================= -->
+<h2 class="section-title" id="expected-questions">진행 중 예상 질문</h2>
+<div class="tbl qa-table"><table><caption>장표별 예상 질문과 짧은 답</caption><thead><tr><th scope="col">장</th><th scope="col">예상 질문</th><th scope="col">짧은 답</th></tr></thead><tbody><tr><th scope="row">7</th><td>AI가 질문 없이 바로 평가부터 해요.</td><td>&quot;먼저 질문부터 해 줘&quot;를 한 줄 더 보내세요. 원하는 순서를 전달하는 것도 오늘 배울 내용입니다.</td></tr><tr><th scope="row">7</th><td>진단 결과를 제출하나요? 점수에 들어가나요?</td><td>제출도 점수도 없고 수료와 관계없습니다. 건너뛰어도 됩니다.</td></tr><tr><th scope="row">10</th><td>실제 업무 자료로 해 봐도 되나요?</td><td>오늘은 가상 자료로만 합니다. 실제 자료는 과정 뒤에 고객·개인정보·키를 지우고 다섯 가지 질문을 확인한 다음 넣으세요.</td></tr><tr><th scope="row">10</th><td>막혔을 때 화면을 캡처해 보내도 되나요?</td><td>토큰·비밀번호·사내 주소가 보이는 화면은 보내지 마세요. 단계 번호와 내 환경(도구·OS)만 적어 주세요.</td></tr><tr><th scope="row">11</th><td>왜 AI가 위키에 바로 쓰게 하지 않나요?</td><td>오늘 연결하는 위키 도구는 초안 저장이 없고, 만들면 바로 게시됩니다. 그래서 AI에게는 읽기·요약만 맡기고, 게시는 사람이 직접 합니다.</td></tr><tr><th scope="row">11</th><td>권한 창은 어떻게 고르나요?</td><td>찾기·읽기는 승인하고, 만들기·수정·게시 같은 쓰기는 승인하지 마세요. 모르는 동작이면 누르지 말고 물어보세요.</td></tr><tr><th scope="row">14</th><td>지침을 넣었는데 스킬은 왜 또 만드나요?</td><td>지침은 공통과정 프로젝트 안에서만 적용됩니다. 스킬은 다른 대화에서도 같은 원칙을 불러 씁니다.</td></tr><tr><th scope="row">14</th><td>스킬 메뉴가 안 보여요.</td><td>회사 설정 때문일 수 있습니다. 지침까지만 해도 수료할 수 있고, 설정을 우회하지 마세요. 미션은 ② 문서 속 춘식이를 찾아라를 고르세요.</td></tr><tr><th scope="row">15</th><td>도구 목록에 페이지 만들기·고치기 도구가 보여요.</td><td>더 진행하지 말고 멈추세요. 설정의 <code>&quot;READ_ONLY_MODE&quot;: &quot;true&quot;</code> 줄을 확인하거나 진행자에게 알려 주세요.</td></tr><tr><th scope="row">15</th><td>ChatGPT를 받았는데 위키 연결은 못 하나요?</td><td>위키 연결은 Claude에서만 합니다. ChatGPT는 Codex에 Superpowers를 설치하고, 설치 전·후 결과를 비교합니다.</td></tr><tr><th scope="row">17</th><td>녹화로 들었는데 수료할 수 있나요?</td><td>핸즈온 결과와 테이크아웃 미션 1개를 12월 30일(수)까지 내면 수료합니다. 녹화로 들은 분은 출석 확인이 없습니다.</td></tr><tr><th scope="row">17</th><td>미션 ② 정답을 알려 주나요?</td><td>찾을 곳은 6곳이라는 것만 알려 드립니다. 위치와 해설은 알려 드리지 않으니, AI가 찾은 곳을 원문과 직접 대조해 확정해 주세요.</td></tr></tbody></table></div>
 <h2 class="section-title" id="prep">5. 사전 준비 체크리스트</h2>
 <section class="card">
   <p class="small muted" style="margin-bottom:var(--spacing-3)">기획서의 [확인 필요]에서 당일 전에 끝나야 하는 것만 모았습니다. 체크는 이 브라우저에만 저장됩니다(공유되지 않음).</p>
   <h4>~12/8 (신청 마감 전)</h4>
   <label class="done"><input type="checkbox" data-done="p1"> 수료 안내가 출석·핸즈온 결과·미션 1개 제출과 녹화 수강 예외, 12/30 기한을 정확히 알리는지 확인</label>
-  <label class="done"><input type="checkbox" data-done="p2"> rules.md Jamie 최종본 받기, 짧은 버전/전체본 결정</label>
+  <label class="done"><input type="checkbox" data-done="p2"> rules.md 확정 원칙 받기, 짧은 버전/전체본 결정</label>
   <label class="done"><input type="checkbox" data-done="p3"> 미션 ② 가상 문서 작성 담당 정하기, 정답 키 운영진 전용 위치 정하기</label>
   <label class="done"><input type="checkbox" data-done="p4"> 미션 제출 방식(폼) 정하기</label>
   <h4 style="margin-top:var(--spacing-4)">~12/9 (Claude 새 프로젝트 기본 켜짐 전)</h4>
@@ -494,7 +496,7 @@ AI를 쓰기 전, 다섯 가지 질문
       <tr><td>미션 ①</td><td>제출물 · 평가·피드백 기준</td></tr>
       <tr><td>미션 ②</td><td>틀린 곳 개수 · 가상 문서 작성 담당 · 정답 키 보관 위치·권한</td></tr>
       <tr><td>미션 공통</td><td>제출 방식 · 뱃지 발급·전달 방식 · 미션 중 문의 채널</td></tr>
-      <tr><td>rules.md</td><td>Jamie 최종본 · 짧은 버전/전체본 · 질문형 원칙으로 단계 3 확인이 되는지</td></tr>
+      <tr><td>rules.md</td><td>확정 원칙 · 짧은 버전/전체본 · 질문형 원칙으로 단계 3 확인이 되는지</td></tr>
       <tr><td>운영</td><td>구글 밋 채팅 응대 담당 · 운영 지원 인원 · 개별 실습 시간 구글 밋 운영 · 리허설 시간 측정</td></tr>
       <tr><td>도구 화면</td><td>조직/워크스페이스 이름 표시 위치 · 한국어 메뉴 이름 · 12/9 새 프로젝트 끄기 · Plugins 통합 화면 · 스킬 만들기 방법과 사용 표시 · 개발 직군 스킬 폴더 위치</td></tr>
       <tr><td>연동</td><td>Claude 위키 연결의 읽기 전용 설정·클로드 활용법 페이지 열람 · 캘린더 연동 켜짐 여부</td></tr>
