@@ -17,7 +17,9 @@
 | ai-v1_MC-08_connector-tools.png | 가이드북 Mac M12 | 서버 실행·켜짐만 표시. 읽기 전용 도구 목록 캡처 대기는 유지 |
 | ai-v1_MC-A2_new-project.png | 참여자 Mac Claude 준비 구축2 | 새 프로젝트 입력창 |
 | ai-v1_MC-A3_project-created.png | 준비 구축3·Step2 구축1 | 공통과정 프로젝트와 지침 추가 위치 |
-| ai-v1_MC-A5_add-menu.png | Step2 구축4·랩업 스킬 | 추가 › Claude로 만들기 메뉴 |
+| ai-v1_MC-A1_company-workspace.png | 준비 구축1 | 계정 메뉴의 회사 조직 체크(이메일·조직명 가림) |
+| ai-v1_MC-A5_customize-skills-add.png | Step2 구축4·랩업 스킬 | 사용자 지정 › Skills › + 추가 메뉴(회사 계정) |
+| ai-v1_MC-08_readonly-tools.png | 설치 가이드 연결 확인(예시) | 토큰 입력 전 읽기 전용 도구 목록. 회사 계정 실제 목록은 미확인 |
 | ai-v1_MC-A6_plugin-added.png | Step2 검증6의 Claude 선택 업로드 접힘 | 파일 업로드 예시. AI에게 생성 요청한 결과로 사용하지 않음 |
 | ai-v1_MC-A6_skill-detail.png | Step2 검증6의 Claude 선택 업로드 접힘 | 파일 업로드 예시. AI에게 생성 요청한 결과로 사용하지 않음 |
 | ai-v1_MC-A6_upload-md-error.png | Step2 검증6의 Claude 선택 업로드 접힘 | 파일 업로드 예시. AI에게 생성 요청한 결과로 사용하지 않음 |
