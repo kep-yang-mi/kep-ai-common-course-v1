@@ -97,7 +97,8 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
           const [download] = await Promise.all([p.waitForEvent('download'), p.locator('[data-download]').click()]);
           check('mission download name ' + width, download.suggestedFilename() === 'mission2-find-chunsik.txt');
           check('mission download bytes ' + width, sha(fs.readFileSync(await download.path())) === sampleHash);
-          await p.locator('.copybox [data-copy]').click();
+          // 12/6 01:37: mission ① adds its own copy box above; pick mission ②'s box by its title.
+          await p.locator('.copybox', {hasText: '미션 ② · 찾는 요청문'}).locator('[data-copy]').click();
           check('mission prompt is copyable ' + width, (await p.evaluate(() => __copied.at(-1))).startsWith('이 문서의 2부에서 1부와 다르거나'));
           await p.locator('[data-personal=mission]').click();
           check('mission directs to supplied private channel ' + width, (await p.locator('#personal-note').innerText()).includes('아지트 안내 글'));
