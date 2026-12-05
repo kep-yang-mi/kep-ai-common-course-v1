@@ -22,7 +22,7 @@ const check=(name,v)=>{assert.ok(v,name);checks++;};
   check(tag+' goal first',(await p.locator('.prep-goal').innerText()).startsWith('오늘 실습을 시작할 자리를 만들어요'));
   check(tag+' four sections in order',JSON.stringify(await p.locator('.prep-sec h2').allInnerTexts())===JSON.stringify(['① 앱 준비','② 회사 계정 확인','③ 공통과정 프로젝트 생성하기','④ 실습 파일']));
   const sec=async id=>p.locator('#'+id).innerText();
-  const app=await sec('prep-app');check(tag+' app prep per tool',tool==='Claude'?app.includes('Claude 데스크톱 앱을 설치하고 열어요')&&app.includes('최신 버전'):app.includes('Codex 앱이 필요해요')&&app.includes('chatgpt.com'));
+  const app=await sec('prep-app');check(tag+' app prep per tool',tool==='Claude'?app.includes('Claude 데스크톱 앱을 설치하고 열어요')&&app.includes('최신 버전'):app.includes('ChatGPT 앱 안의 Codex')&&app.includes('chatgpt.com'));
   check(tag+' app prep links the setup guide',(await p.locator('#prep-app a').getAttribute('href')).startsWith('../setup/index.html#'));
   const acc=await sec('prep-account');check(tag+' account check',tool==='Claude'?acc.includes('kakaocloud-corp로 시작하는 Team · Standard 시트'):acc.includes('워크스페이스'));
   const proj=await sec('prep-project');
