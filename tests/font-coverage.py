@@ -31,6 +31,11 @@ def text_codepoints(source):
 
 def inspect(file, font_file=None):
     source = file.read_text()
+    # The participant page loads its script and styles from assets/ (12/6); their text renders too.
+    for name in ('assets/participant.js', 'assets/participant.css'):
+        extra = file.parent / name
+        if extra.exists():
+            source += extra.read_text()
     embedded = DATA_URL.search(source)
     if font_file:
         font = TTFont(font_file)

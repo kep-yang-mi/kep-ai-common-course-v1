@@ -5,7 +5,7 @@ fs.mkdirSync(out,{recursive:true});const html=fs.readFileSync(path.join(root,'in
 const data=JSON.parse(html.match(/<script id="course-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
 const forbidden=/위키|컨플루언스|confluence|atlassian|MCP/i,rows=[],errors=[],external=[];
 let count=0;const check=(name,condition)=>{assert.ok(condition,name);count++;};
-(async()=>{const server=http.createServer((req,res)=>{try{const f=path.join(root,decodeURIComponent(new URL(req.url,'http://local').pathname));res.setHeader('Content-Type',path.extname(f)==='.html'?'text/html; charset=utf-8':path.extname(f)==='.woff2'?'font/woff2':'application/octet-stream');res.end(fs.readFileSync(f));}catch{res.statusCode=404;res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+(async()=>{const server=http.createServer((req,res)=>{try{const f=path.join(root,decodeURIComponent(new URL(req.url,'http://local').pathname));res.setHeader('Content-Type',path.extname(f)==='.html'?'text/html; charset=utf-8':path.extname(f)==='.css'?'text/css':path.extname(f)==='.woff2'?'font/woff2':'application/octet-stream');res.end(fs.readFileSync(f));}catch{res.statusCode=404;res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({channel:'chrome',headless:true});try{
  for(const [os,width,height]of[['Windows',1366,900],['Mac',390,844]]){
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))external.push(r.url());});

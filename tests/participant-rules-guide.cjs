@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'../docs');let server,browser,checks=0;const e
 const check=(name,v)=>{assert.ok(v,name);checks++;};
 const expected='---\nname: course-ai-rules\ndescription: 업무를 도울 때 먼저 확인하는 AI 활용 원칙. 개인 계정·키, 민감정보, 근거 없는 숫자, 넓은 권한 요청이 오면 멈추고 묻는다.\n---';
 (async()=>{
- server=http.createServer((req,res)=>{try{let p=new URL(req.url,'http://local').pathname;if(p.endsWith('/'))p+='index.html';res.setHeader('Content-Type',p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.js')?'text/javascript':p.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(fs.readFileSync(path.join(root,p)));}catch{res.statusCode=404;res.end();}});
+ server=http.createServer((req,res)=>{try{let p=new URL(req.url,'http://local').pathname;if(p.endsWith('/'))p+='index.html';res.setHeader('Content-Type',p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.css')?'text/css':p.endsWith('.js')?'text/javascript':p.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(fs.readFileSync(path.join(root,p)));}catch{res.statusCode=404;res.end();}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({channel:'chrome',headless:true});
  for(const width of [1366,390,320])for(const os of ['Mac','Windows'])for(const tool of ['Claude','ChatGPT']){
   const p=await browser.newPage({viewport:{width,height:900}});p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{window.__copies=[];Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>__copies.push(s)}});});
