@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'../docs'),out=process.env.PARTICIPANT_EVIDENC
 fs.mkdirSync(out,{recursive:true});let count=0;const checks=[],errors=[],external=[];
 const check=(name,pass,detail)=>{checks.push({name,pass,detail});assert.ok(pass,name+' '+JSON.stringify(detail));count++;};
 (async()=>{const b=await chromium.launch({channel:'chrome',headless:true});try{const p=await b.newPage({viewport:{width:1366,height:900}});p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url());});
-await p.goto('file://'+path.join(root,'participant/index.html'));await p.locator('[data-choice=Mac]').click();await p.locator('[data-choice=Claude]').click();await p.locator('#enter').click();await p.waitForSelector('.step-grid');await p.evaluate(()=>CourseTutorial.go('step3/prepare/0'));await p.waitForFunction(()=>document.getElementById('main').dataset.route==='step3/prepare/0');
+await p.goto('file://'+path.join(root,'participant/index.html')+'#welcome');await p.locator('[data-choice=Mac]').click();await p.locator('[data-choice=Claude]').click();await p.locator('#enter').click();await p.waitForSelector('.hub .cards');await p.evaluate(()=>CourseTutorial.go('step3/prepare/0'));await p.waitForFunction(()=>document.getElementById('main').dataset.route==='step3/prepare/0');
 check('uvx criterion accepts a version at either installation path',(await p.locator('.criterion').innerText()).includes('경로가 달라도'));
 const setup=JSON.parse(fs.readFileSync(path.join(root,'setup/index.html'),'utf8').match(/<script id="guide-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
 check('Mac setup entry targets standalone guide',(await p.locator('a[href*="../setup/index.html"]').getAttribute('href')).endsWith('#MC/M1'));

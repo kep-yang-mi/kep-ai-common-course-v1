@@ -29,7 +29,7 @@ const check=(name,v)=>{assert.ok(v,name);checks++;};
   check(tag+' project location per environment',tool==='Claude'?proj.includes('마우스를 올리면')&&proj.includes('컨텍스트 추가는 하지 마세요')&&proj.includes('비공개')&&proj.includes('사이드바 열기')===(os==='Windows'):proj.includes('＋ 만들기')&&proj.includes('소스 폴더는 비워')&&proj.includes('다운로드·문서 폴더를 통째로 연결하지 마세요')&&proj.includes('기본 메모리 설정은 그대로'));
   check(tag+' project menu chips',await p.locator('#prep-project .menu-chip').count()>=2);
   check(tag+' four checks',await p.locator('#prep-check input').count()===4);
-  for(const [old,anchor]of [['prepare/build/1','prep-project'],['prepare/verify/0','prep-check'],['prepare/overview/0','']]){await p.goto(origin+'/participant/?os='+os+'&tool='+tool+'#'+old);await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='prepare/prepare/0'&&location.hash==='#prepare/prepare/0');await p.waitForTimeout(100);check(tag+' old route '+old+' opens the page',anchor?Math.abs(await p.locator('#'+anchor).evaluate(e=>e.getBoundingClientRect().top))<400&&await p.evaluate(()=>scrollY)>0:await p.evaluate(()=>scrollY)===0);}
+  for(const [old,anchor]of [['prepare/build/1','prep-project'],['prepare/verify/0','prep-check'],['prepare/overview/0','']]){await p.goto(origin+'/participant/?os='+os+'&tool='+tool+'#'+old);await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='prepare/prepare/0'&&location.hash==='#prepare/prepare/0');await p.waitForTimeout(100);check(tag+' old route '+old+' opens the page',anchor?await p.locator('#'+anchor).evaluate(e=>{const t=e.getBoundingClientRect().top;return t>=-5&&t<innerHeight-120;})&&await p.evaluate(()=>scrollY)>0:await p.evaluate(()=>scrollY)===0);}
   // file preview
   await go('prepare/prepare/0');
   check(tag+' files table header and two buttons',(await p.locator('.resource-table thead').innerText()).includes('파일 받기')&&await p.locator('.resource-table tbody tr').first().locator('button').count()===2&&await p.locator('.resource-table a,.resource-table [data-resource-copy]').count()===0);
@@ -47,7 +47,8 @@ const check=(name,v)=>{assert.ok(v,name);checks++;};
   await go('prepare/prepare/0');await go('step1/prepare/0');await p.locator('[data-step-preview]').first().click();await p.waitForSelector('#file-preview[open]');await p.goBack();await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='prepare/prepare/0');check(tag+' back closes preview',!(await p.locator('#file-preview').evaluate(d=>d.open)));
   // done state in phase bar
   await go('step1/prepare/0');await p.locator('.confirm input').check();await go('step1/overview/0');check(tag+' completed phase shows check',(await p.locator('.phase-nav a').first().getAttribute('class')).includes('done')&&(await p.locator('.phase-nav a').first().innerText()).includes('✓'));
-  const bar=await p.locator('.phase-nav a').first().evaluate(e=>e.getBoundingClientRect().height);check(tag+' flat desktop phase bar',bar>=32&&bar<=36);
+  // 12/6: at 1024px and wider the contents column lists the phases instead of the phase bar.
+  check(tag+' desktop contents column lists phases',await p.locator('.toc-phases a').first().isVisible()&&!(await p.locator('.phase-nav').isVisible()));
   // menu chips never inside copy boxes
   if(tool==='Claude'){await go('step2/build/1');check(tag+' Step 2 menu path chips',await p.locator('.screen-instruction .menu-chip').count()>=3&&(await p.locator('.screen-instruction').innerText()).includes('프로젝트 설정 › 메모리 › 프로젝트 지침'));}
   for(const route of ['step2/build/2','step2/build/4']){await go(route);check(tag+' no chips inside copy boxes '+route,await p.locator('.copybox .menu-chip,pre .menu-chip').count()===0);}

@@ -10,15 +10,16 @@ const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
  const c=await b.newContext({viewport:{width:1366,height:900},acceptDownloads:true});
  const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))external.push(r.url())});
  await p.addInitScript(()=>{window.__copied=[];Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>window.__copied.push(s)},configurable:true});});
- await p.goto(origin+'/participant/index.html');await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:path.join(out,'1366-initial-os.png'),fullPage:true});check('card animation ends within 0.8 seconds',await p.locator('.choice-card.right').evaluate(e=>getComputedStyle(e).animationDuration==='0.7s'&&getComputedStyle(e).animationDelay==='0.1s'));
+ await p.goto(origin+'/participant/index.html#welcome');await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:path.join(out,'1366-initial-os.png'),fullPage:true});check('card animation ends within 0.8 seconds',await p.locator('.choice-card.right').evaluate(e=>getComputedStyle(e).animationDuration==='0.7s'&&getComputedStyle(e).animationDelay==='0.1s'));
  await p.locator('[data-choice=Windows]').focus();await p.keyboard.press('Enter');
  check('OS keyboard choice focuses next question',await p.evaluate(()=>document.activeElement.matches('.bubble h2')));
  await p.screenshot({path:path.join(out,'1366-initial-tool.png'),fullPage:true});check('tool cards have no proposal label',!(await p.locator('.bubble').innerText()).includes('제안'));
- await p.locator('[data-choice=Claude]').click();await p.locator('#enter').click();await p.waitForSelector('.step-grid');
- check('six Steps and overview-only progress',await p.locator('.step-card').count()===6&&await p.locator('header [data-personal]').count()===0&&await p.locator('.hero-ops [data-personal]').isVisible());
- await p.locator('.step-card').nth(2).locator('a').click();await p.waitForSelector('.phase-nav');
- check('all five phases visible and current marked',await p.locator('.phase-nav a').count()===5&&await p.locator('.phase-nav [aria-current=page]').count()===1);
- await p.locator('.phase-nav a').nth(2).click();await p.waitForFunction(()=>document.getElementById('main').dataset.route===location.hash.slice(1)&&location.hash==='#step2/build/0');
+ await p.locator('[data-choice=Claude]').click();await p.locator('#enter').click();await p.waitForSelector('.hub .cards');
+ check('six Steps and overview-only progress',await p.locator('.hub .card').count()===6&&await p.locator('header [data-personal]').count()===0&&await p.locator('.hero-ops [data-personal]').isVisible());
+ await p.locator('.hub .card').nth(2).click();await p.waitForSelector('.phase-nav',{state:'attached'});
+ // 12/6: from 1024px the contents column replaces the phase bar.
+ check('all five phases visible and current marked',await p.locator('.toc-phases a').count()===5&&await p.locator('.toc-phases [aria-current=page]').count()===1&&!(await p.locator('.phase-nav').isVisible()));
+ await p.locator('.toc-phases a').nth(2).click();await p.waitForFunction(()=>document.getElementById('main').dataset.route===location.hash.slice(1)&&location.hash==='#step2/build/0');
  await p.locator('#skip-screen').click();await p.waitForFunction(()=>document.getElementById('main').dataset.route===location.hash.slice(1)&&location.hash==='#step2/build/1');
  check('skip adds no completion',await p.evaluate(()=>CourseTutorial.state().checks.WC.length===0));
  await p.locator('.confirm input').check();await p.locator('#previous').click();await p.waitForFunction(()=>document.getElementById('main').dataset.route===location.hash.slice(1)&&location.hash==='#step2/build/0');await p.locator('#next').click();await p.waitForFunction(()=>document.getElementById('main').dataset.route===location.hash.slice(1)&&location.hash==='#step2/build/1');
@@ -58,7 +59,8 @@ const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
  await route('step2/verify/5');const back=await p.locator('#previous').evaluate(e=>{e.focus();return {top:e.getBoundingClientRect().top,nav:document.getElementById('stepper').getBoundingClientRect().bottom,position:getComputedStyle(e.parentElement).position}});check('bottom buttons remain in normal flow '+width,back.position==='static');await p.keyboard.press('Shift+Tab');const focus=await p.evaluate(()=>({top:document.activeElement.getBoundingClientRect().top,bottom:document.activeElement.getBoundingClientRect().bottom,nav:document.getElementById('stepper').getBoundingClientRect().bottom}));check('reverse Tab visible below sticky header '+width,focus.top>=focus.nav-1&&focus.bottom<=height,focus);}
  await p.emulateMedia({reducedMotion:'reduce'});await route('welcome');
  const beforeReload=await p.evaluate(()=>({type:CourseTutorial.state().type,hash:location.hash}));await p.reload();check('reload preserves environment and route while clearing checks with no retired diagnostic parameters',await p.evaluate(before=>CourseTutorial.state().type===before.type&&location.hash===before.hash&&Object.values(CourseTutorial.state().checks).every(x=>!x.length)&&CourseTutorial.submissionParams('quiz')==='',beforeReload));await p.locator('#reset-environment').click();
- check('reduced motion disables actual initial cards',await p.locator('.choice-card').count()===2&&await p.locator('.choice-card').first().evaluate(e=>getComputedStyle(e).animationName==='none'));check('no browser persistence',await p.evaluate(()=>localStorage.length===0&&sessionStorage.length===0&&document.cookie===''));
+ check('reduced motion disables actual initial cards',await p.locator('.choice-card').count()===2&&await p.locator('.choice-card').first().evaluate(e=>getComputedStyle(e).animationName==='none'));// 12/5 (lead-approved first screen): only the story cards' done/continue state is kept in localStorage.
+check('no browser persistence beyond story progress',await p.evaluate(()=>Object.keys(localStorage).every(k=>k==='ai-course.story-hub.v1')&&sessionStorage.length===0&&document.cookie===''));
  check('no external requests',external.length===0,external);check('no browser errors',errors.length===0,errors);
  // 12/4: limit 200KB → 210KB because the lead's copy wash added text (PM decision).
  check('public HTML below 210KB and subset below 200KB',Buffer.byteLength(source)<210000&&fs.statSync(path.join(root,'assets/PretendardCourse.woff2')).size<200000);

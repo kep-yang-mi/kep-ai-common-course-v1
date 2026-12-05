@@ -14,7 +14,7 @@ const check=(name,ok)=>{report.checks++;if(!ok)report.failed.push(name);};
    const tag=width+' '+os+' '+tool,ctx=await browser.newContext({viewport:{width,height:900},acceptDownloads:true,reducedMotion:'reduce'});
    await ctx.addInitScript(()=>{window.__copies=[];Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.__copies.push(t)}});for(const key of ['localStorage','sessionStorage'])Object.defineProperty(window,key,{get(){throw Error('storage forbidden');}});});
    const p=await ctx.newPage();p.on('pageerror',e=>report.errors.push(e.message));p.on('response',r=>{if(r.status()>=400)report.bad.push(r.url());});p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))report.external.push(r.url());});
-   await p.goto(origin+'/participant/');await p.locator('[data-choice='+os+']').click();await p.locator('[data-choice='+tool+']').click();await p.locator('#enter').click();await p.waitForSelector('.step-grid');
+   await p.goto(origin+'/participant/#welcome');await p.locator('[data-choice='+os+']').click();await p.locator('[data-choice='+tool+']').click();await p.locator('#enter').click();await p.waitForSelector('.hub .cards');
    check(tag+' selection URL',new URL(p.url()).searchParams.get('os')===os&&new URL(p.url()).searchParams.get('tool')===tool);
    check(tag+' header has no operational button',await p.locator('header [data-personal]').count()===0);
    const go=async r=>{await p.evaluate(r=>CourseTutorial.go(r),r);await p.waitForFunction(r=>document.querySelector('main').dataset.route===r,r);};

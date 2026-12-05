@@ -9,11 +9,12 @@ let count=0;const check=(name,condition)=>{assert.ok(condition,name);count++;};
 const browser=await chromium.launch({channel:'chrome',headless:true});try{
  for(const [os,width,height]of[['Windows',1366,900],['Mac',390,844]]){
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))external.push(r.url());});
-  await p.goto(origin+'/index.html');await p.locator('[data-choice='+os+']').click();await p.locator('[data-choice=ChatGPT]').click();await p.locator('#enter').click();await p.waitForSelector('.step-grid');
+  await p.goto(origin+'/index.html#welcome');await p.locator('[data-choice='+os+']').click();await p.locator('[data-choice=ChatGPT]').click();await p.locator('#enter').click();await p.waitForSelector('.hub .cards');
   check(os+' overview removes wiki',!forbidden.test(await p.locator('main').textContent()));
-  check(os+' exact Step4 name',(await p.locator('.step-card').nth(4).innerText()).includes('공개 자료로 카카오클라우드 자격증 공부하기'));
+  // 12/6: the first screen shows story cards; the exact Step title moved to the contents column.
+  await p.goto(origin+'/index.html?os='+os+'&tool=ChatGPT#step4/prepare/0');await p.waitForSelector('main h1');check(os+' exact Step4 name',(await p.locator('main').textContent()).includes('공개 자료로 카카오클라우드 자격증 공부하기'));await p.goto(origin+'/index.html?os='+os+'&tool=ChatGPT#overview');await p.waitForSelector('.hub .cards');
   // 12/4 (lead 17:35): prepare is one page, so 7 prepare screens became 1 (53 -> 47).
-  await p.locator('.step-card').first().locator('a').click();await p.waitForSelector('main h1');let seen=0,step3=[];
+  await p.locator('.hub .card').first().click();await p.waitForSelector('main h1');let seen=0,step3=[];
   while(true){await p.waitForFunction(()=>document.getElementById('main').dataset.route===location.hash.slice(1));const r=await p.evaluate(()=>location.hash.slice(1));if(r==='overview')break;
    const info=await p.evaluate(()=>({route:location.hash.slice(1),text:document.querySelector('main').textContent,focused:document.activeElement.tagName,width:innerWidth,scroll:document.documentElement.scrollWidth}));
    // 12/4 lead wash: the finish lesson names the wiki as a general example of connected tools; setup terms stay out.
@@ -33,7 +34,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});try{
   const s3=step3.filter(r=>r.startsWith('step3/build/'));check(os+' baseline precedes setup entry',s3.join(',')==='step3/build/0,step3/build/1');
   await p.close();
  }
- const p=await browser.newPage({viewport:{width:320,height:640}});await p.goto(origin+'/index.html');await p.locator('[data-choice=Windows]').click();await p.locator('[data-choice=ChatGPT]').click();await p.locator('#enter').click();await p.waitForSelector('.step-grid');
+ const p=await browser.newPage({viewport:{width:320,height:640}});await p.goto(origin+'/index.html#welcome');await p.locator('[data-choice=Windows]').click();await p.locator('[data-choice=ChatGPT]').click();await p.locator('#enter').click();await p.waitForSelector('.hub .cards');
  for(const r of ['overview','step3/prepare/0','step3/overview/0','step3/build/1','step3/verify/3','step4/prepare/0']){await p.evaluate(r=>CourseTutorial.go(r),r);await p.waitForFunction(r=>document.getElementById('main').dataset.route===r,r);check('320 overflow '+r,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));check('320 no wiki '+r,!forbidden.test(await p.locator('main').textContent()));}
  await p.locator('#tool').selectOption('Claude');await p.evaluate(()=>CourseTutorial.go('step3/verify/0'));await p.waitForFunction(()=>document.getElementById('main').dataset.route==='step3/verify/0');check('Claude wiki lesson retained',(await p.locator('main').innerText()).includes('위키'));
  check('diagnostic has two build screens without retired quiz variants',data.steps[1].sections.build.length===2&&!('quizVariants' in data)&&!('quizTotal' in data));
