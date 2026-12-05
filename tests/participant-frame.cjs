@@ -1,7 +1,7 @@
 // Step frame (lead 12/5 23:08) + shared quiz, learner text v2.1, Operator #40 notes.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'../docs');const course=JSON.parse(fs.readFileSync(path.join(root,'participant/index.html'),'utf8').match(/<script id="course-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);let checks=0;const check=(n,v)=>{assert.ok(v,n);checks++;};
+const root=path.resolve(__dirname,'../docs');const course=JSON.parse(fs.readFileSync(path.join(root,'participant/index.html'),'utf8').match(/<script id="course-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);let checks=0;const check=(n,v,x)=>{assert.ok(v,n+(x?' '+JSON.stringify(x):''));checks++;};
 (async()=>{const server=http.createServer((q,r)=>{try{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p.endsWith('/'))p+='index.html';const b=fs.readFileSync(path.join(root,p));r.setHeader('Content-Type',{'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'}[path.extname(p)]||'application/octet-stream');r.end(b);}catch{r.statusCode=404;r.end();}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const o='http://127.0.0.1:'+server.address().port+'/participant/';
  const b=await chromium.launch({channel:'chrome'});const errors=[];
@@ -27,12 +27,15 @@ const root=path.resolve(__dirname,'../docs');const course=JSON.parse(fs.readFile
    await go('finish/wrap/0');check('finish one-page summary',(await p.locator('.one-page').innerText()).includes('보내기 전에'));
    await p.close();
   }
+  {const q=await b.newPage({viewport:{width:1100,height:900}});await q.goto(o+'?os=Mac&tool=Claude#step1/wrap/0');await q.waitForSelector('#quiz-step1');await q.locator('#quiz-step1 .quiz-spot[data-correct]').click();const ws=await q.locator('#quiz-step1 .quiz-pair img').evaluateAll(a=>a.map(i=>Math.round(i.getBoundingClientRect().width)));check('1100: A and B stack at full width',ws.length===2&&ws.every(w=>w>=500),ws);await q.close();}
   const p=await b.newPage({viewport:{width:390,height:844}});await p.goto(o+'?os=Windows&tool=Claude#step2/prepare/0');await p.waitForSelector('main h1');
   check('390 shows the story-list link',await p.locator('.phase-row .list-link').isVisible()&&(await p.locator('.phase-row .list-link').innerText()).includes('이야기 목록'));
   await p.goto(o+'?os=Windows&tool=Claude#overview');await p.waitForSelector('.hub .cards');
   check('footer explains which marks stay',(await p.locator('.site-footer').innerText()).includes('카드의 완료 표시는 남아요'));
   check('Step 3 card text',(await p.locator('.card[data-story=step3] .description').innerText())==='원본 자료를 연결해 읽고 맞는지 확인해요.');
   check('first screen course intro',(await p.locator('.hub .about').innerText()).includes('이 과정을 마치면'));
+  check('AI app line splits chat and coding tools',(await p.locator('.hub .about .about-split').innerText()).includes('답을 읽고 끝나면 채팅')&&await p.locator('.hub .about .about-split li').count()===5);
+  check('no clock character in the page font path',!(await p.content()).includes('⏱'));
   check('schedule starts with the 15:00 install line',(await p.locator('.today-schedule .frame-notice').innerText()).startsWith('「설치를 못 했다면 15:00에 Step 2 화면부터 캡처하세요.」'));
   check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,errors}));
  }finally{await b.close();server.close();}
