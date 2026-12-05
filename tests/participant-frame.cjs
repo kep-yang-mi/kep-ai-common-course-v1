@@ -17,7 +17,9 @@ const root=path.resolve(__dirname,'../docs');const course=JSON.parse(fs.readFile
    }
    await go('step3/prepare/0');const t3=await p.locator('.frame-tool').innerText();check(tool+' Step 3 shows only its tool line',tool==='Claude'?t3.includes('올리지 않고 연결')&&!t3.includes('실습 폴더'):t3.includes('실습 폴더의 원본 파일')&&!t3.includes('올리지 않고'));
    // 4-option quiz on Step 2
-   await go('step2/wrap/0');const q=p.locator('#quiz-step2');check('Step 2 quiz has four options',await q.locator('[data-option]').count()===4);check('answer hidden first',await q.locator('.quiz-result').isHidden());
+   // Lead 12/6 00:19: quizzes only on Step 1 (guess-finding) and 마무리.
+   for(const id of ['prepare','step2','step3','step4']){const st=course.steps.find(x=>x.id===id),last=['wrap','verify','build','overview','prepare'].find(k=>(st.sections[k]||[]).length);await go(id+'/'+last+'/'+(st.sections[last].length-1));check(id+' has no quiz, keeps the reflection',await p.locator('.quiz').count()===0&&(await p.locator('.frame-bottom').innerText()).includes('되돌아보기'));}
+   await go('finish/wrap/0');const q=p.locator('#quiz-finish');check('마무리 quiz has four options',await q.locator('[data-option]').count()===4);check('answer hidden first',await q.locator('.quiz-result').isHidden());
    await q.locator('[data-option="0"]').click();check('wrong pick marks the right answer',await q.locator('[data-option="1"].is-answer').count()===1&&await q.locator('[data-option="0"].is-picked').count()===1&&(await q.locator('.quiz-result').innerText()).includes('정답 2'));
    // Step 1 guess-finding quiz
    await go('step1/wrap/0');const z=p.locator('#quiz-step1');check('Step 1 quiz shows A only first',await z.locator('.quiz-reveal').isHidden()&&await z.locator('.quiz-spot').count()===8);
