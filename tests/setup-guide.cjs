@@ -32,13 +32,14 @@ for(let i=0;i<data[key].length;i++){
  check(key+'/'+c.id+' stop condition',!c.stop||await page.locator('.stop').count()===1);
  check(key+'/'+c.id+' fits',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  check(key+'/'+c.id+' no review markers',!/\[확인 필요\]|검토용 틀/.test(text));
- check(key+'/'+c.id+' installation fallback',await page.locator('.context .notice').innerText()===(key.endsWith('G')?'회사 계정에서 Codex와 Superpowers를 쓸 수 있어요. 설치가 막히면 진행자 시연으로 봐요.':'회사 계정에서 설치가 막혀 있으면 진행자 시연으로 봐요.'));
+ check(key+'/'+c.id+' installation fallback',await page.locator('.context .notice').innerText()===(key.endsWith('G')?'ChatGPT 앱 안의 Codex를 회사 계정으로 열어 봐요. 이번 과정에서는 따로 설치하지 않아요.':'회사 계정에서 설치가 막혀 있으면 진행자 시연으로 봐요.'));
  if(c.action&&key.endsWith('G')&&c.id==='G1'){
   const link=page.locator('.placeholder-action a');check(key+' official download link',await link.getAttribute('href')===installURL&&await link.getAttribute('target')==='_blank'&&(await link.getAttribute('rel')).includes('noopener')&&await link.isEnabled());
   const [popup]=await Promise.all([page.waitForEvent('popup'),link.click()]);await popup.waitForLoadState();check(key+' download opens safely',popup.url()===installURL&&await popup.evaluate(()=>window.opener===null));await popup.close();
  }else if(c.config)check(key+'/'+c.id+' verified readonly config copy',await page.locator('[data-copy-config]').isEnabled());
  else if(c.action)check(key+'/'+c.id+' unconfirmed action is hidden (12/4 QA)',await page.locator('.placeholder-action').count()===0&&!(await page.locator('main').innerText()).includes('· 준비 중'));
  if(key.endsWith('G'))check(key+'/'+c.id+' no Claude flow',!/atlassian|MCP|위키|토큰 만들기/i.test(text));
+ if(key.endsWith('G'))check(key+'/'+c.id+' no install on the ChatGPT path (lead 12/6)',!/Codex 앱|Superpowers|플러그인|내려받기|설치하세요/i.test(text)&&await page.locator('.placeholder-action,a[href^="http"]').count()===0);
  rows.push({key,id:c.id});
  if(i<data[key].length-1)await page.locator('#next').click();
 }
@@ -59,21 +60,21 @@ await page.locator('#presenter').click();await page.locator('#card-jump').select
 check('existing settings stop',(await page.locator('.stop').innerText()).includes('mcpServers'));
 await page.screenshot({path:path.join(out,'MC-M8-1366.png'),fullPage:true});
 await page.goto(origin+'/setup/index.html#WC-S/S1');await page.waitForURL('**#WC/W1');check('legacy script opens internal notice',(await page.locator('main').innerText()).includes('Windows는 사내에 배포된 MCP 안내를 따라 설치해요.'));check('Windows has no script branch or download',await page.locator('#script-branch,.placeholder-action,a[download]').count()===0);
-for(const [key,id]of [['MC','M10'],['WC','W1'],['MG','G7'],['MG','G1'],['WG','G1']]){
+for(const [key,id]of [['MC','M10'],['WC','W1'],['MG','G2'],['MG','G1'],['WG','G1']]){
 await page.goto(origin+'/setup/index.html#'+key+'/'+id);await page.setViewportSize({width:390,height:844});
 await page.screenshot({path:path.join(out,key+'-'+id+'-390.png'),fullPage:true});
 check(key+' mobile no overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 await page.setViewportSize({width:320,height:640});check(key+' 320px no overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 await page.screenshot({path:path.join(out,key+'-'+id+'-320.png'),fullPage:true});
 }
-await page.goto(origin+'/setup/index.html#MG/G7');await page.locator('#presenter').click();
-check('G approval banner in large mode',await page.locator('.notice').isVisible()&&(await page.locator('.notice').innerText()).includes('회사 계정'));
+await page.goto(origin+'/setup/index.html#MG/G2');await page.locator('#presenter').click();
+check('G approval banner in large mode',await page.locator('.context .notice').isVisible()&&(await page.locator('.context .notice').innerText()).includes('회사 계정'));
 await page.setViewportSize({width:1366,height:900});await page.evaluate(()=>document.documentElement.dir='rtl');
 check('RTL no overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.evaluate(()=>document.documentElement.dir='ltr');
 await page.evaluate(()=>{const nodes=[...document.querySelectorAll('main *')].filter(e=>e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()));const sizes=nodes.map(e=>getComputedStyle(e).fontSize);nodes.forEach((e,i)=>e.style.fontSize=(parseFloat(sizes[i])*2)+'px');});check('200 percent text resize no overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 check('guide zero extra HTTP requests',network.length===0);check('guide no JS errors',errors.length===0);
 // The guide also opens as a standalone local file, with no sibling assets.
-const local=await browser.newPage();await local.goto('file://'+path.join(root,'setup/index.html')+'#WG/G8');check('standalone file opens',await local.locator('.card-number').innerText()==='G8');await local.close();
+const local=await browser.newPage();await local.goto('file://'+path.join(root,'setup/index.html')+'#WG/G2');check('standalone file opens',await local.locator('.card-number').innerText()==='G2');await local.close();
 }
 // Integration follows the actual participant flow and keeps selected environment on return.
 const integration=await browser.newPage({viewport:{width:1366,height:900}});
@@ -87,14 +88,16 @@ await guide.waitForURL('**/setup/index.html#'+type+'/*');
 check(type+' original tab retains progress',await integration.locator('.confirm [data-check]').isChecked());
 check(type+' original route retained',integration.url().endsWith('#step3/prepare/0'));
 check(type+' noopener',await guide.evaluate(()=>window.opener===null));
-if(type!=='WC')await guide.locator('#test-card').click();else check('WC has one confirmation card',await guide.locator('#card-jump option').count()===1);
+if(type.endsWith('G'))await guide.locator('#next').click();else if(type!=='WC')await guide.locator('#test-card').click();else check('WC has one confirmation card',await guide.locator('#card-jump option').count()===1);
 await guide.locator('#back-course').waitFor();
 check(type+' original tab instruction above the button',await guide.locator('.notice').last().isVisible()&&(await guide.locator('.notice').last().innerText()).includes('실습 탭이 열려 있으면 그 탭으로 돌아가')&&await guide.evaluate(()=>!!(document.querySelectorAll('.notice')[document.querySelectorAll('.notice').length-1].compareDocumentPosition(document.getElementById('back-course'))&Node.DOCUMENT_POSITION_FOLLOWING)));
-await guide.locator('#back-course').click();await guide.waitForURL(u=>u.pathname.endsWith('/participant/index.html')&&u.searchParams.get('os')===os&&u.searchParams.get('tool')===tool&&u.hash===(tool==='ChatGPT'?'#step3/verify/0':'#step3/build/0'));
+await guide.locator('#back-course').click();await guide.waitForURL(u=>u.pathname.endsWith('/participant/index.html')&&u.searchParams.get('os')===os&&u.searchParams.get('tool')===tool&&u.hash===(tool==='ChatGPT'?'#step3/prepare/0':'#step3/build/0'));
 check(type+' return environment',await guide.evaluate(()=>CourseTutorial.state().type)===type);
 check(type+' original progress unchanged after fresh link',await integration.locator('.confirm [data-check]').isChecked());
 await guide.close();
 }
+check('ChatGPT path is two no-install cards (lead 12/6)',['MG','WG'].every(k=>data[k].map(c=>c.id).join()==='G1,G2'&&!/Codex 앱|Superpowers|플러그인|AGENTS/i.test(JSON.stringify(data[k]))));
+check('Claude paths unchanged',crypto.createHash('sha256').update(JSON.stringify([data.MC,data.WC])).digest('hex')==='566e233e64ff557eaea9be3a67d1e6c20926d28fea5e21849306ed42036082b1'); // MC/WC data as on main e2f22f8 — update when the Claude path changes on purpose
 check('no unattended installation commands',!/curl\s|winget\s|brew install/.test(html));
 check('readonly config only on verified cards',Object.entries(data).flatMap(([key,list])=>list.filter(c=>c.config).map(c=>key+'/'+c.id)).sort().join(',')==='MC/M10');
 check('only verified public download URL',(html.match(/https?:\/\/[^"'<>`\s]+/g)||[]).every(u=>u===installURL));
