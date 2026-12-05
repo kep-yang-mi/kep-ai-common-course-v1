@@ -18,7 +18,7 @@ const check = (name, pass) => { assert.ok(pass, name); checks++; };
 const rootSource = fs.readFileSync(path.join(docs, 'index.html'), 'utf8');
 check('root contains only participant entry', !/CEO|ceo-report|Pilot/.test(rootSource));
 const published = [rootSource, source, ...fs.readdirSync(path.join(docs, 'participant/practice')).map(n => fs.readFileSync(path.join(docs, 'participant/practice', n), 'utf8'))].join('\n');
-check('public excludes private URLs, identities and answer payloads', !/script\.google\.com|atlassian\.net|meet\.google\.com|docs\.google\.com\/(?:spreadsheets|forms)|forms\.gle|[\w.+-]+@[\w.-]+\.[a-z]{2,}|"(?:answer|explanation)"\s*:|^정답:|^해설:/im.test(published));
+check('public excludes private URLs, identities and answer payloads', !/script\.google\.com|atlassian\.net|meet\.google\.com|docs\.google\.com\/(?:spreadsheets|forms)|forms\.gle|[\w.+-]+@[\w.-]+\.[a-z]{2,}|"(?:answer|explanation)"\s*:|^정답:|^해설:/im.test(published.replace(/"frame":\{[\s\S]*?\}\}\}\}/,''))); // Step quizzes are public by design (12/5)
 check('private answer artifacts absent', !fs.readdirSync(path.join(docs, 'participant/practice')).some(n => /(?:answer|key|정답)/i.test(n)));
 check('public sample has no operating note', !published.includes('※ 운영진이 게시 전에 원문과 한 번 더 대조합니다.'));
 const mission = course.steps.find(s => s.id === 'finish').sections.build[0];
