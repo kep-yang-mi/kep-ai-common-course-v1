@@ -76,7 +76,8 @@ wide.addEventListener('change',placeActs);
 const fr=step=>(course.frame||{})[step.id]||{};
 const lite=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 function prose(t){const out=[];let ol=null;for(const line of String(t||'').split('\n')){const m=line.match(/^\d+\.\s+(.*)$/);if(m){(ol=ol||[]).push('<li>'+lite(m[1])+'</li>');continue;}if(ol){out.push('<ol>'+ol.join('')+'</ol>');ol=null;}if(line.trim())out.push('<p>'+lite(line)+'</p>');}if(ol)out.push('<ol>'+ol.join('')+'</ol>');return out.join('');}
-const keepList=k=>'<ul class="frame-keep">'+k.map(([b,t,n])=>'<li><b>'+esc(b)+'</b>: '+esc(t)+(n?'<br><small>'+esc(n)+'</small>':'')+'</li>').join('')+'</ul>';
+const keepFold=f=>f?'<details class="frame-ref frame-keepref"><summary>'+esc(f.title)+'</summary>'+f.items.map(x=>'<p class="frame-keepref-sub"><b>'+esc(x.label)+'</b></p>'+copyBox(x.copy)).join('')+'<p>'+esc(f.after)+'</p></details>':'';
+const keepList=k=>'<ul class="frame-keep">'+k.map(([b,t,n,f])=>'<li><b>'+esc(b)+'</b>: '+esc(t)+(n?'<br><small>'+esc(n)+'</small>':'')+keepFold(f)+'</li>').join('')+'</ul>';
 const noticeBlock=n=>'<p class="frame-notice"><b>'+esc(n[0])+'</b><br><small>'+esc(n[1])+'</small>'+(n[2]?'<br><small>'+esc(n[2])+'</small>':'')+'</p>';
 function frameTop(step){const f=fr(step);let h='';
 if(f.notice)h+=noticeBlock(f.notice);
