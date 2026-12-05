@@ -7,7 +7,7 @@ const data=JSON.parse(html.match(/<script id="guide-data" type="application\/jso
 const rows=[],errors=[],network=[],checks=[];let browser,server;
 function check(name,value){assert.ok(value,name);checks.push(name);}
 (async()=>{
-server=http.createServer((req,res)=>{try{const file=path.join(root,new URL(req.url,'http://local').pathname);res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.statusCode=404;res.end();}});
+server=http.createServer((req,res)=>{try{const file=path.join(root,new URL(req.url,'http://local').pathname);res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css':file.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.statusCode=404;res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 browser=await chromium.launch({channel:'chrome',headless:true});
 const page=await browser.newPage({viewport:{width:1366,height:1000},reducedMotion:'reduce'});
@@ -77,7 +77,9 @@ const local=await browser.newPage();await local.goto('file://'+path.join(root,'s
 }
 // Integration follows the actual participant flow and keeps selected environment on return.
 const integration=await browser.newPage({viewport:{width:1366,height:900}});
-for(const [type,os,tool]of [['MC','Mac','Claude'],['WC','Windows','Claude'],['MG','Mac','ChatGPT'],['WG','Windows','ChatGPT']]){
+// v2.3 (lead 12/6): ChatGPT Step 3 has no install, so its Codex screen links no install guide.
+for(const type of ['MG','WG']){await integration.goto(origin+'/participant/index.html?setup='+type+'#step3/prepare/0');await integration.waitForSelector('main h1');check(type+' Step 3 links no install guide',await integration.locator('a[href*="../setup/index.html"]').count()===0);}
+for(const [type,os,tool]of [['MC','Mac','Claude'],['WC','Windows','Claude']]){
 await integration.goto(origin+'/participant/index.html?setup='+type+'#step3/prepare/0');
 await integration.locator('a[href*="../setup/index.html"]').waitFor();
 check(type+' participant selected environment',await integration.evaluate(()=>CourseTutorial.state().type)===type);

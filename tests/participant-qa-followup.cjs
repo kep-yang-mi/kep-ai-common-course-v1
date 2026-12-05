@@ -6,7 +6,7 @@ const out=process.env.QA_EVIDENCE||fs.mkdtempSync(path.join(require('os').tmpdir
 const report={checks:0,failed:[],screens:0,errors:[],bad:[],external:[]};
 const check=(name,ok)=>{report.checks++;if(!ok)report.failed.push(name);};
 (async()=>{
- const server=http.createServer((req,res)=>{try{let name=decodeURIComponent(new URL(req.url,'http://local').pathname);if(name.endsWith('/'))name+='index.html';const f=path.resolve(docs,'.'+name);if(!f.startsWith(docs+path.sep))throw Error('path');res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.txt':'text/plain; charset=utf-8','.woff2':'font/woff2'})[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));}catch{res.statusCode=404;res.end();}});
+ const server=http.createServer((req,res)=>{try{let name=decodeURIComponent(new URL(req.url,'http://local').pathname);if(name.endsWith('/'))name+='index.html';const f=path.resolve(docs,'.'+name);if(!f.startsWith(docs+path.sep))throw Error('path');res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.txt':'text/plain; charset=utf-8','.woff2':'font/woff2'})[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));}catch{res.statusCode=404;res.end();}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({channel:'chrome',headless:true});
  try{
@@ -14,13 +14,13 @@ const check=(name,ok)=>{report.checks++;if(!ok)report.failed.push(name);};
    const tag=width+' '+os+' '+tool,ctx=await browser.newContext({viewport:{width,height:900},acceptDownloads:true,reducedMotion:'reduce'});
    await ctx.addInitScript(()=>{window.__copies=[];Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.__copies.push(t)}});for(const key of ['localStorage','sessionStorage'])Object.defineProperty(window,key,{get(){throw Error('storage forbidden');}});});
    const p=await ctx.newPage();p.on('pageerror',e=>report.errors.push(e.message));p.on('response',r=>{if(r.status()>=400)report.bad.push(r.url());});p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))report.external.push(r.url());});
-   await p.goto(origin+'/participant/');await p.locator('[data-choice='+os+']').click();await p.locator('[data-choice='+tool+']').click();await p.locator('#enter').click();await p.waitForSelector('.step-grid');
+   await p.goto(origin+'/participant/#welcome');await p.locator('[data-choice='+os+']').click();await p.locator('[data-choice='+tool+']').click();await p.locator('#enter').click();await p.waitForSelector('.hub .cards');
    check(tag+' selection URL',new URL(p.url()).searchParams.get('os')===os&&new URL(p.url()).searchParams.get('tool')===tool);
    check(tag+' header has no operational button',await p.locator('header [data-personal]').count()===0);
    const go=async r=>{await p.evaluate(r=>CourseTutorial.go(r),r);await p.waitForFunction(r=>document.querySelector('main').dataset.route===r,r);};
    const routes=[];for(const step of course.steps)for(const phase of ['prepare','overview','build','verify','wrap']){const list=((step.sectionsByTool?.[tool]||step.sections)[phase]||[]).filter(s=>!s.tools||s.tools.includes(tool));for(let i=0;i<list.length;i++)routes.push(step.id+'/'+phase+'/'+i);}
    for(const route of routes){await go(route);report.screens++;
-    const scan=await p.locator('main').evaluate(el=>{const c=el.cloneNode(true);c.querySelectorAll('.copybox pre').forEach(pre=>{if(pre.textContent.includes('[가상 회의 메모'))pre.remove();});return {text:c.textContent,broken:[...c.querySelectorAll('.screen-heading p,.copy-head span,.criterion p,.learn p,.diagnosis-body p,.prose p,.prose li,.validation label')].map(e=>e.textContent).filter(s=>/(?:→|려면)\s*$/.test(s))};});
+    const scan=await p.locator('main').evaluate(el=>{const c=el.cloneNode(true);c.querySelectorAll('.quiz').forEach(q=>q.remove());/* Step quizzes (lead 12/5) are allowed */c.querySelectorAll('.copybox pre').forEach(pre=>{if(pre.textContent.includes('[가상 회의 메모'))pre.remove();});return {text:c.textContent,broken:[...c.querySelectorAll('.screen-heading p,.copy-head span,.criterion p,.learn p,.diagnosis-body p,.prose p,.prose li,.validation label')].map(e=>e.textContent).filter(s=>/(?:→|려면)\s*$/.test(s))};});
     check(tag+' draft copy '+route,!/\(확인 중\)|임시|후보|확인이 필요해요|메뉴 이름(?:과 제공 여부)?는 실제 화면 확인/.test(scan.text));check(tag+' complete sentences '+route,scan.broken.length===0&&!/—\s*로(?=\s|[.,]|$)|``|\.txt\s+\)|—\s*진행자 확인\s*\)/.test(scan.text));
     check(tag+' no menu capture placeholder '+route,!/\[메뉴\s*:/.test(scan.text));
     check(tag+' no retired diagnostic quiz '+route,!/진단\s*퀴즈|10문항/.test(scan.text)&&((route.startsWith('step4/')||route==='finish/build/0'||route==='prepare/prepare/0')||!/퀴즈/.test(scan.text)));
