@@ -16,7 +16,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 FALLBACK = {0x2610: 'checkbox icon', 0x270B: 'stop hand emoji',
-            0x1F4A1: 'idea emoji', 0x1F3AF: 'target emoji'}
+            0x1F4A1: 'idea emoji', 0x1F3AF: 'target emoji',
+            0x2304: 'menu caret as shown in the ChatGPT app (not in Pretendard)'}
 DATA_URL = re.compile(r'data:font/woff2;base64,([A-Za-z0-9+/=]+)')
 
 

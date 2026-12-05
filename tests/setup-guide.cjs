@@ -96,6 +96,7 @@ check(type+' return environment',await guide.evaluate(()=>CourseTutorial.state()
 check(type+' original progress unchanged after fresh link',await integration.locator('.confirm [data-check]').isChecked());
 await guide.close();
 }
+check('G1 names the confirmed Codex entry (lead capture 12/6)',['MG','WG'].every(k=>data[k][0].target==="왼쪽 위 ‘ChatGPT ⌄’ → ‘Codex’"));
 check('ChatGPT path is two no-install cards (lead 12/6)',['MG','WG'].every(k=>data[k].map(c=>c.id).join()==='G1,G2'&&!/Codex 앱|Superpowers|플러그인|AGENTS/i.test(JSON.stringify(data[k]))));
 check('Claude paths unchanged',crypto.createHash('sha256').update(JSON.stringify([data.MC,data.WC])).digest('hex')==='566e233e64ff557eaea9be3a67d1e6c20926d28fea5e21849306ed42036082b1'); // MC/WC data as on main e2f22f8 — update when the Claude path changes on purpose
 check('no unattended installation commands',!/curl\s|winget\s|brew install/.test(html));
