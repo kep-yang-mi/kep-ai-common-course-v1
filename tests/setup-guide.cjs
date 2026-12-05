@@ -77,7 +77,9 @@ const local=await browser.newPage();await local.goto('file://'+path.join(root,'s
 }
 // Integration follows the actual participant flow and keeps selected environment on return.
 const integration=await browser.newPage({viewport:{width:1366,height:900}});
-for(const [type,os,tool]of [['MC','Mac','Claude'],['WC','Windows','Claude'],['MG','Mac','ChatGPT'],['WG','Windows','ChatGPT']]){
+// v2.3 (lead 12/6): ChatGPT Step 3 has no install, so its Codex screen links no install guide.
+for(const type of ['MG','WG']){await integration.goto(origin+'/participant/index.html?setup='+type+'#step3/prepare/0');await integration.waitForSelector('main h1');check(type+' Step 3 links no install guide',await integration.locator('a[href*="../setup/index.html"]').count()===0);}
+for(const [type,os,tool]of [['MC','Mac','Claude'],['WC','Windows','Claude']]){
 await integration.goto(origin+'/participant/index.html?setup='+type+'#step3/prepare/0');
 await integration.locator('a[href*="../setup/index.html"]').waitFor();
 check(type+' participant selected environment',await integration.evaluate(()=>CourseTutorial.state().type)===type);

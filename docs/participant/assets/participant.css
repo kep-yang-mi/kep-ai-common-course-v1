@@ -156,3 +156,7 @@ body[data-view=hub] .stepper{display:none}
 .frame-tour figure{margin:8px 0 0}.frame-tour img{display:block;width:100%;height:auto;border:1px solid #e5e8eb;border-radius:10px;background:#fff}
 .frame-model{padding:12px 14px;border-radius:10px;background:#f7f8fa}.frame-model p{margin:6px 0 0}
 .frame-ref{margin-top:6px}.frame-ref summary{cursor:pointer;font-size:14px;color:#4e5968}
+
+.frame-keepref{margin:10px 0 0;padding:10px 14px;border:1px solid #e5e8eb;border-radius:10px;background:#fff}.frame-keepref p,.frame-keepref ol{margin:8px 0 0;font-size:14px;line-height:1.6}.frame-keepref ol{padding-left:20px}
+.frame-keepref-sub{margin-top:14px}
+.frame-tour figcaption{text-align:center;font-size:13px;margin-top:6px}

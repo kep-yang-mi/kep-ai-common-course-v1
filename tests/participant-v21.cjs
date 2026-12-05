@@ -27,7 +27,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});try{
    if(r==='step3/build/1')check(os+' comparison request without install',(await p.locator('h1').innerText()).includes('대조')&&await p.locator('a[href*="../setup/index.html"]').count()===0);
    if(r==='step3/verify/0'){check(os+' experiment correct totals',info.text.includes('329,000')&&info.text.includes('83,000')&&info.text.includes('32,000'));check(os+' three source-check diagnoses',await p.locator('.diagnostics details').count()===3);}
    if(os==='Windows'&&r==='step3/overview/0')await p.screenshot({path:path.join(out,'WG-step3-effects-1366.png'),fullPage:true});
-   if(os==='Mac'&&r==='step3/prepare/0'){check('MG setup route',(await p.locator('a[href*="../setup/index.html"]').getAttribute('href')).endsWith('#MG/G1'));await p.screenshot({path:path.join(out,'MG-step3-setup-link-390.png'),fullPage:true});}
+   if(os==='Mac'&&r==='step3/prepare/0'){check('MG Codex screen has no install-guide link (v2.3)',await p.locator('a[href*="../setup/index.html"]').count()===0);await p.screenshot({path:path.join(out,'MG-step3-setup-link-390.png'),fullPage:true});}
    await p.locator('#next').click();await p.waitForTimeout(15);if(seen>90)throw Error('navigation did not end');
   }
   check(os+' traverses 44 screens including normal-work and skill checks',seen===44);check(os+' Step3 has 6 screens',step3.length===6);

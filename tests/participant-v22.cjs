@@ -107,7 +107,8 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
         if(route==='finish/verify/0') {
           // 12/4: the PNG may be replaced by the rotating 3D badge (.badge-3d) on this screen.
           const shown = p.locator('.badge-card > img, .badge-card .badge-3d').first();
-          await shown.scrollIntoViewIfNeeded();
+          // The PNG can be swapped for the 3D badge while we look; retry once it settles.
+          for (let i = 0; i < 5; i++) { try { await shown.scrollIntoViewIfNeeded({timeout: 2000}); break; } catch (e) { if (i === 4) throw e; await p.waitForTimeout(300); } }
           const badge = await shown.evaluate(e => ({loaded:e.tagName!=='IMG'||(e.complete&&e.naturalWidth>0),width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}));
           check('badge loads at readable size ' + width, badge.loaded && badge.width >= 150 && badge.height >= 150);
           check('progress action is confined to finish ' + width, await p.locator('header [data-personal]').count() === 0 && await p.locator('main [data-personal=progress]').count() === 1 && await p.locator('.quiz-handoff,[data-personal=quiz]').count() === 0);
