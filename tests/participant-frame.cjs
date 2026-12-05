@@ -34,7 +34,10 @@ const root=path.resolve(__dirname,'../docs');const course=JSON.parse(fs.readFile
   check('footer explains which marks stay',(await p.locator('.site-footer').innerText()).includes('카드의 완료 표시는 남아요'));
   check('Step 3 card text',(await p.locator('.card[data-story=step3] .description').innerText())==='원본 자료를 연결해 읽고 맞는지 확인해요.');
   check('first screen course intro',(await p.locator('.hub .about').innerText()).includes('이 과정을 마치면'));
-  check('AI app line splits chat and coding tools',(await p.locator('.hub .about .about-split').innerText()).includes('답을 읽고 끝나면 채팅')&&await p.locator('.hub .about .about-split li').count()===5);
+  check('AI app lines: chat first, then Claude Code·Codex, CLI not covered',(await p.locator('.hub .about .about-app').innerText()).includes('이번 과정은 여기에 집중해요.')&&(await p.locator('.hub .about .about-app > p').count())===3);
+  check('tool table starts folded',!(await p.locator('.about-fold').evaluate(e=>e.open))&&await p.locator('.about-fold tbody tr').count()===3);
+  check('no internal review label on the page',!(await p.locator('body').innerText()).includes('확인 필요 — Cowork'));
+  {await p.setViewportSize({width:390,height:844});await p.locator('.about-fold summary').click();const o390=await p.evaluate(()=>({page:document.documentElement.scrollWidth<=innerWidth,cards:getComputedStyle(document.querySelector('.about-table tbody tr')).display==='block',label:getComputedStyle(document.querySelector('.about-table td'),'::before').content}));check('390: tool table becomes cards with tool labels, no page overflow',o390.page&&o390.cards&&o390.label.includes('Claude'),o390);await p.setViewportSize({width:1280,height:900});}
   check('no clock character in the page font path',!(await p.content()).includes('⏱'));
   check('schedule starts with the 15:00 install line',(await p.locator('.today-schedule .frame-notice').innerText()).startsWith('「설치를 못 했다면 15:00에 Step 2 화면부터 캡처하세요.」'));
   check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,errors}));

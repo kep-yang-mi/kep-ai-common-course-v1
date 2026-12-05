@@ -142,6 +142,14 @@ body[data-view=hub] .stepper{display:none}
 .hub .about ul{list-style:disc;padding-left:20px;margin:6px 0}.hub .about li{margin:3px 0}.hub .about p{margin:6px 0}
 .hub .about-remember{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
 .frame-clock{display:inline-block;vertical-align:-1px;margin-right:5px;width:12px;height:12px;border:1.25px solid currentColor;border-radius:50%;background:linear-gradient(currentColor,currentColor) center 23% / 1px 32% no-repeat,linear-gradient(35deg,transparent 38%,currentColor 40% 70%,transparent 73%) 68% 57% / 3px 3px no-repeat}
-.hub .about .about-split-intro{margin:4px 0 2px;font-size:15px;line-height:1.55}.hub .about .about-split{list-style:circle;margin:2px 0 4px;font-size:14px;color:#4b463c}
+.hub .about .about-app{margin:6px 0 8px;font-size:14.5px;line-height:1.6;color:#3d3a34}.hub .about .about-app p{margin:6px 0}
+.hub .about .about-fold{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:#fffdf8;padding:8px 12px}.hub .about .about-fold summary{cursor:pointer;font-weight:650;min-height:32px;display:flex;align-items:center}
+.hub .about .about-table{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}.hub .about .about-table table{border-collapse:collapse;min-width:520px;width:100%;font-size:13.5px}.hub .about .about-table th,.hub .about .about-table td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.hub .about .about-table thead th{background:#f4f3ef}.hub .about .about-table tbody th{font-weight:600}
 /* Operator #41: at 1100px the A/B pair is too small side by side — stack until the wide layout. */
 @media(max-width:1279px){.quiz.answered .quiz-pair{grid-template-columns:1fr}}
+@media(min-width:900px){.hub .about{grid-template-columns:minmax(260px,1fr) minmax(0,2fr)}}
+@media(max-width:899px){.hub .about{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:639px){.hub .about .about-table table,.hub .about .about-table tbody,.hub .about .about-table tr,.hub .about .about-table th,.hub .about .about-table td{display:block;min-width:0;width:auto}
+.hub .about .about-table thead{display:none}.hub .about .about-table tr{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#fff}
+.hub .about .about-table th,.hub .about .about-table td{border:0;border-top:1px solid var(--line)}.hub .about .about-table tbody th{border-top:0;background:#f4f3ef}
+.hub .about .about-table td::before{content:attr(data-label) " · ";font-weight:650}}
