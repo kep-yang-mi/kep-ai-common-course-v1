@@ -12,7 +12,8 @@ const protectedMap=protectedPayloads(course),hash=crypto.createHash('sha256').up
 // 12/6 (lead 00:23, learner text v2.3 appendix G): ChatGPT Step 3 drops experiments 1–2, the other-folder check and the
 // listed AGENTS.md snippet (57 → 53); the comparison request appends one sentence. participant-revfactory pins each change.
 // 12/6 01:18: + Step 2 reference request copy (frame.step2.keepRef.copy) → 54.
-check('54 protected payloads match approved v2.3 revision',Object.keys(protectedMap).length===54&&hash==='cc43c42b7ae382f3f91444f42ebbcfe9d977c6840ef0379a8d7e2421aa3c4d42');
+// 12/6 06:17: + two interview copies under 마무리 '내일 하나만' (frame.finish.keep[0][3]) → 56.
+check('56 protected payloads match approved v2.3 revision',Object.keys(protectedMap).length===56&&hash==='254efe5fce2e1d89ee30d13c8c6f80d2b95f6c36d20e72d45d213b1d4c559d7c');
 check('pending presenter example is not invented',!course.steps[3].sectionsByTool.ChatGPT.build.some(b=>b.ifDifferentExtra));
 check('pending alternative handson result is not asserted',course.steps[5].sections.verify[0].alternativeResult==='');
 (async()=>{const server=http.createServer((req,res)=>{try{let n=new URL(req.url,'http://local').pathname;if(n.endsWith('/'))n+='index.html';const f=path.join(docs,n);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.txt':'text/plain; charset=utf-8','.woff2':'font/woff2'})[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));}catch{res.statusCode=404;res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,b=await chromium.launch({channel:'chrome',headless:true});
