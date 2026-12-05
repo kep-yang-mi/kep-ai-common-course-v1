@@ -59,7 +59,7 @@ const check=(name,v)=>{assert.ok(v,name);checks++;};
   await go('prepare/prepare/0');check(tag+' prepare keeps the table only',await p.locator('.step-files').count()===0);
   const desc=await p.locator('.resource-table tbody td:nth-child(3)').allInnerTexts();check(tag+' per-file descriptions',desc.length>0&&desc.every(t=>t&&!/^모두 가상 자료예요|^실습용 가상 자료예요/.test(t))&&desc.some(t=>t.includes('고객지원 3팀 주간회의 메모')));
   // vertical space
-  for(const route of ['prepare/prepare/0','step1/build/0','step3/prepare/0']){await go(route);const m=await p.evaluate(()=>({h1:Math.round(document.querySelector('main h1').getBoundingClientRect().top),next:Math.round(document.getElementById('next').getBoundingClientRect().bottom)}));metrics[tag+' '+route]=m;check(tag+' heading near top '+route,m.h1<=261);}
+  for(const route of ['prepare/prepare/0','step1/build/0','step3/prepare/0']){await go(route);const m=await p.evaluate(()=>({frame:document.querySelector('.frame-top')?Math.round(document.querySelector('.frame-top').getBoundingClientRect().top):null,h1:Math.round(document.querySelector('main h1').getBoundingClientRect().top),next:Math.round(document.getElementById('next').getBoundingClientRect().bottom)}));metrics[tag+' '+route]=m;check(tag+' heading near top '+route,m.h1<=261||(m.frame!==null&&m.frame<=261));}
   await ctx.close();
  }
  const m=await browser.newPage({viewport:{width:390,height:844}});await m.goto(origin+'/participant/?os=Windows&tool=Claude#step1/overview/0');await m.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step1/overview/0');

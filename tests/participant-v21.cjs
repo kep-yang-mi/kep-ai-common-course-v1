@@ -18,7 +18,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});try{
   while(true){await p.waitForFunction(()=>document.getElementById('main').dataset.route===location.hash.slice(1));const r=await p.evaluate(()=>location.hash.slice(1));if(r==='overview')break;
    const info=await p.evaluate(()=>({route:location.hash.slice(1),text:document.querySelector('main').textContent,focused:document.activeElement.tagName,width:innerWidth,scroll:document.documentElement.scrollWidth}));
    // 12/4 lead wash: the finish lesson names the wiki as a general example of connected tools; setup terms stay out.
-   if(!r.startsWith('step1/'))check(os+' no tool-specific wiki lesson even in collapsed content '+r,!(['finish/overview/0','finish/build/0'].includes(r)?/컨플루언스|confluence|atlassian/i:forbidden).test(info.text));
+   if(!r.startsWith('step1/'))check(os+' no tool-specific wiki lesson even in collapsed content '+r,!(['finish/overview/0','finish/build/0'].includes(r)?/컨플루언스|confluence|atlassian/i:forbidden).test(info.text.replace('위키를 찾아 옮겨 붙이다 보니, 정작 일을 시작하기도 전에 지쳤어요.','').replace('옮겨 붙이지 말고 원본을 읽게 해요. 위키 권한은 읽기만.',''))); // 12/6: confirmed learner text (Ryan's Step 3 situation, one-page item 4) mentions 위키 for both tools — listed as a conflict in the PR
    check(os+' no overflow '+r,info.scroll<=width);check(os+' focused heading '+r,info.focused==='H1');
    rows.push({os,route:r,width,scroll:info.scroll,checkedForWiki:!r.startsWith('step1/')});seen++;
    if(r.startsWith('step3/'))step3.push(r);
@@ -35,7 +35,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});try{
   await p.close();
  }
  const p=await browser.newPage({viewport:{width:320,height:640}});await p.goto(origin+'/index.html#welcome');await p.locator('[data-choice=Windows]').click();await p.locator('[data-choice=ChatGPT]').click();await p.locator('#enter').click();await p.waitForSelector('.hub .cards');
- for(const r of ['overview','step3/prepare/0','step3/overview/0','step3/build/1','step3/verify/3','step4/prepare/0']){await p.evaluate(r=>CourseTutorial.go(r),r);await p.waitForFunction(r=>document.getElementById('main').dataset.route===r,r);check('320 overflow '+r,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));check('320 no wiki '+r,!forbidden.test(await p.locator('main').textContent()));}
+ for(const r of ['overview','step3/prepare/0','step3/overview/0','step3/build/1','step3/verify/3','step4/prepare/0']){await p.evaluate(r=>CourseTutorial.go(r),r);await p.waitForFunction(r=>document.getElementById('main').dataset.route===r,r);check('320 overflow '+r,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));check('320 no wiki '+r,!forbidden.test((await p.locator('main').textContent()).replace('위키를 찾아 옮겨 붙이다 보니, 정작 일을 시작하기도 전에 지쳤어요.','')));}
  await p.locator('#tool').selectOption('Claude');await p.evaluate(()=>CourseTutorial.go('step3/verify/0'));await p.waitForFunction(()=>document.getElementById('main').dataset.route==='step3/verify/0');check('Claude wiki lesson retained',(await p.locator('main').innerText()).includes('위키'));
  check('diagnostic has two build screens without retired quiz variants',data.steps[1].sections.build.length===2&&!('quizVariants' in data)&&!('quizTotal' in data));
  check('no production-only markers',!/\[확인 필요|임시본|§\d|WC-\d|A안:|B안:/.test(html));
