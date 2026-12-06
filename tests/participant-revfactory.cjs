@@ -50,7 +50,10 @@ check('original resource prefix and only appended question four',resource===prev
 assert.deepEqual(fs.readdirSync(path.join(root,'participant/practice')).sort(),Object.keys(fixture.resourceHashes).sort());checks++;
 // QA2 B (12/6): the two Step 4 files changed on purpose; each is pinned to its new bytes, the rest to the fixture.
 const B_FILES={'step4-public-text-sample.txt':'3f05b6c7ee0104c132439cbfb50a305420cc3d97c84be690932b5f8c303c3ca7','step4-fixed-quiz.txt':'caa718c1b7ddd5231c29da56a5542bae563e6bd788fe8f56fca1152ebac59109'};
-for(const name of fs.readdirSync(path.join(root,'participant/practice'))){if(name==='step2-check-prompts.txt')continue;check('unchanged physical resource '+name,(B_FILES[name]||fixture.resourceHashes[name])===sha(fs.readFileSync(path.join(root,'participant/practice',name))));}
+for(const name of fs.readdirSync(path.join(root,'participant/practice'))){if(name==='step2-check-prompts.txt')continue;const buf=fs.readFileSync(path.join(root,'participant/practice',name));
+  // QA3 13a: the expenses CSV starts with a UTF-8 BOM so Excel shows Korean; the bytes after the BOM are the approved file.
+  const BOM=name==='step3g-dec-expenses.csv';if(BOM)check('CSV starts with UTF-8 BOM '+name,buf[0]===0xEF&&buf[1]===0xBB&&buf[2]===0xBF);
+  check('unchanged physical resource '+name,(B_FILES[name]||fixture.resourceHashes[name])===sha(BOM?buf.subarray(3):buf));}
 (async()=>{server=http.createServer((req,res)=>{try{let p=new URL(req.url,'http://local').pathname;if(p.endsWith('/'))p+='index.html';res.setHeader('Content-Type',p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.css')?'text/css':p.endsWith('.js')?'text/javascript':p.endsWith('.png')?'image/png':'application/octet-stream');res.end(fs.readFileSync(path.join(root,p)));}catch{res.statusCode=404;res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({channel:'chrome',headless:true});
  for(const [width,os,tool]of [[1366,'Mac','Claude'],[390,'Windows','ChatGPT'],[320,'Mac','ChatGPT'],[320,'Windows','Claude']]){
  const p=await browser.newPage({viewport:{width,height:900}});p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{window.__copies=[];Object.defineProperty(navigator,'clipboard',{value:{writeText:async x=>__copies.push(x)}})});
