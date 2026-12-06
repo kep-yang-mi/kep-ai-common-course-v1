@@ -31,7 +31,7 @@ const wiki='위키에서 "클로드 활용법" 페이지를 찾아 읽고, 오�
   }
   check(tag+' no overflow',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.close();
  }
- for(const width of [1366,390,320])for(const [env,id]of [['MC','M10']]){
+ for(const width of [1366,390,320])for(const [env,id]of [['MC','M9']]){ // QA3 4a (12/6): the config is pasted in M9, before the token is made in M10, so copying it cannot overwrite a copied token.
   const p=await browser.newPage({viewport:{width,height:900}});await p.addInitScript(()=>{window.__copied=null;Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>window.__copied=s}});});p.on('pageerror',e=>errors.push(e.message));
   await p.goto(origin+'/setup/index.html#'+env+'/'+id);const button=p.locator('[data-copy-config]');check(width+env+' config copy enabled',await button.isEnabled());await button.click();const json=JSON.parse(await p.evaluate(()=>__copied));
   assert.deepEqual(Object.keys(json.mcpServers),['atlassian']);const server=json.mcpServers.atlassian;check(width+env+' exact server and args',server.command==='uvx'&&JSON.stringify(server.args)==='["mcp-atlassian"]');check(width+env+' readonly is string true',server.env.READ_ONLY_MODE==='true');
