@@ -94,6 +94,22 @@ block('A5 copy boxes named, not placed; picture quiz has 44px text answers on sm
   const p=await page('?os=Mac&tool=Claude#step1/wrap/0',1280);check('A5 wide screens answer on the picture only',!(await p.locator('[data-spot-text]').first().isVisible()));await p.context().close();
 });
 
+// Walks every screen of one environment with '다음' and calls f on each.
+async function walk(p,f){const seen=new Set();await p.evaluate(()=>{location.hash='prepare/prepare/0';});await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='prepare/prepare/0');
+  for(let n=0;n<80;n++){const r=await p.evaluate(()=>document.querySelector('main').dataset.route);if(seen.has(r)||r==='overview')break;seen.add(r);await f(r);await p.locator('#next').click();await p.waitForFunction(r=>document.querySelector('main').dataset.route!==r,r);}return seen.size;}
+
+block('A6 external addresses are named links; no internal capture codes on screen',async()=>{
+  for(const[os,tool]of[['Mac','Claude'],['Mac','ChatGPT'],['Windows','Claude'],['Windows','ChatGPT']]){const p=await page('?os='+os+'&tool='+tool+'#prepare/prepare/0');const bad=[];
+    const n=await walk(p,async r=>{await p.evaluate(()=>document.querySelectorAll('main details').forEach(d=>d.open=true));const t=await p.evaluate(()=>{const m=document.querySelector('main').cloneNode(true);m.querySelectorAll('pre,.copybox,a').forEach(x=>x.remove());return m.innerText;});
+      if(/\b(?:MC|MG|WC|WG)-[A-Z0-9]/.test(t))bad.push(r+' code');if(/https?:\/\/|www\./.test(t))bad.push(r+' plain address');});
+    check('A6 '+os+tool+' walked screens',n>=40);check('A6 '+os+tool+' no codes or plain addresses '+bad.join(','),bad.length===0);
+    if(os==='Mac'){await p.evaluate(()=>{location.hash='finish/build/0';});await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='finish/build/0');await p.evaluate(()=>document.querySelectorAll('main details').forEach(d=>d.open=true));
+      const a=p.locator('main a[href="https://www.be-myagent.ai/mcp/bst-explain-concept"]');check('A6 mission ③ named link',await a.count()===1&&(await a.innerText()).includes('MCP 소개 페이지')&&(await a.getAttribute('target'))==='_blank'&&(await a.getAttribute('rel')).includes('noopener'));
+      await p.evaluate(()=>{location.hash='step4/prepare/0';});await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step4/prepare/0');await p.evaluate(()=>document.querySelectorAll('main details').forEach(d=>d.open=true));
+      for(const[h,l]of[['https://edu.kakaocloud.com/intro','교육센터 소개 페이지'],['https://docs.kakaocloud.com/start','“시작하기”']]){const x=p.locator('main a[href="'+h+'"]');check('A6 step4 link '+l,await x.count()===1&&(await x.innerText()).includes(l)&&(await x.getAttribute('target'))==='_blank');}}
+    await p.context().close();}
+});
+
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({channel:'chrome',headless:true});
 for(const[name,f]of blocks){try{await f();}catch(e){console.error('FAILED in block: '+name);throw e;}}
 check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,blocks:blocks.length,errors}));
