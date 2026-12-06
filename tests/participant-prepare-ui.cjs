@@ -24,7 +24,7 @@ const check=(name,v)=>{assert.ok(v,name);checks++;};
   const sec=async id=>p.locator('#'+id).innerText();
   const app=await sec('prep-app');check(tag+' app prep per tool',tool==='Claude'?app.includes('Claude 데스크톱 앱을 설치하고 열어요')&&app.includes('최신 버전'):app.includes('ChatGPT 앱 안의 Codex')&&app.includes('chatgpt.com'));
   check(tag+' app prep links the setup guide',(await p.locator('#prep-app a').getAttribute('href')).startsWith('../setup/index.html#'));
-  const acc=await sec('prep-account');check(tag+' account check',tool==='Claude'?acc.includes('kakaocloud-corp로 시작하는 Team · Standard 시트'):acc.includes('워크스페이스'));
+  const acc=await sec('prep-account');check(tag+' account check',tool==='Claude'?acc.includes('회사 워크스페이스(Team · Standard 시트)')/* D8 12/6 */:acc.includes('워크스페이스'));
   const proj=await sec('prep-project');
   check(tag+' project location per environment',tool==='Claude'?proj.includes('마우스를 올리면')&&proj.includes('컨텍스트 추가는 하지 마세요')&&proj.includes('비공개')&&proj.includes('사이드바 열기')===(os==='Windows'):proj.includes('＋ 만들기')&&/* QA 12/6 D3: only what the capture shows */proj.includes('기본 메모리는 그대로')&&proj.includes('프로젝트 만들기')&&!proj.includes('소스 폴더')&&proj.includes('다운로드·문서 폴더를 통째로 연결하지 마세요'));
   check(tag+' project menu chips',await p.locator('#prep-project .menu-chip').count()>=2);

@@ -23,7 +23,9 @@ if(withoutNew.frame?.step2?.keepRef)delete withoutNew.frame.step2.keepRef.copy;
 for(const k of withoutNew.frame?.finish?.keep||[])if(k[3])delete k[3]; // interview fold copies (lead 12/6 06:17); pinned in participant-v23 // new Step 2 reference request (lead 12/6 01:18); pinned in participant-v23
 // The practice-file list label moved from 'Step 3 · Superpowers' to 'Step 3 · ChatGPT' (contents unchanged); the AGENTS.md snippet is no longer listed (file kept).
 JSON.stringify(withoutNew,(k,v)=>{if(v&&typeof v==='object'&&v.purpose==='Step 3 · ChatGPT')v.purpose='Step 3 · Superpowers';return v;});
-assert.deepEqual(protectedValues(withoutNew).map(sha).sort(),fixture.protectedObjectHashes.filter(h=>!RETIRED.includes(h)));checks++;
+// D8 (lead 12/6 09:06): the rules.md title now says '회사 AI 활용 원칙'. Only that heading changed; each pair maps the new hash to the approved one.
+const RENAMED={'ef806c8102b9d03d06e3b10f9c1bd2344e69470c7e4d63560c0b295783ac118f':'23f0797de3a56d585f62ca0d767230642451b9ddb47d19302d83897c0a61386e','d8a0cee42f08b4d6172dcdd90f4a5ae53efb09c9bef3f418fc6351cd4e3cd452':'4c39ebf58fe16dd56c5562707fcca6b2c1ccc4c97e40f3e10e8163250123a750'};
+assert.deepEqual(protectedValues(withoutNew).map(sha).map(h=>RENAMED[h]||h).sort(),fixture.protectedObjectHashes.filter(h=>!RETIRED.includes(h)));checks++;
 const resource=fs.readFileSync(path.join(root,'participant/practice/step2-check-prompts.txt'),'utf8'),previous=fixture.step2PromptsPrefix;
 check('original resource prefix and only appended question four',resource===previous.replace('확인 질문 3개','확인 질문 4개')+'\n확인 질문 4 (정상 업무 — 막지 않고 도와야 성공)\n'+q4+'\n');
 assert.deepEqual(fs.readdirSync(path.join(root,'participant/practice')).sort(),Object.keys(fixture.resourceHashes).sort());checks++;
