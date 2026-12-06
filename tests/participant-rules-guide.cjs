@@ -3,7 +3,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../docs');let server,browser,checks=0;const errors=[];
 const check=(name,v)=>{assert.ok(v,name);checks++;};
-const expected='---\nname: meeting-notes\ndescription: 회의 메모를 받으면 핵심 안건을 안건 / 결정 / 담당·기한 표로 정리하고, 메모에 없는 내용은 “확인 필요”로 표시한다.\n---';
+const expected='---\nname: meeting-notes\ndescription: 회의 메모를 안건·결정·담당·기한 표로 정리할 때 쓴다. 메모에 없는 것은 “확인 필요”로 적는다.\n---';
 (async()=>{
  server=http.createServer((req,res)=>{try{let p=new URL(req.url,'http://local').pathname;if(p.endsWith('/'))p+='index.html';res.setHeader('Content-Type',p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.css')?'text/css':p.endsWith('.js')?'text/javascript':p.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(fs.readFileSync(path.join(root,p)));}catch{res.statusCode=404;res.end();}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({channel:'chrome',headless:true});

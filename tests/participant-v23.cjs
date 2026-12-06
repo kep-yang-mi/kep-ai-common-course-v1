@@ -17,7 +17,9 @@ const protectedMap=protectedPayloads(course),hash=crypto.createHash('sha256').up
 // and quiz Q4 asks where the certificate is issued, sample answer 4-① (3). Exactly these 9 payloads changed; 40b3d5e2… was the hash before.
 // B안 (lead 12/6 17:01): the meeting creation request adds the English name meeting-notes and 'no questions back'; the skill check copy is per tool
 // (Claude names meeting-notes, ChatGPT text unchanged), so it counts as two payloads: 55 -> 56. Nothing else changed (checked against main bb401e5).
-check('56 protected payloads match the approved meeting-skill revision',Object.keys(protectedMap).length===56&&hash==='93572a008a4ac8323d349a64730fc9f75a281b9221981462b69f386bb42926d7');
+// Step 2 B안 final table (12/6 night): creation request replaced (558), skill check copy uses step1-more-memo per tool (589), and verify 4 lists
+// step1-more-memo.txt (same file object as Step 1 더 해보기) -> 57. Checked against main bb401e5: only these three payload paths differ.
+check('57 protected payloads match the approved meeting-skill revision',Object.keys(protectedMap).length===57&&hash==='285f9da476166704bd8774be9a187b51da468f1ac094b166d018c2ce938e604e');
 check('pending presenter example is not invented',!course.steps[3].sectionsByTool.ChatGPT.build.some(b=>b.ifDifferentExtra));
 check('pending alternative handson result is not asserted',course.steps[5].sections.verify[0].alternativeResult==='');
 (async()=>{const server=http.createServer((req,res)=>{try{let n=new URL(req.url,'http://local').pathname;if(n.endsWith('/'))n+='index.html';const f=path.join(docs,n);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.txt':'text/plain; charset=utf-8','.woff2':'font/woff2'})[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));}catch{res.statusCode=404;res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,b=await chromium.launch({channel:'chrome',headless:true});

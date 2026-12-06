@@ -31,7 +31,7 @@ const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
  await p.locator('#os').selectOption('Windows');await p.locator('#tool').selectOption('Claude');check('OS reselect recovers lesson without error',await p.locator('.phase-nav').count()===1);
  const route=async r=>{await p.evaluate(r=>CourseTutorial.go(r),r);await p.waitForFunction(r=>location.hash==='#'+r,r);await p.waitForTimeout(15);};
  await route('step2/build/2');await p.locator('[data-copy]').click();check('rules clipboard has final sentence',await p.evaluate(()=>__copied.at(-1).endsWith('멈추고 사람에게 묻습니다.')));
- await route('step2/verify/5');check('verification checklist and eight collapsed diagnoses',await p.locator('.validation input').count()===8&&await p.locator('.diagnostics details').count()===8&&await p.locator('.diagnostics details[open]').count()===0);
+ await route('step2/verify/5');check('verification checklist (9 checks, B안) and ten collapsed diagnoses',await p.locator('.validation input').count()===9&&await p.locator('.diagnostics details').count()===10&&await p.locator('.diagnostics details[open]').count()===0);
  await p.locator('.diagnostics > summary').click();await p.locator('.diagnostics details summary').first().click();check('symptom diagnosis reveals source and fix',await p.locator('.diagnosis-body').first().isVisible()&&(await p.locator('.diagnosis-body').first().innerText()).includes('지침'));
  const more=p.locator('details.extra').filter({hasText:'같은 방법으로 한 번 더'}),upload=p.locator('details.extra').filter({hasText:'스킬을 파일로 올리기'});
  check('Claude has two further exercises with one copy each',await p.locator('details.extra').count()===2&&await more.locator('[data-copy]').count()===1&&await upload.locator('[data-copy]').count()===1);
