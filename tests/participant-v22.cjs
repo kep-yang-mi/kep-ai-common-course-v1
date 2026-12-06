@@ -38,7 +38,7 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
       if (!pathname || pathname.endsWith('/')) pathname += 'index.html';
       const file = path.resolve(docs, pathname);
       if (!file.startsWith(docs + path.sep)) throw Error('outside docs');
-      const types = {'.html': 'text/html; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2'};
+      const types = {'.html': 'text/html; charset=utf-8','.css':'text/css', '.txt': 'text/plain; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2'};
       res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
       res.end(fs.readFileSync(file));
     } catch { res.statusCode = 404; res.end('not found'); }
@@ -59,7 +59,8 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
       p.on('request', r => { if (/^https?:/.test(r.url()) && !r.url().startsWith(origin + '/')) external.push(r.url()); });
       await p.goto(origin + prefix);
       await p.waitForURL(origin + prefix + 'participant/');
-      check('root enters participant at ' + width, await p.locator('[data-choice=Windows]').count() === 1);
+      check('root enters participant at ' + width, await p.locator('.hub .card').count() === 6);
+      await p.goto(origin + prefix + 'participant/#welcome');
       check('root has no CEO link ' + width, await p.locator('a[href*="ceo-report"]').count() === 0);
       await p.locator('[data-choice=' + os + ']').click();
       await p.locator('[data-choice=' + tool + ']').click();
