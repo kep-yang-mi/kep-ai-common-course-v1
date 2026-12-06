@@ -60,7 +60,7 @@ const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
  await p.emulateMedia({reducedMotion:'reduce'});await route('welcome');
  const beforeReload=await p.evaluate(()=>({type:CourseTutorial.state().type,hash:location.hash}));await p.reload();check('reload preserves environment and route while clearing checks with no retired diagnostic parameters',await p.evaluate(before=>CourseTutorial.state().type===before.type&&location.hash===before.hash&&Object.values(CourseTutorial.state().checks).every(x=>!x.length)&&CourseTutorial.submissionParams('quiz')==='',beforeReload));await p.locator('#reset-environment').click();
  check('reduced motion disables actual initial cards',await p.locator('.choice-card').count()===2&&await p.locator('.choice-card').first().evaluate(e=>getComputedStyle(e).animationName==='none'));// 12/5 (lead-approved first screen): only the story cards' done/continue state is kept in localStorage.
-check('no browser persistence beyond story progress',await p.evaluate(()=>Object.keys(localStorage).every(k=>k==='ai-course.story-hub.v1')&&sessionStorage.length===0&&document.cookie===''));
+check('no browser persistence beyond story progress',await p.evaluate(()=>Object.keys(localStorage).every(k=>k==='ai-course.story-hub.v2')&&sessionStorage.length===0&&document.cookie===''));
  check('no external requests',external.length===0,external);check('no browser errors',errors.length===0,errors);
  // 12/4: limit 200KB → 210KB because the lead's copy wash added text (PM decision).
  check('public HTML below 210KB and subset below 200KB',Buffer.byteLength(source)<210000&&fs.statSync(path.join(root,'assets/PretendardCourse.woff2')).size<200000);

@@ -30,6 +30,30 @@ block('Ryan line in ChatGPT Step 3 (lead 12/6 12:04): transaction story, Claude 
     check('Ryan situation '+tool,(await p.locator('.frame-situation').innerText())===line);if(tool==='ChatGPT')check('no wiki in ChatGPT Ryan story',!(await p.locator('.frame-story').innerText()).includes('위키'));await p.context().close();}
 });
 
+block('A2 card progress: opened / in progress / done only with every screen check; skip and next never complete',async()=>{
+  const p=await page('?os=Mac&tool=Claude#prepare/prepare/0');const route=r=>p.waitForFunction(r=>document.querySelector('main')?.dataset.route===r,r);
+  const card=async id=>p.evaluate(id=>{const c=document.querySelector('.card[data-story="'+id+'"]');return {progress:c.dataset.progress,label:c.querySelector('.state').textContent,href:c.getAttribute('href')};},id);
+  const hub=async()=>{await p.evaluate(()=>{location.hash='overview';});await route('overview');};
+  await p.locator('#next').click();await hub();let c=await card('prepare');check('A2 next with no checks is not done',c.progress==='opened'&&!c.label.includes('완료'));
+  await p.evaluate(()=>{location.hash='prepare/prepare/0';});await route('prepare/prepare/0');await p.locator('[data-check="prepare/prepare/0-v0"]').check();await p.locator('#skip-screen').click();await hub();
+  c=await card('prepare');check('A2 one check is in progress, not done',c.progress==='progress'&&c.label.includes('진행 중')&&!c.label.includes('완료'));
+  await p.evaluate(()=>{location.hash='prepare/prepare/0';});await route('prepare/prepare/0');await p.locator('.confirm input').check();
+  check('A2 completing announces',await p.waitForFunction(()=>document.getElementById('status').textContent.includes('완료로 표시'),null,{timeout:3000}).then(()=>true,()=>false));await hub();c=await card('prepare');check('A2 every screen check is done',c.progress==='done'&&c.label==='완료 ✓');
+  await p.evaluate(()=>{location.hash='prepare/prepare/0';});await route('prepare/prepare/0');await p.locator('.confirm input').uncheck();await hub();c=await card('prepare');check('A2 unchecking releases done',c.progress!=='done'&&!c.label.includes('완료'));
+  // a multi-screen story: next through every screen without checks never completes it
+  await p.evaluate(()=>{location.hash='step1/prepare/0';});await route('step1/prepare/0');for(let n=0;n<12&&(await p.evaluate(()=>document.querySelector('main').dataset.route)).startsWith('step1/');n++){await p.locator('#next').click();await p.waitForTimeout(60);}
+  await hub();c=await card('step1');check('A2 next through a whole story is not done',c.progress!=='done');
+  check('A2 progress note kept',(await p.evaluate(()=>{location.hash='step1/prepare/0';return new Promise(r=>setTimeout(()=>r(document.querySelector('.confirm small')?.textContent||''),200));})).includes('제출에는 반영되지 않습니다'));
+  await p.context().close();
+  // v1 values (done after '다음' alone) are recomputed: shown as opened, never as done
+  const q=await page('?os=Mac&tool=Claude#overview');await q.evaluate(()=>{localStorage.clear();localStorage.setItem('ai-course.story-hub.v1',JSON.stringify({done:['prepare','step1','step2'],last:'step3'}));});await q.reload();await q.waitForSelector('main[data-route]');
+  const all=await q.evaluate(()=>[...document.querySelectorAll('.card')].map(c=>[c.dataset.story,c.dataset.progress,c.querySelector('.state').textContent]));
+  check('A2 old v1 done is not trusted',all.every(([,pr,l])=>pr!=='done'&&!l.includes('완료')));check('A2 old v1 cards show as opened',['prepare','step1','step2'].every(id=>all.find(x=>x[0]===id)[1]==='opened'));
+  check('A2 v1 key migrated',await q.evaluate(()=>localStorage.getItem('ai-course.story-hub.v1')===null&&!!localStorage.getItem('ai-course.story-hub.v2')));
+  check('A2 toc shows no done mark from v1',await q.evaluate(()=>{location.hash='step2/prepare/0';return new Promise(r=>setTimeout(()=>r(document.querySelectorAll('.pane-toc .toc-done[aria-label="완료"]').length===0),200));}));
+  await q.context().close();
+});
+
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({channel:'chrome',headless:true});
 for(const[name,f]of blocks){try{await f();}catch(e){console.error('FAILED in block: '+name);throw e;}}
 check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,blocks:blocks.length,errors}));
