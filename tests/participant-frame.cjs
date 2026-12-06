@@ -12,7 +12,9 @@ const root=path.resolve(__dirname,'../docs');const course=JSON.parse(fs.readFile
    for(const id of ['prepare','step1','step2','step3','step4','finish']){
     const st=course.steps.find(x=>x.id===id),first=['prepare','overview','build','verify','wrap'].find(k=>(st.sections[k]||[]).length);
     await go(id+'/'+first+'/0');const top=await p.locator('.frame-top').innerText();
-    check(tool+' '+id+' top frame: outcome, order, Ryan, keep',top.includes('이 Step을 마치면')&&top.includes('이 Step의 순서')&&top.includes('라이언')&&top.includes('이것만은 알아 두세요'));
+    check(tool+' '+id+' top frame: outcome, order, keep',top.includes('이 Step을 마치면')&&top.includes('이 Step의 순서')&&top.includes('이것만은 알아 두세요'));
+    // Lead 12/6 18:39: Ryan's speech lines are removed from the page (top and bottom frames); his picture and the situation paragraph stay.
+    check(tool+' '+id+' no Ryan speech line',await p.locator('.frame-thought,.frame-story').count()===0&&!(await p.locator('main').innerText()).includes('라이언 “'));
     const before=await p.locator('.frame-top').evaluate(e=>e.compareDocumentPosition(document.querySelector('main .screen-heading'))&Node.DOCUMENT_POSITION_FOLLOWING);check(id+' frame before the first screen title',!!before);
    }
    await go('step3/prepare/0');const t3=await p.locator('.frame-tool').innerText();check(tool+' Step 3 shows only its tool line',tool==='Claude'?t3.includes('올리지 않고 연결')&&!t3.includes('실습 폴더'):t3.includes('실습 폴더의 원본 파일')&&!t3.includes('올리지 않고'));
