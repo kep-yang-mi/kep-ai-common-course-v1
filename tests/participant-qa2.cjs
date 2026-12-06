@@ -137,6 +137,8 @@ block('A7 text contrast ≥4.5 and one spelling for Claude 데스크톱 / GPT-6.
     await p.context().close();}
   const src=fs.readFileSync(path.join(root,'participant/index.html'),'utf8');check('A7 Claude 데스크톱 only',!src.includes('Claude Desktop')&&src.includes('Claude 데스크톱'));check('A7 example model matches the recommended one',!src.includes('GPT-6.1')&&src.includes('GPT-6.2 Sol · Medium)을 눌러'));
   check('A7 meeting skill English list name is explained',src.includes('스킬 목록에 `회의록 정리(meeting-notes)`가 켜져 있어요.'));
+  // B안 (lead 17:01): the name the criterion promises is the one the creation request asks for, and the upload sample uses it too.
+  check('A7 creation request sets meeting-notes; upload sample matches',src.includes('영어 이름은 meeting-notes로 해 줘.')&&src.includes('name: meeting-notes')&&!src.includes('meeting-minutes')&&!src.includes('course-ai-rules'));
 });
 
 block('A8 ChatGPT wording: Step 2 next-step note and finish summary item 4',async()=>{

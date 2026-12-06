@@ -36,7 +36,7 @@ const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
  const more=p.locator('details.extra').filter({hasText:'같은 방법으로 한 번 더'}),upload=p.locator('details.extra').filter({hasText:'스킬을 파일로 올리기'});
  check('Claude has two further exercises with one copy each',await p.locator('details.extra').count()===2&&await more.locator('[data-copy]').count()===1&&await upload.locator('[data-copy]').count()===1);
  await more.locator('summary').click();check('original further exercise reveals source copy',await more.locator('pre').isVisible()&&(await more.locator('pre').innerText()).includes('고객사 전체에 바로 보내'));
- await upload.locator('summary').click();check('Claude upload exercise reveals frontmatter copy',await upload.locator('pre').isVisible()&&(await upload.locator('pre').innerText()).startsWith('---\nname: meeting-minutes\n'));
+ await upload.locator('summary').click();check('Claude upload exercise reveals frontmatter copy',await upload.locator('pre').isVisible()&&(await upload.locator('pre').innerText()).startsWith('---\nname: meeting-notes\n'));
  await route('step1/build/0');await p.locator('[data-copy]').click();
  check('diagnostic prompt copies exactly without answer inputs',await p.evaluate(()=>__copied.at(-1))===data.steps[1].sections.build[0].copy.text&&await p.locator('.answer input,.quiz-question,[data-personal=quiz]').count()===0);
  await p.locator('#next').click();await p.waitForFunction(()=>document.getElementById('main').dataset.route==='step1/build/1');
