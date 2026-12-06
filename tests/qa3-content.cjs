@@ -8,4 +8,10 @@ const data=JSON.parse(html.match(/<script id="course-data" type="application\/js
  const d=secs.verify[0].diagnoses[2];assert.ok(!/3~4개만/.test(d.symptom)&&d.where.includes('한 일 칸이 3~4개여도 나머지가 할 일 칸에 있으면 맞아요'),'12b diagnosis');}}
 // QA3 10a: Step 1 '한 번 더' copy is request ② plus the new memo only (the first meeting memo is not in it).
 {const v=data.steps[1].sections.verify;const ex=v[2].extra.copy.text;assert.ok(ex.startsWith(v[1].copy.text.split('\n\n')[0]+'\n\n')&&ex.includes('사내 행사 준비 회의')&&!ex.includes('고객지원 3팀 주간회의'),'10a');}
-console.log(JSON.stringify({qa3:['12b','10a'],ok:true}));
+// Operator #50 follow-up (PM 12/6): Step 1 individual practice reads 선택 everywhere, no '권장'; the submission chip has no checklist-number sentence.
+{const f=data.frame.step1;assert.equal(f.time[1],'15:00 개별 실습(선택) · 같은 회의 메모에 두 가지 요청을 보내고 답을 비교해요. 이 실습은 수료 조건에 포함되지 않아요.');
+ assert.equal(data.steps[1].description,'같은 회의 메모에 두 가지 요청을 보내고 답을 비교해요. 이 실습은 수료 조건에 포함되지 않아요.');
+ assert.ok(!/권장/.test(JSON.stringify(f))&&!/권장/.test(data.steps[1].description),'no 권장 in Step 1');
+ const js=fs.readFileSync(path.resolve(__dirname,'../docs/participant/assets/participant.js'),'utf8');
+ assert.ok(js.includes('실습 결과로 Step 2 체크리스트 화면 1장을 제출하세요. 미션과 제출 방법은 마무리에서 확인해요.')&&!js.includes('체크리스트 항목 번호'),'submission chip');}
+console.log(JSON.stringify({qa3:['12b','10a','pr50-followup'],ok:true}));

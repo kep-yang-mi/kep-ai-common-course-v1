@@ -55,7 +55,7 @@ if(step.id==='finish'){kind='finish';time='';hint=phase==='wrap'?'':'제출은 1
 return {kind,hint,time,optional,result};}
 function participation(info){const m=modeInfo(info);
 const chip=(label,text,kind)=>'<details class="mode-chip mode-'+kind+'"><summary>'+esc(label)+'</summary><p>'+esc(text)+'</p></details>';
-const chips=(m.result?chip('실습 결과 제출','결과 화면 1장과 충족한 체크리스트 항목 번호를 제출하세요. 자세한 방법은 마무리에서 확인할 수 있습니다.','result'):'');return chips?'<div class="participation" aria-label="실습 참여 방식">'+chips+'</div>':'';}
+const chips=(m.result?chip('실습 결과 제출','실습 결과로 Step 2 체크리스트 화면 1장을 제출하세요. 미션과 제출 방법은 마무리에서 확인해요.','result'):'');return chips?'<div class="participation" aria-label="실습 참여 방식">'+chips+'</div>':'';}
 // 12/6 18:03~04 (lead): Step 3 is 더 배우기(선택) but menus, hub cards and paging keep the original order; Step 2's end and Step 3's start offer a skip to Step 4.
 function resumeRoute(){for(const step of course.steps.filter(v=>!['step1','step3'].includes(v.id)))for(const [phase]of phases){const list=screens(step,phase);for(let i=0;i<list.length;i++){const route=routeOf(step,phase,i);if(!checked(route))return route;}}return 'finish/verify/0';}
 // QA2 A2 (12/6): a card is 완료 only when every screen of that story has its '이 화면 완료' check; '다음'·'건너뛰기' never complete it.
