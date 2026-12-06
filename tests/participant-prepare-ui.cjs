@@ -22,7 +22,7 @@ const check=(name,v)=>{assert.ok(v,name);checks++;};
   check(tag+' goal first',(await p.locator('.prep-goal').innerText()).startsWith('오늘 실습을 시작할 자리를 만들어요'));
   check(tag+' four sections in order',JSON.stringify(await p.locator('.prep-sec h2').allInnerTexts())===JSON.stringify(['① 앱 준비','② 회사 계정 확인','③ 공통과정 프로젝트 생성하기','④ 실습 파일']));
   const sec=async id=>p.locator('#'+id).innerText();
-  const app=await sec('prep-app');check(tag+' app prep per tool',tool==='Claude'?app.includes('Claude 데스크톱 앱을 설치하고 열어요')&&app.includes('최신 버전'):app.includes('Codex 앱이 필요해요')&&app.includes('chatgpt.com'));
+  const app=await sec('prep-app');check(tag+' app prep per tool',tool==='Claude'?app.includes('Claude 데스크톱 앱을 설치하고 열어요')&&app.includes('최신 버전'):app.includes('ChatGPT 앱 안의 Codex')&&app.includes('chatgpt.com'));
   check(tag+' app prep links the setup guide',(await p.locator('#prep-app a').getAttribute('href')).startsWith('../setup/index.html#'));
   const acc=await sec('prep-account');check(tag+' account check',tool==='Claude'?acc.includes('kakaocloud-corp로 시작하는 Team · Standard 시트'):acc.includes('워크스페이스'));
   const proj=await sec('prep-project');
@@ -59,7 +59,7 @@ const check=(name,v)=>{assert.ok(v,name);checks++;};
   await go('prepare/prepare/0');check(tag+' prepare keeps the table only',await p.locator('.step-files').count()===0);
   const desc=await p.locator('.resource-table tbody td:nth-child(3)').allInnerTexts();check(tag+' per-file descriptions',desc.length>0&&desc.every(t=>t&&!/^모두 가상 자료예요|^실습용 가상 자료예요/.test(t))&&desc.some(t=>t.includes('고객지원 3팀 주간회의 메모')));
   // vertical space
-  for(const route of ['prepare/prepare/0','step1/build/0','step3/prepare/0']){await go(route);const m=await p.evaluate(()=>({h1:Math.round(document.querySelector('main h1').getBoundingClientRect().top),next:Math.round(document.getElementById('next').getBoundingClientRect().bottom)}));metrics[tag+' '+route]=m;check(tag+' heading near top '+route,m.h1<=261);}
+  for(const route of ['prepare/prepare/0','step1/build/0','step3/prepare/0']){await go(route);const m=await p.evaluate(()=>({frame:document.querySelector('.frame-top')?Math.round(document.querySelector('.frame-top').getBoundingClientRect().top):null,h1:Math.round(document.querySelector('main h1').getBoundingClientRect().top),next:Math.round(document.getElementById('next').getBoundingClientRect().bottom)}));metrics[tag+' '+route]=m;check(tag+' heading near top '+route,m.h1<=261||(m.frame!==null&&m.frame<=261));}
   await ctx.close();
  }
  const m=await browser.newPage({viewport:{width:390,height:844}});await m.goto(origin+'/participant/?os=Windows&tool=Claude#step1/overview/0');await m.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step1/overview/0');

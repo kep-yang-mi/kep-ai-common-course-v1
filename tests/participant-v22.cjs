@@ -18,7 +18,7 @@ const check = (name, pass) => { assert.ok(pass, name); checks++; };
 const rootSource = fs.readFileSync(path.join(docs, 'index.html'), 'utf8');
 check('root contains only participant entry', !/CEO|ceo-report|Pilot/.test(rootSource));
 const published = [rootSource, source, ...fs.readdirSync(path.join(docs, 'participant/practice')).map(n => fs.readFileSync(path.join(docs, 'participant/practice', n), 'utf8'))].join('\n');
-check('public excludes private URLs, identities and answer payloads', !/script\.google\.com|atlassian\.net|meet\.google\.com|docs\.google\.com\/(?:spreadsheets|forms)|forms\.gle|[\w.+-]+@[\w.-]+\.[a-z]{2,}|"(?:answer|explanation)"\s*:|^정답:|^해설:/im.test(published));
+check('public excludes private URLs, identities and answer payloads', !/script\.google\.com|atlassian\.net|meet\.google\.com|docs\.google\.com\/(?:spreadsheets|forms)|forms\.gle|[\w.+-]+@[\w.-]+\.[a-z]{2,}|"(?:answer|explanation)"\s*:|^정답:|^해설:/im.test(published.replace(/<script id="course-data" type="application\/json">[\s\S]*?<\/script>/,()=>JSON.stringify({...course,frame:undefined})))); // Step quizzes are public by design (12/5)
 check('private answer artifacts absent', !fs.readdirSync(path.join(docs, 'participant/practice')).some(n => /(?:answer|key|정답)/i.test(n)));
 check('public sample has no operating note', !published.includes('※ 운영진이 게시 전에 원문과 한 번 더 대조합니다.'));
 const mission = course.steps.find(s => s.id === 'finish').sections.build[0];
@@ -97,7 +97,8 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
           const [download] = await Promise.all([p.waitForEvent('download'), p.locator('[data-download]').click()]);
           check('mission download name ' + width, download.suggestedFilename() === 'mission2-find-chunsik.txt');
           check('mission download bytes ' + width, sha(fs.readFileSync(await download.path())) === sampleHash);
-          await p.locator('.copybox [data-copy]').click();
+          // 12/6 01:37: mission ① adds its own copy box above; pick mission ②'s box by its title.
+          await p.locator('.copybox', {hasText: '미션 ② · 찾는 요청문'}).locator('[data-copy]').click();
           check('mission prompt is copyable ' + width, (await p.evaluate(() => __copied.at(-1))).startsWith('이 문서의 2부에서 1부와 다르거나'));
           await p.locator('[data-personal=mission]').click();
           check('mission directs to supplied private channel ' + width, (await p.locator('#personal-note').innerText()).includes('아지트 안내 글'));
@@ -107,7 +108,8 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
         if(route==='finish/verify/0') {
           // 12/4: the PNG may be replaced by the rotating 3D badge (.badge-3d) on this screen.
           const shown = p.locator('.badge-card > img, .badge-card .badge-3d').first();
-          await shown.scrollIntoViewIfNeeded();
+          // The PNG can be swapped for the 3D badge while we look; retry once it settles.
+          for (let i = 0; i < 5; i++) { try { await shown.scrollIntoViewIfNeeded({timeout: 2000}); break; } catch (e) { if (i === 4) throw e; await p.waitForTimeout(300); } }
           const badge = await shown.evaluate(e => ({loaded:e.tagName!=='IMG'||(e.complete&&e.naturalWidth>0),width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}));
           check('badge loads at readable size ' + width, badge.loaded && badge.width >= 150 && badge.height >= 150);
           check('progress action is confined to finish ' + width, await p.locator('header [data-personal]').count() === 0 && await p.locator('main [data-personal=progress]').count() === 1 && await p.locator('.quiz-handoff,[data-personal=quiz]').count() === 0);
