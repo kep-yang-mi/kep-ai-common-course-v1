@@ -36,6 +36,8 @@ for(const k of withoutNew.frame?.finish?.keep||[])if(k[3])delete k[3]; // interv
 JSON.stringify(withoutNew,(k,v)=>{if(v&&typeof v==='object'&&v.purpose==='Step 3 · ChatGPT')v.purpose='Step 3 · Superpowers';return v;});
 // D8 (lead 12/6 09:06): the rules.md title now says '회사 AI 활용 원칙'. Only that heading changed; each pair maps the new hash to the approved one.
 const RENAMED={
+// QA3 10a: Step 1 '한 번 더' copy carries request ② with the new memo, so copying never brings the first memo along; maps to the approved memo-only copy.
+'15b4d505d71ace5aec31f2dee6062bd176e775e126a92572acb460fb1a0024ad':'93218037bf667fa46178a361934f4cd2a242e936f64d59f339ce49ebfec0b4ac',
 // B안 final table (12/6 night, row 558): the meeting creation request is replaced (meeting-notes, no questions back, 안건마다 한 줄, 미정); maps to the approved B안 prompt.
 'f04a829015febe4ee461f91a57dca168b678a54aefac150e84ecc18d8e7a9d87':'23f0797de3a56d585f62ca0d767230642451b9ddb47d19302d83897c0a61386e',
 // B안: meeting creation and the study skill description are the two replaced stored prompts.
