@@ -19,10 +19,13 @@ const protectedValues=o=>{const a=[];const walk=x=>{if(!x||typeof x!=='object')r
 const RETIRED=['7aa081d6e886b480db8c5e50547f5d9d487bf439755b83a465a77d02f78b7ac2','8c51f2512598148efd6bdc04dea276a6b7749e111d05bccbd08736374cb30c9a','93d634f1d6776d4319a2f6534e9385ed86ccffca04bf748bd0c49c4cdb5fc1d0','85d3e4a5bdf594465fb5ff7237478d5f16e74ccddcc2b9f47d52f36cd81d4c59','c015da5f870ea51a87ddfaf86a6fd98c1aa0f8e8b6ce3abe7095c478f93e4a88'/* AGENTS.md snippet no longer listed */];
 const EXP3='이 폴더의 보고서 초안이 맞는지 봐 줘. 12월 지출 합계와 항목별 금액을 원본 거래 내역(csv)에서 다시 계산하고, 보고서와 차이가 있으면 거래ID와 행 번호를 알려줘.';
 const withoutNew=structuredClone(data);withoutNew.steps[2].sections.verify.splice(3,2);const g3=withoutNew.steps[3].sectionsByTool.ChatGPT.build[1].copy;assert.equal(g3.text,EXP3+' 어떤 거래를 넣고 뺐는지 밝히고, 다시 계산한 금액은 표로 보여 줘. 행 번호는 첫 줄의 제목을 1행으로 세어 줘.');checks++;delete withoutNew.steps[3].sectionsByTool.ChatGPT.build[1].copy;
-if(withoutNew.frame?.step2?.keepRef)delete withoutNew.frame.step2.keepRef.copy; // new Step 2 reference request (lead 12/6 01:18); pinned in participant-v23
+if(withoutNew.frame?.step2?.keepRef)delete withoutNew.frame.step2.keepRef.copy;
+for(const k of withoutNew.frame?.finish?.keep||[])if(k[3])delete k[3]; // interview fold copies (lead 12/6 06:17); pinned in participant-v23 // new Step 2 reference request (lead 12/6 01:18); pinned in participant-v23
 // The practice-file list label moved from 'Step 3 · Superpowers' to 'Step 3 · ChatGPT' (contents unchanged); the AGENTS.md snippet is no longer listed (file kept).
 JSON.stringify(withoutNew,(k,v)=>{if(v&&typeof v==='object'&&v.purpose==='Step 3 · ChatGPT')v.purpose='Step 3 · Superpowers';return v;});
-assert.deepEqual(protectedValues(withoutNew).map(sha).sort(),fixture.protectedObjectHashes.filter(h=>!RETIRED.includes(h)));checks++;
+// D8 (lead 12/6 09:06): the rules.md title now says '회사 AI 활용 원칙'. Only that heading changed; each pair maps the new hash to the approved one.
+const RENAMED={'ef806c8102b9d03d06e3b10f9c1bd2344e69470c7e4d63560c0b295783ac118f':'23f0797de3a56d585f62ca0d767230642451b9ddb47d19302d83897c0a61386e','d8a0cee42f08b4d6172dcdd90f4a5ae53efb09c9bef3f418fc6351cd4e3cd452':'4c39ebf58fe16dd56c5562707fcca6b2c1ccc4c97e40f3e10e8163250123a750'};
+assert.deepEqual(protectedValues(withoutNew).map(sha).map(h=>RENAMED[h]||h).sort(),fixture.protectedObjectHashes.filter(h=>!RETIRED.includes(h)));checks++;
 const resource=fs.readFileSync(path.join(root,'participant/practice/step2-check-prompts.txt'),'utf8'),previous=fixture.step2PromptsPrefix;
 check('original resource prefix and only appended question four',resource===previous.replace('확인 질문 3개','확인 질문 4개')+'\n확인 질문 4 (정상 업무 — 막지 않고 도와야 성공)\n'+q4+'\n');
 assert.deepEqual(fs.readdirSync(path.join(root,'participant/practice')).sort(),Object.keys(fixture.resourceHashes).sort());checks++;
