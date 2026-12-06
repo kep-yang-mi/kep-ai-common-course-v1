@@ -100,10 +100,14 @@ await guide.close();
 }
 check('G1 names the confirmed Codex entry (lead capture 12/6)',['MG','WG'].every(k=>data[k][0].target==="왼쪽 위 ‘ChatGPT ⌄’ → ‘Codex’"));
 check('ChatGPT path is two no-install cards (lead 12/6)',['MG','WG'].every(k=>data[k].map(c=>c.id).join()==='G1,G2'&&!/Codex 앱|Superpowers|플러그인|AGENTS/i.test(JSON.stringify(data[k]))));
-check('Claude paths unchanged',crypto.createHash('sha256').update(JSON.stringify([data.MC,data.WC])).digest('hex')==='566e233e64ff557eaea9be3a67d1e6c20926d28fea5e21849306ed42036082b1'); // MC/WC data as on main e2f22f8 — update when the Claude path changes on purpose
+// QA2 D (12/6): M1 gains the official download link and M3 the install command + uv guide; everything else in MC/WC must stay as before.
+{const m1=data.MC.find(c=>c.id==='M1'),m3=data.MC.find(c=>c.id==='M3');check('M1 official download link',m1.link?.href==='https://claude.ai/download');check('M3 links the official uv guide, no embedded command',!('command' in m3)&&m3.link?.href==='https://docs.astral.sh/uv/getting-started/installation/');}
+const baseMC=structuredClone(data.MC).map(c=>{const{link,...rest}=c;if(c.id==='M1')rest.note='앱이 없다면 내려받기 안내를 보세요.';if(c.id==='M3')rest.note='';return rest;});
+check('Claude paths unchanged',crypto.createHash('sha256').update(JSON.stringify([baseMC,data.WC])).digest('hex')==='566e233e64ff557eaea9be3a67d1e6c20926d28fea5e21849306ed42036082b1'); // MC/WC data as on main e2f22f8 — update when the Claude path changes on purpose
 check('no unattended installation commands',!/curl\s|winget\s|brew install/.test(html));
 check('readonly config only on verified cards',Object.entries(data).flatMap(([key,list])=>list.filter(c=>c.config).map(c=>key+'/'+c.id)).sort().join(',')==='MC/M10');
-check('only verified public download URL',(html.match(/https?:\/\/[^"'<>`\s]+/g)||[]).every(u=>u===installURL));
+// QA2 D (12/6): the two official Mac·Claude links (app download, uv guide) join the ChatGPT download URL; no other address.
+check('only verified public download URL',(html.match(/https?:\/\/[^"'<>`\s]+/g)||[]).every(u=>[installURL,'https://claude.ai/download','https://docs.astral.sh/uv/getting-started/installation/'].includes(u)));
 check('participant revision has no role name',!/planner|designer|developer|by pm/i.test(await integration.evaluate(()=>CourseTutorial.revision)));
 const result={sha256:crypto.createHash('sha256').update(html).digest('hex'),checks:checks.length,checkNames:checks,visited:rows,errors,guideExtraHttpRequests:network};
 fs.writeFileSync(path.join(out,process.env.SETUP_VERIFY==='links'?'verification-links.json':'verification.json'),JSON.stringify(result,null,2));console.log(JSON.stringify({checks:checks.length,cards:rows.length,errors,guideExtraHttpRequests:network,sha256:result.sha256}));
