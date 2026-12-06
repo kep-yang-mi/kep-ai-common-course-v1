@@ -27,6 +27,18 @@ block('A1 submission screen names per tool, with direct links',async()=>{
     await p.context().close();}
 });
 
+// Timetable B (lead 12/6 16:39, Operator #49 F1): the whole hub schedule is checked in all four environments, not just its first line.
+block('Schedule B: every line, all four environments',async()=>{
+  const want=['14:04 준비','14:09 Step 1','14:30 Step 2','14:50 Step 4','14:55 마무리','15:00~15:25 개별 실습','15:25 설문'];
+  for(const[os,tool]of[['Mac','Claude'],['Windows','Claude'],['Mac','ChatGPT'],['Windows','ChatGPT']]){const p=await page('?os='+os+'&tool='+tool+'#overview');await p.waitForSelector('.today-schedule');
+    const lines=(await p.locator('.today-schedule li').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim());
+    check('schedule lines in order '+os+tool,JSON.stringify(lines.map(l=>{const m=l.match(/^([0-9:~]+) ([^:]+)/);return m?m[1]+' '+m[2]:l;}))===JSON.stringify(want),lines);
+    const all=await p.locator('.today-schedule').innerText();
+    check('schedule has submission and optional Step 3 '+os+tool,all.includes('핸즈온 제출물')&&all.includes('시간이 남으면 Step 3 더 배우기(선택)')&&all.includes('회의록 정리를 스킬에'));
+    check('no old schedule wording '+os+tool,!/14:40|Step 4는 선택|시연/.test(all),all);
+    await p.context().close();}
+});
+
 block('Ryan line in ChatGPT Step 3 (lead 12/6 12:04): transaction story, Claude unchanged',async()=>{
   for(const[tool,line]of[['ChatGPT','거래 내역을 복사해 붙이다 보니, 정작 일을 시작하기도 전에 지쳤어요.'],['Claude','위키를 찾아 옮겨 붙이다 보니, 정작 일을 시작하기도 전에 지쳤어요.']]){const p=await page('?os=Mac&tool='+tool+'#step3/prepare/0');
     check('Ryan situation '+tool,(await p.locator('.frame-situation').innerText())===line);if(tool==='ChatGPT')check('no wiki in ChatGPT Ryan story',!(await p.locator('.frame-story').innerText()).includes('위키'));await p.context().close();}
