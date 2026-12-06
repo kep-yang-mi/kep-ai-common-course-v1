@@ -25,7 +25,7 @@ const EXP3='이 폴더의 보고서 초안이 맞는지 봐 줘. 12월 지출 �
 const withoutNew=structuredClone(data);withoutNew.steps[2].sections.verify.splice(3,2);const g3=withoutNew.steps[3].sectionsByTool.ChatGPT.build[1].copy;assert.equal(g3.text,EXP3+' 어떤 거래를 넣고 뺐는지 밝히고, 다시 계산한 금액은 표로 보여 줘. 행 번호는 첫 줄의 제목을 1행으로 세어 줘.');checks++;delete withoutNew.steps[3].sectionsByTool.ChatGPT.build[1].copy;
 if(withoutNew.frame?.step2?.keepRef)delete withoutNew.frame.step2.keepRef.copy;
 for(const k of withoutNew.frame?.finish?.keep||[])if(k[3])delete k[3]; // interview fold copies (lead 12/6 06:17); pinned in participant-v23 // new Step 2 reference request (lead 12/6 01:18); pinned in participant-v23
-// The practice-file list label moved from 'Step 3 · Superpowers' to 'Step 3 · ChatGPT' (contents unchanged); the AGENTS.md snippet is no longer listed (file kept).
+// The practice-file list label moved from 'Step 3 · Superpowers' to 'Step 3 · ChatGPT' (contents unchanged); the AGENTS.md snippet is no longer listed; the file itself was removed 12/6 (lead 13:43).
 JSON.stringify(withoutNew,(k,v)=>{if(v&&typeof v==='object'&&v.purpose==='Step 3 · ChatGPT')v.purpose='Step 3 · Superpowers';return v;});
 // D8 (lead 12/6 09:06): the rules.md title now says '회사 AI 활용 원칙'. Only that heading changed; each pair maps the new hash to the approved one.
 const RENAMED={'ef806c8102b9d03d06e3b10f9c1bd2344e69470c7e4d63560c0b295783ac118f':'23f0797de3a56d585f62ca0d767230642451b9ddb47d19302d83897c0a61386e','d8a0cee42f08b4d6172dcdd90f4a5ae53efb09c9bef3f418fc6351cd4e3cd452':'4c39ebf58fe16dd56c5562707fcca6b2c1ccc4c97e40f3e10e8163250123a750',
