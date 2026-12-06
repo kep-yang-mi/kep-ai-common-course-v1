@@ -71,6 +71,20 @@ block('A3 skip link, back/forward environment, resume card',async()=>{
   await q.context().close();
 });
 
+block('A4 popups keep focus inside and return it to the opener',async()=>{
+  const p=await page('?os=Mac&tool=ChatGPT#step3/build/0');
+  const inside=sel=>p.evaluate(sel=>document.querySelector(sel).contains(document.activeElement),sel);
+  for(const key of ['Escape','close']){const b=p.locator('[data-step-preview],[data-preview]').first();await b.focus();await b.press('Enter');await p.waitForSelector('#file-preview[open]');
+    let ok=true;for(let n=0;n<8;n++){await p.keyboard.press('Tab');ok=ok&&await inside('#file-preview');}for(let n=0;n<8;n++){await p.keyboard.press('Shift+Tab');ok=ok&&await inside('#file-preview');}check('A4 preview Tab/Shift+Tab stay inside ('+key+')',ok);
+    if(key==='Escape')await p.keyboard.press('Escape');else await p.locator('#preview-close').click();await p.waitForFunction(()=>!document.getElementById('file-preview').open);
+    check('A4 preview returns focus to its button ('+key+')',await p.evaluate(()=>document.activeElement?.matches('[data-step-preview],[data-preview]')));}
+  await p.evaluate(()=>{location.hash='finish/build/0';});await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='finish/build/0');
+  const m=p.locator('[data-personal="mission"]');await m.focus();await m.press('Enter');await p.waitForSelector('#personal-dialog[open]');
+  let ok=true;for(let n=0;n<8;n++){await p.keyboard.press('Tab');ok=ok&&await inside('#personal-dialog');}for(let n=0;n<8;n++){await p.keyboard.press('Shift+Tab');ok=ok&&await inside('#personal-dialog');}check('A4 submission popup keeps focus inside',ok);
+  await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.getElementById('personal-dialog').open);check('A4 submission popup returns focus',await p.evaluate(()=>document.activeElement?.dataset.personal==='mission'));
+  await p.context().close();
+});
+
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({channel:'chrome',headless:true});
 for(const[name,f]of blocks){try{await f();}catch(e){console.error('FAILED in block: '+name);throw e;}}
 check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,blocks:blocks.length,errors}));
