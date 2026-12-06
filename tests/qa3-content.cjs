@@ -18,4 +18,10 @@ const data=JSON.parse(html.match(/<script id="course-data" type="application\/js
 {const w={};new Function('window',fs.readFileSync(path.resolve(__dirname,'../docs/wrapup/content.js'),'utf8'))(w);const cards=w.WrapupContent.cards;
  assert.deepEqual(cards.map(c=>c.tag||''),['','','더 배우기(선택)']);
  assert.ok(fs.readFileSync(path.resolve(__dirname,'../docs/wrapup/wrapup.js'),'utf8').includes('class="card-tag"'),'wrapup renders card tag');}
+// #51 verify (PM 12/6): submission is the Step 2 checklist screen only — no '체크리스트 번호' anywhere on the participant page;
+// the review page's MCP card says Step 3 was optional for both tools.
+{const page=fs.readFileSync(path.resolve(__dirname,'../docs/participant/index.html'),'utf8')+fs.readFileSync(path.resolve(__dirname,'../docs/participant/assets/participant.js'),'utf8');
+ assert.ok(!page.includes('체크리스트 번호'),'no checklist number request');assert.ok(page.includes(' 핸즈온 결과: Step 2 체크리스트 화면 1장.')&&page.includes('[Step 2 체크리스트 화면](#step2/verify/5) 1장을 제출하세요.'),'submission wording');
+ const w={};new Function('window',fs.readFileSync(path.resolve(__dirname,'../docs/wrapup/content.js'),'utf8'))(w);const t=w.WrapupContent.cards[2].today;
+ assert.ok(t.Claude.startsWith('Step 3 더 배우기(선택)를 해 봤다면: Claude 앱에 위키 연결(MCP)을 읽기 전용으로 설치하고')&&t.ChatGPT.includes('Step 3 더 배우기(선택)를 해 봤다면: 설치 없이'),'review MCP card');}
 console.log(JSON.stringify({qa3:['12b','10a','pr50-followup','wrapup-C'],ok:true}));

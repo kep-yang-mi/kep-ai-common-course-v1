@@ -13,11 +13,11 @@ block('A1 submission screen names per tool, with direct links',async()=>{
   const s3='내 결과를 체크리스트와 대조하세요';
   for(const tool of['Claude','ChatGPT']){
     const p=await page('?os=Mac&tool='+tool+'#finish/verify/0');
-    const a=p.locator('main .prose a[href="#step2/verify/5"]');check('A1 '+tool+' body names the Step 2 checklist screen',(await a.innerText()).includes(s3)&&await a.count()===1);
+    const a=p.locator('main .prose a[href="#step2/verify/5"]');check('A1 '+tool+' body names the Step 2 checklist screen, no numbers',(await a.innerText())==='Step 2 체크리스트 화면'&&await a.count()===1&&!(await p.locator('main .prose').innerText()).includes('체크리스트 번호')); /* #51 verify: submission = the screen only */
     check('A1 '+tool+' body no longer sends to Step 3',await p.locator('main .prose a[href="#step3/verify/0"]').count()===0&&!(await p.locator('main .prose').innerText()).includes('Step 3'));
     await p.goto(origin+'/participant/?os=Mac&tool='+tool+'#finish/build/0');await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='finish/build/0');
     await p.locator('[data-personal="mission"]').click();const note=await p.locator('#personal-note').innerText();
-    check('A1 '+tool+' popup names the Step 2 checklist screen',note.includes('Step 2 "'+s3+'"')&&!note.includes('Step 3'));
+    check('A1 '+tool+' popup names the Step 2 checklist screen',note.includes('Step 2 체크리스트 화면 1장')&&!note.includes('체크리스트 번호')&&!note.includes('Step 3'));
     check('A1 '+tool+' popup has only the Step 2 shortcut',await p.locator('#personal-routes a[href="#step3/verify/0"]').count()===0);
     const go=p.locator('#personal-routes a[href="#step2/verify/5"]');check('A1 '+tool+' popup shortcut',(await go.innerText()).includes(s3));
     await go.click();await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step2/verify/5');
