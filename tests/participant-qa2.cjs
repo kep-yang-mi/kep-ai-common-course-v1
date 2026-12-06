@@ -54,6 +54,23 @@ block('A2 card progress: opened / in progress / done only with every screen chec
   await q.context().close();
 });
 
+block('A3 skip link, back/forward environment, resume card',async()=>{
+  const p=await page('?os=Mac&tool=Claude#step3/build/1');const route=r=>p.waitForFunction(r=>document.querySelector('main')?.dataset.route===r,r);
+  await p.keyboard.press('Tab');check('A3 skip link is first',await p.evaluate(()=>document.activeElement.classList.contains('skip')));await p.keyboard.press('Enter');await p.waitForTimeout(150);
+  check('A3 skip keeps the address and screen',await p.evaluate(()=>location.hash==='#step3/build/1'&&document.querySelector('main').dataset.route==='step3/build/1'));check('A3 skip focuses the content',await p.evaluate(()=>document.activeElement.id==='main'));
+  await p.locator('#next').click();await route('step3/build/2');await p.locator('#tool').selectOption('ChatGPT');await p.waitForTimeout(150);
+  check('A3 tool switch writes ChatGPT',await p.evaluate(()=>new URL(location.href).searchParams.get('tool')==='ChatGPT'));
+  await p.goBack();await route('step3/build/1');
+  const st=await p.evaluate(()=>({url:new URL(location.href).searchParams.get('tool'),sel:document.getElementById('tool').value,api:CourseTutorial.state().tool,h1:document.querySelector('main h1').textContent}));
+  check('A3 back restores the address tool in the select and the body',st.url==='Claude'&&st.sel==='Claude'&&st.api==='Claude'&&st.h1==='첫 주 메모를 노트로 정리하기');
+  await p.goForward();await p.waitForTimeout(200);const f=await p.evaluate(()=>({url:new URL(location.href).searchParams.get('tool'),sel:document.getElementById('tool').value}));check('A3 forward restores ChatGPT',f.url==='ChatGPT'&&f.sel==='ChatGPT');
+  await p.context().close();
+  const q=await page('?os=Mac&tool=ChatGPT#step3/build/1');await q.evaluate(()=>{location.hash='overview';});await q.waitForFunction(()=>document.querySelector('main')?.dataset.route==='overview');
+  const c=q.locator('.card[data-story="step3"]');check('A3 resume card is step3',(await c.getAttribute('data-state'))==='current'&&(await c.innerText()).includes('이어서'));check('A3 resume card opens the last viewed screen',(await c.getAttribute('href'))==='#step3/build/1');
+  await c.click();await q.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step3/build/1');check('A3 resume lands there',(await q.locator('main h1').innerText())==='원본에서 다시 계산·대조 부탁');
+  await q.context().close();
+});
+
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({channel:'chrome',headless:true});
 for(const[name,f]of blocks){try{await f();}catch(e){console.error('FAILED in block: '+name);throw e;}}
 check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,blocks:blocks.length,errors}));
