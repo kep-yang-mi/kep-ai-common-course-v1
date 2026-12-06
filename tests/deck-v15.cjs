@@ -23,7 +23,7 @@ report.checks.slides19=base.length===19;
 report.checks.diagnosticPrompt=['참여자 페이지와 진단 프롬프트','진단 프롬프트','(5분)','질문 3개','내 사용 방식을 한 줄로 정리해 줘요','진단 결과는 제출하지 않아요. 수료와는 관계없어요','회사 자료·실명은 넣지 말고','오늘 챙길 것'].every(t=>text(7).includes(t))&&!/진단 퀴즈|10문항|구글폼|진단 폼/.test(text(7));
 report.checks.diagnosticTimeline=text(2).includes('진단 프롬프트')&&!text(2).includes('진단 퀴즈');
 report.checks.timeline=['14:30','14:55','함께 설치','온라인 출석','회사 계정으로 이름을 바꾸지 말고 들어와 주세요'].every(t=>text(2).includes(t));
-report.checks.A=['rules.md','지침 넣고 확인','같은 원칙을 스킬로','확인 질문','확인 질문 2~4과 더 해보기는 15:00 이후에'].every(t=>text(14).includes(t));
+report.checks.A=['rules.md','지침 넣고 확인','회의록 정리 스킬 저장','확인 질문','확인 질문 2~4과 더 해보기는 15:00 이후에'].every(t=>text(14).includes(t));
 report.checks.B=['M1~M12','W1','사내 MCP 안내','G1~G8','M12 · W1 · G8','더 누르지 말고','비밀번호·토큰','진행자 시연','15:00 개별 실습'].every(t=>text(15).includes(t));
 report.checks.mission=['세 미션 중 하나','개념 쉽게 풀어 줘 MCP 연결하기','구글폼으로 제출','12월 30일'].every(t=>text(16).includes(t));
 report.checks.closing=['12월 18일(금)까지 레인보우','확인 질문 2~4','설치 마무리','〔Claude〕','〔ChatGPT〕','내 진행 보기'].every(t=>text(19).includes(t));
@@ -38,7 +38,7 @@ await p.goto('file://'+html+'?presenter=1#1');await p.waitForSelector('.speaker-
 report.checks.attendanceAndRecording=['구글 밋 참석자 목록','이름을 바꾸지','불가피하게','두 회차를 합쳐 12월 18일(금)까지 레인보우'].every(t=>report.notes[0].includes(t));
 report.checks.allNotesPresent=report.notes.every(s=>s.trim().length>0);
 report.checks.certificationNotesSingleSource=report.notes[16]===cfg.publicNotes;
-report.checks.v23NotesAndTerms=report.notes[6].includes('공통과정 프로젝트의 새 대화')&&report.notes[6].includes('질문 3개')&&report.notes[6].includes('제출은 없고 수료와 관계없습니다')&&!/진단 폼|진단 퀴즈|해설/.test(report.notes[6])&&text(14).includes('프로젝트 · 스킬 · MCP')&&report.notes[13].includes('MCP는 회사 도구에 직접 닿는 연결')&&text(3).includes('원칙이 들어간 내 프로젝트 + 스킬 하나')&&report.notes[18].includes('Step 3까지 못 가신 분')&&report.notes[12].includes('잠시 뒤 시연으로 보여 드리고');
+report.checks.v23NotesAndTerms=report.notes[6].includes('공통과정 프로젝트의 새 대화')&&report.notes[6].includes('질문 3개')&&report.notes[6].includes('제출은 없고 수료와 관계없습니다')&&!/진단 폼|진단 퀴즈|해설/.test(report.notes[6])&&text(14).includes('프로젝트 · 스킬 · MCP')&&report.notes[13].includes('프로젝트 밖 새 대화')&&text(3).includes('원칙이 들어간 내 프로젝트 + 스킬 하나')&&report.notes[18].includes('Step 3까지 못 가신 분')&&report.notes[12].includes('잠시 뒤 시연으로 보여 드리고');
 report.checks.diagnosticNotes=['오늘 챙길 것','무엇을 어떻게 전달할지','무엇을 어떻게 연결할지'].every(t=>report.notes[7].includes(t))&&!/진단 퀴즈|진단 폼|퀴즈의 답/.test(report.notes.join(' '));
 await p.evaluate(()=>location.hash='7');await p.waitForFunction(()=>document.querySelector('.presenter h1')?.textContent.startsWith('7.'));report.checks.diagnosticTime=(await p.locator('.presenter>div>p').first().innerText()).includes('14:09');
 report.checks.wikiWorkflow=['쓰기 말고 읽기만','AI가 위키를 찾아 읽고, 올릴 글은 대화에 쓴다','내가 위키에 붙여 넣어 게시한다'].every(t=>text(13).includes(t));

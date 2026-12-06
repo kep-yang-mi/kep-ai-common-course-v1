@@ -15,7 +15,7 @@ const protectedMap=protectedPayloads(course),hash=crypto.createHash('sha256').up
 // 12/6 06:17: + two interview copies under 마무리 '내일 하나만' (frame.finish.keep[0][3]) → 56.
 // 12/6 QA2 B (lead 12:30, Planner wording): Q4 request names its two types (2 payloads), Step 4 public text drops the 2~3-business-day line (4)
 // and quiz Q4 asks where the certificate is issued, sample answer 4-① (3). Exactly these 9 payloads changed; 40b3d5e2… was the hash before.
-check('56 protected payloads match approved v2.3 revision',Object.keys(protectedMap).length===56&&hash==='8bbeb8f90f2c944f56432295d73576763a6d292c04f969dea69a5c89ce114e33'/* D8 12/6: rules.md heading '회사 AI 활용 원칙' */);
+check('55 protected payloads match the approved meeting-skill revision',Object.keys(protectedMap).length===55&&hash==='28321739562fd7fdb9e7f2c6c5c2f54211e3c574855542eda2c52441b23d7ba4'/* D8 12/6: rules.md heading '회사 AI 활용 원칙' */);
 check('pending presenter example is not invented',!course.steps[3].sectionsByTool.ChatGPT.build.some(b=>b.ifDifferentExtra));
 check('pending alternative handson result is not asserted',course.steps[5].sections.verify[0].alternativeResult==='');
 (async()=>{const server=http.createServer((req,res)=>{try{let n=new URL(req.url,'http://local').pathname;if(n.endsWith('/'))n+='index.html';const f=path.join(docs,n);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.txt':'text/plain; charset=utf-8','.woff2':'font/woff2'})[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));}catch{res.statusCode=404;res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,b=await chromium.launch({channel:'chrome',headless:true});

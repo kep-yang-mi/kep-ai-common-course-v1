@@ -173,3 +173,32 @@ body[data-view=hub] .stepper{display:none}
 /* QA2 A5: on small screens the picture answer areas are 13 to 16px tall, so the same answers are also offered as 44px text buttons */
 .quiz-spot-list{display:none}
 @media(max-width:600px){.quiz-spot-list{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}.quiz-spot-list .quiz-option{width:100%;min-height:44px;text-align:left}}
+
+/* Course introduction: keep the archive and both rooms visible on narrow screens. */
+.hub .house-plan { grid-column: 1 / -1; min-width: 0; margin-block: 1.25rem; }
+.house-plan h2 { margin: 0 0 .85rem; font-size: clamp(1.35rem, 3vw, 2rem); }
+.house-figure { margin: 0 0 1rem; }
+.house-scene { position: relative; overflow: hidden; border-radius: 14px; background: #a9d6e9; }
+.house-base { display: block; width: 100%; height: auto; }
+.house-host { position: absolute; width: 7.5%; height: auto; right: 2%; bottom: 0; pointer-events: none; }
+.house-legend { width: 100%; border-collapse: collapse; line-height: 1.5; margin-top: .65rem; }
+.house-legend th, .house-legend td { text-align: left; padding: .5rem; border-bottom: 1px solid #d9e0de; vertical-align: top; }
+.house-legend thead th { color: #425753; }
+.house-legend tbody th { width: 3em; }
+.house-summary, .house-opening { line-height: 1.65; }
+.house-opening { margin: 0 0 .85rem; font-weight: 650; }
+@media (max-width: 600px) {
+  .house-scene { aspect-ratio: 4 / 3; display: grid; align-items: center; }
+  .house-host { width: 10%; }
+  .house-legend { font-size: .88rem; }
+  .house-legend th, .house-legend td { padding: .35rem .2rem; overflow-wrap: anywhere; }
+  .house-legend th:first-child { width: 2.4em; }
+  .house-legend td:nth-child(2), .house-legend td:nth-child(3) { width: 20%; }
+}
+
+.house-legend-note { color: #405954; font-weight: 600; }
+@media (min-width: 1000px) {
+  .house-figure { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.25rem; align-items: center; }
+  .house-legend { font-size: .92rem; }
+  .house-legend td:nth-child(2), .house-legend td:nth-child(3) { min-width: 4.5em; }
+}
