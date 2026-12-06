@@ -25,6 +25,11 @@ block('A1 submission screen names per tool, with direct links',async()=>{
     await p.context().close();}
 });
 
+block('Ryan line in ChatGPT Step 3 (lead 12/6 12:04): transaction story, Claude unchanged',async()=>{
+  for(const[tool,line]of[['ChatGPT','거래 내역을 복사해 붙이다 보니, 정작 일을 시작하기도 전에 지쳤어요.'],['Claude','위키를 찾아 옮겨 붙이다 보니, 정작 일을 시작하기도 전에 지쳤어요.']]){const p=await page('?os=Mac&tool='+tool+'#step3/prepare/0');
+    check('Ryan situation '+tool,(await p.locator('.frame-situation').innerText())===line);if(tool==='ChatGPT')check('no wiki in ChatGPT Ryan story',!(await p.locator('.frame-story').innerText()).includes('위키'));await p.context().close();}
+});
+
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({channel:'chrome',headless:true});
 for(const[name,f]of blocks){try{await f();}catch(e){console.error('FAILED in block: '+name);throw e;}}
 check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,blocks:blocks.length,errors}));

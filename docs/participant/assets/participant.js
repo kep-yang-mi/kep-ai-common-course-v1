@@ -85,7 +85,7 @@ if(f.notice)h+=noticeBlock(f.notice);
 if(f.time)h+='<div class="frame-meta"><span class="frame-time"><i class="frame-clock" aria-hidden="true"></i>'+esc(f.time[0])+'</span>'+(f.time[1]?'<p>'+esc(f.time[1])+'</p>':'')+'</div>';
 if(f.outcome)h+='<div class="frame-outcome"><b>이 Step을 마치면</b><ul>'+f.outcome.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
 const order=pick(f.order);if(order&&order.length)h+='<div class="frame-order"><b>이 Step의 순서</b><ol>'+order.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>';
-if(f.thought)h+='<div class="frame-story"><p class="frame-thought"><span>라이언</span> “'+esc(f.thought)+'”</p>'+(f.situation?'<p class="frame-situation">'+esc(f.situation)+'</p>':'')+'</div>';
+if(f.thought)h+='<div class="frame-story"><p class="frame-thought"><span>라이언</span> “'+esc(f.thought)+'”</p>'+(f.situation?'<p class="frame-situation">'+esc(pick(f.situation))+'</p>':'')+'</div>';
 const tl=f.tools&&f.tools[state.tool];if(tl)h+='<div class="frame-tool">'+(tl.lead?'<p>'+esc(tl.lead)+'</p>':'')+'<p><b>'+esc(state.tool)+'</b> '+esc(tl.line)+'</p><p><small>'+esc(tl.explain)+'</small></p><p><b>권한 확인</b> '+esc(tl.perm)+'</p>'+(tl.ref?'<details class="frame-ref"><summary>참고</summary><p>'+esc(tl.ref)+'</p></details>':'')+'</div>';
 if(f.completion)h+='<p class="frame-completion"><b>수료 안내</b> · '+esc(f.completion)+'</p>';
 if(f.keep)h+='<div class="frame-summary"><b>이것만은 알아 두세요</b>'+keepList(f.keep)+(f.example?'<blockquote class="frame-example">'+esc(f.example)+'</blockquote>':'')+'</div>';
