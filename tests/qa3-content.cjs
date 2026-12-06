@@ -14,4 +14,8 @@ const data=JSON.parse(html.match(/<script id="course-data" type="application\/js
  assert.ok(!/권장/.test(JSON.stringify(f))&&!/권장/.test(data.steps[1].description),'no 권장 in Step 1');
  const js=fs.readFileSync(path.resolve(__dirname,'../docs/participant/assets/participant.js'),'utf8');
  assert.ok(js.includes('실습 결과로 Step 2 체크리스트 화면 1장을 제출하세요. 미션과 제출 방법은 마무리에서 확인해요.')&&!js.includes('체크리스트 항목 번호'),'submission chip');}
-console.log(JSON.stringify({qa3:['12b','10a','pr50-followup'],ok:true}));
+// Review page (C): the MCP card is marked 더 배우기(선택), the other two cards are not; the card renders the tag.
+{const w={};new Function('window',fs.readFileSync(path.resolve(__dirname,'../docs/wrapup/content.js'),'utf8'))(w);const cards=w.WrapupContent.cards;
+ assert.deepEqual(cards.map(c=>c.tag||''),['','','더 배우기(선택)']);
+ assert.ok(fs.readFileSync(path.resolve(__dirname,'../docs/wrapup/wrapup.js'),'utf8').includes('class="card-tag"'),'wrapup renders card tag');}
+console.log(JSON.stringify({qa3:['12b','10a','pr50-followup','wrapup-C'],ok:true}));
