@@ -144,7 +144,7 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
     }
     const ceo = await browser.newPage();
     const response = await ceo.goto(origin + prefix + 'ceo-report/ceo-report.html');
-    check('CEO remains directly reachable', response.status() === 200 && ceo.url().endsWith('/ceo-report/ceo-report.html'));
+    check('CEO report is no longer on the site (lead 12/6)', response.status() === 404);
     await ceo.close();
     check('no JS errors', errors.length === 0);
     check('no broken resources', badRequests.length === 0);
