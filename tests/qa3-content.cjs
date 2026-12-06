@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 const html=fs.readFileSync(path.resolve(__dirname,'../docs/participant/index.html'),'utf8');
 const data=JSON.parse(html.match(/<script id="course-data" type="application\/json">([\s\S]*?)<\/script>/)[1].replace(/<\\\//g,'</'));
-// QA3 12b (Planner plan): Claude Step 3 judges 'all five events somewhere in the note', not a count in the 한 일 column;
+// QA3 12b: Claude Step 3 judges 'all five events somewhere in the note', not a count in the 한 일 column;
 // the diagnosis must not call a 3~4-item 한 일 column a failure.
 {const st=data.steps[3];for(const secs of [st.sections,st.sectionsByTool.Claude]){for(const scr of [secs.build[1],secs.verify[0]])assert.ok(scr.checklist[1].startsWith('메모의 5가지 일이 노트에 빠짐없이 있어요'),'12b checklist');
  const d=secs.verify[0].diagnoses[2];assert.ok(!/3~4개만/.test(d.symptom)&&d.where.includes('한 일 칸이 3~4개여도 나머지가 할 일 칸에 있으면 맞아요'),'12b diagnosis');}}
