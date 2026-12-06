@@ -170,3 +170,6 @@ body[data-view=hub] .stepper{display:none}
 .capture-min .capture-real,.capture-natural .capture-real{max-height:none}
 @media(max-width:780px){.capture-natural .capture-zoom{overflow-x:auto}.capture-natural .capture-real{max-width:none;max-height:none;margin-inline:0}.capture-min .capture-zoom{overflow-x:auto}.capture-min .capture-real{max-width:none;max-height:none;margin-inline:0;width:max(min(100%,calc(var(--w)*1px)),calc(var(--w)*var(--s)*1px));height:auto}}
 .dialog-links a{display:flex;align-items:center;min-height:44px}
+/* QA2 A5: on small screens the picture answer areas are 13 to 16px tall, so the same answers are also offered as 44px text buttons */
+.quiz-spot-list{display:none}
+@media(max-width:600px){.quiz-spot-list{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}.quiz-spot-list .quiz-option{width:100%;min-height:44px;text-align:left}}

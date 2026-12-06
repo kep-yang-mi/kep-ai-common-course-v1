@@ -85,6 +85,15 @@ block('A4 popups keep focus inside and return it to the opener',async()=>{
   await p.context().close();
 });
 
+block('A5 copy boxes named, not placed; picture quiz has 44px text answers on small screens',async()=>{
+  for(const w of [390,1280]){const p=await page('?os=Mac&tool=ChatGPT#step3/build/1',w);const t=await p.locator('main').innerText();check('A5 names the 대조 요청 box '+w,t.includes("'대조 요청' 상자의 복사 버튼을 눌러")&&!t.includes("오른쪽 '대조 요청'"));await p.context().close();}
+  for(const w of [320,390]){const p=await page('?os=Mac&tool=Claude#step1/wrap/0',w);const b=p.locator('[data-spot-text]');check('A5 text answers shown '+w,await b.count()===8&&await b.first().isVisible());
+    const hs=await b.evaluateAll(x=>x.map(e=>e.getBoundingClientRect().height));check('A5 text answers ≥44px '+w,hs.every(h=>h>=44));
+    await p.locator('[data-spot-text][data-correct]').click();check('A5 text answer marks the picture answer '+w,(await p.locator('.quiz-verdict').innerText())==='맞아요.'&&await p.locator('.quiz-spot.is-answer').count()===1);
+    check('A5 no sideways overflow '+w,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.context().close();}
+  const p=await page('?os=Mac&tool=Claude#step1/wrap/0',1280);check('A5 wide screens answer on the picture only',!(await p.locator('[data-spot-text]').first().isVisible()));await p.context().close();
+});
+
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({channel:'chrome',headless:true});
 for(const[name,f]of blocks){try{await f();}catch(e){console.error('FAILED in block: '+name);throw e;}}
 check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,blocks:blocks.length,errors}));
