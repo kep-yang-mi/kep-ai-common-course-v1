@@ -25,8 +25,8 @@ await page.goto(origin+'/setup/index.html#'+key+'/'+data[key][0].id);
 for(let i=0;i<data[key].length;i++){
  const c=data[key][i];await page.waitForFunction(id=>document.querySelector('.card-number')?.textContent===id,c.id);
  const text=await page.locator('main').textContent();
- check(key+'/'+c.id+' correct capture slots',await page.locator('.capture-placeholder').count()===(!c.internalGuide&&(!c.images?.length||c.keepPlaceholder)?1:0)&&await page.locator('.capture-real').count()===(c.images?.length||0));
- check(key+'/'+c.id+' pending placeholder is one line, no red-box wording',await page.locator('.red-box').count()===0&&await page.locator('.capture-placeholder').count()===(!c.internalGuide&&(!c.images?.length||c.keepPlaceholder)?1:0)&&!(await page.locator('main').innerText()).includes('빨간 표시'));
+ check(key+'/'+c.id+' correct capture slots',await page.locator('.capture-placeholder').count()===(!c.internalGuide&&!c.exampleConfig&&(!c.images?.length||c.keepPlaceholder)?1:0)&&await page.locator('.capture-real').count()===(c.images?.length||0));
+ check(key+'/'+c.id+' pending placeholder is one line, no red-box wording',await page.locator('.red-box').count()===0&&await page.locator('.capture-placeholder').count()===(!c.internalGuide&&!c.exampleConfig&&(!c.images?.length||c.keepPlaceholder)?1:0)&&!(await page.locator('main').innerText()).includes('빨간 표시'));
  check(key+'/'+c.id+' focus heading',await page.locator('h1').evaluate(e=>e===document.activeElement));
  check(key+'/'+c.id+' expected screen',text.includes(c.after));
  check(key+'/'+c.id+' stop condition',!c.stop||await page.locator('.stop').count()===1);
@@ -39,7 +39,8 @@ for(let i=0;i<data[key].length;i++){
  }else if(c.config)check(key+'/'+c.id+' verified readonly config copy',await page.locator('[data-copy-config]').isEnabled());
  else if(c.action)check(key+'/'+c.id+' unconfirmed action is hidden (12/4 QA)',await page.locator('.placeholder-action').count()===0&&!(await page.locator('main').innerText()).includes('· 준비 중'));
  if(key.endsWith('G'))check(key+'/'+c.id+' no Claude flow',!/atlassian|MCP|위키|토큰 만들기/i.test(text));
- if(key.endsWith('G'))check(key+'/'+c.id+' no install on the ChatGPT path (lead 12/6)',!/Codex 앱|Superpowers|플러그인|내려받기|설치하세요/i.test(text)&&await page.locator('.placeholder-action,a[href^="http"]').count()===0);
+ if(key.endsWith('G'))// QA3 6a·6c (12/6): the ChatGPT desktop app is required, so its official download page is the one external link allowed; Codex itself is never installed.
+ if(key.endsWith('G'))check(key+'/'+c.id+' no install on the ChatGPT path (lead 12/6)',!/Codex 앱|Superpowers|플러그인|설치하세요/i.test(text)&&await page.locator('.placeholder-action').count()===0&&(await page.locator('a[href^="http"]').evaluateAll(a=>a.map(x=>x.href))).every(h=>h==='https://chatgpt.com/download/'));
  rows.push({key,id:c.id});
  if(i<data[key].length-1)await page.locator('#next').click();
 }
@@ -59,7 +60,7 @@ await page.screenshot({path:path.join(out,'MC-M3-large-1366.png'),fullPage:true}
 await page.locator('#presenter').click();await page.locator('#card-jump').selectOption('M8');await page.waitForURL('**#MC/M8');
 check('existing settings stop',(await page.locator('.stop').innerText()).includes('mcpServers'));
 await page.screenshot({path:path.join(out,'MC-M8-1366.png'),fullPage:true});
-await page.goto(origin+'/setup/index.html#WC-S/S1');await page.waitForURL('**#WC/W1');check('legacy script opens internal notice',(await page.locator('main').innerText()).includes('Windows는 사내에 배포된 MCP 안내를 따라 설치해요.'));check('Windows has no script branch or download',await page.locator('#script-branch,.placeholder-action,a[download]').count()===0);
+await page.goto(origin+'/setup/index.html#WC-S/S1');await page.waitForURL('**#WC/W1');check('legacy script opens internal notice',(await page.locator('main').innerText()).includes('Windows는 사내에 배포된 MCP 안내로 설치해요.')); /* QA3 2b (12/6): notice wording points to the 아지트 공지 */check('Windows has no script branch or download',await page.locator('#script-branch,.placeholder-action,a[download]').count()===0);
 for(const [key,id]of [['MC','M10'],['WC','W1'],['MG','G2'],['MG','G1'],['WG','G1']]){
 await page.goto(origin+'/setup/index.html#'+key+'/'+id);await page.setViewportSize({width:390,height:844});
 await page.screenshot({path:path.join(out,key+'-'+id+'-390.png'),fullPage:true});
@@ -98,16 +99,17 @@ check(type+' return environment',await guide.evaluate(()=>CourseTutorial.state()
 check(type+' original progress unchanged after fresh link',await integration.locator('.confirm [data-check]').isChecked());
 await guide.close();
 }
-check('G1 names the confirmed Codex entry (lead capture 12/6)',['MG','WG'].every(k=>data[k][0].target==="왼쪽 위 ‘ChatGPT ⌄’ → ‘Codex’"));
+// QA3 6b (12/6): company login and workspace check come first (G1), then Codex (G2).
+check('G2 names the confirmed Codex entry (lead capture 12/6)',['MG','WG'].every(k=>data[k][1].id==='G2'&&data[k][1].target==="왼쪽 위 ‘ChatGPT ⌄’ → ‘Codex’"&&data[k][0].id==='G1'&&data[k][0].title.includes('회사 워크스페이스')));
 check('ChatGPT path is two no-install cards (lead 12/6)',['MG','WG'].every(k=>data[k].map(c=>c.id).join()==='G1,G2'&&!/Codex 앱|Superpowers|플러그인|AGENTS/i.test(JSON.stringify(data[k]))));
 // QA2 D (12/6): M1 gains the official download link and M3 the install command + uv guide; everything else in MC/WC must stay as before.
 {const m1=data.MC.find(c=>c.id==='M1'),m3=data.MC.find(c=>c.id==='M3');check('M1 official download link',m1.link?.href==='https://claude.ai/download');check('M3 links the official uv guide, no embedded command',!('command' in m3)&&m3.link?.href==='https://docs.astral.sh/uv/getting-started/installation/');}
 const baseMC=structuredClone(data.MC).map(c=>{const{link,...rest}=c;if(c.id==='M1')rest.note='앱이 없다면 내려받기 안내를 보세요.';if(c.id==='M3')rest.note='';return rest;});
-check('Claude paths unchanged',crypto.createHash('sha256').update(JSON.stringify([baseMC,data.WC])).digest('hex')==='566e233e64ff557eaea9be3a67d1e6c20926d28fea5e21849306ed42036082b1'); // MC/WC data as on main e2f22f8 — update when the Claude path changes on purpose
+check('Claude paths unchanged',crypto.createHash('sha256').update(JSON.stringify([baseMC,data.WC])).digest('hex')==='6a02d85217ad23428f12bfb57938ac033d4253f2261a0f0712c16a36af384a98'); // MC/WC data after QA3 (12/6): M8 three-case check, M9 config+wiki address first, M10 token last with expiry/revoke, M12/W1 three-step check, Step 3 optional labels — update when the Claude path changes on purpose
 check('no unattended installation commands',!/curl\s|winget\s|brew install/.test(html));
-check('readonly config only on verified cards',Object.entries(data).flatMap(([key,list])=>list.filter(c=>c.config).map(c=>key+'/'+c.id)).sort().join(',')==='MC/M10');
+check('readonly config only on verified cards',Object.entries(data).flatMap(([key,list])=>list.filter(c=>c.config).map(c=>key+'/'+c.id)).sort().join(',')==='MC/M9'); // QA3 4a: config moved to M9, before the token
 // QA2 D (12/6): the two official Mac·Claude links (app download, uv guide) join the ChatGPT download URL; no other address.
-check('only verified public download URL',(html.match(/https?:\/\/[^"'<>`\s]+/g)||[]).every(u=>[installURL,'https://claude.ai/download','https://docs.astral.sh/uv/getting-started/installation/'].includes(u)));
+check('only verified public download URL',(html.match(/https?:\/\/[^"'<>`\s]+/g)||[]).every(u=>[installURL,'https://claude.ai/download','https://docs.astral.sh/uv/getting-started/installation/','https://chatgpt.com/download/','https://confluence.atlassian.com/enterprise/using-personal-access-tokens-1026032365.html'].includes(u))); // QA3 6c·4c: ChatGPT app download, Atlassian token create/revoke
 check('participant revision has no role name',!/planner|designer|developer|by pm/i.test(await integration.evaluate(()=>CourseTutorial.revision)));
 const result={sha256:crypto.createHash('sha256').update(html).digest('hex'),checks:checks.length,checkNames:checks,visited:rows,errors,guideExtraHttpRequests:network};
 fs.writeFileSync(path.join(out,process.env.SETUP_VERIFY==='links'?'verification-links.json':'verification.json'),JSON.stringify(result,null,2));console.log(JSON.stringify({checks:checks.length,cards:rows.length,errors,guideExtraHttpRequests:network,sha256:result.sha256}));

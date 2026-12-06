@@ -15,7 +15,8 @@ const skill='회의록 정리 스킬로 정리해 줘.'+'\n\n'+fs.readFileSync(p
 const first=structuredClone(verify.slice(0,3));
 // The first security check now links to the cross-project meeting skill check.
 check('inside-to-outside handoff', first[0].handoff.route==='step2/verify/4');
-check('tool-specific 14:40 handoff', verify[4].handoff.text.ChatGPT.includes('Codex 원본 대조') && verify[4].handoff.text.Claude.includes('설치 실습'));
+// 12/6 17:16 (lead ②): the skill check hands off to the Step 2 checklist, the hands-on submission for everyone (no 14:40 Step 3 install).
+check('skill check hands off to the checklist', JSON.stringify(verify[4].handoff)===JSON.stringify({text:'다음은 체크리스트와 대조하고 캡처해요. 오늘 핸즈온 제출물이에요. 확인 질문 2~4는 15:00 개별 실습 시간에 해요.',label:'체크리스트 대조로 →',route:'step2/verify/5'}));
 assert.equal(sha(JSON.stringify(first)), '1e9937c9ff030aecf93a29bdc2151046e2823bc5ed4676ef740aba0b6564d721'); checks++;
 const protectedValues=o=>{const a=[];const walk=x=>{if(!x||typeof x!=='object')return;if(x.copy)a.push(JSON.stringify(x.copy));if(x.copies)a.push(JSON.stringify(x.copies));if(x.files)for(const f of x.files)if(f.name!=='step2-check-prompts.txt'){const{description,...rest}=f;a.push(JSON.stringify(rest));}for(const[k,v]of Object.entries(x))if(!['copy','copies','files'].includes(k))Array.isArray(v)?v.forEach(walk):walk(v)};walk(o);return a.sort()};
 // 12/6 (lead 00:23, learner text v2.3 appendix G): ChatGPT Step 3 no longer installs anything.

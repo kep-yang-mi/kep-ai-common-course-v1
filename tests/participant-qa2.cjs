@@ -9,25 +9,39 @@ async function page(q,width=1280,opts={}){const ctx=await browser.newContext({vi
 const blocks=[];const block=(name,f)=>blocks.push([name,f]);
 
 block('A1 submission screen names per tool, with direct links',async()=>{
-  for(const[tool,s3]of[['Claude','내 결과를 체크리스트와 대조하세요'],['ChatGPT','차이를 원본에서 확인']]){
+  // 12/6 16:34/16:39 (lead): Step 3 became 더 배우기(선택); the hands-on submission is the Step 2 checklist screen for both tools.
+  const s3='내 결과를 체크리스트와 대조하세요';
+  for(const tool of['Claude','ChatGPT']){
     const p=await page('?os=Mac&tool='+tool+'#finish/verify/0');
-    const a=p.locator('main .prose a[href="#step3/verify/0"]');check('A1 '+tool+' body names the real Step 3 screen',(await a.innerText()).includes(s3));
-    check('A1 '+tool+' body links the Step 2 fallback',await p.locator('main .prose a[href="#step2/verify/5"]').count()===1);
-    if(tool==='ChatGPT')check('A1 ChatGPT body has no Claude screen name for Step 3',!(await p.locator('main .prose').innerText()).includes('Step 3 “내 결과를 체크리스트와 대조하세요”'));
+    const a=p.locator('main .prose a[href="#step2/verify/5"]');check('A1 '+tool+' body names the Step 2 checklist screen',(await a.innerText()).includes(s3)&&await a.count()===1);
+    check('A1 '+tool+' body no longer sends to Step 3',await p.locator('main .prose a[href="#step3/verify/0"]').count()===0&&!(await p.locator('main .prose').innerText()).includes('Step 3'));
     await p.goto(origin+'/participant/?os=Mac&tool='+tool+'#finish/build/0');await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='finish/build/0');
     await p.locator('[data-personal="mission"]').click();const note=await p.locator('#personal-note').innerText();
-    check('A1 '+tool+' popup names the real Step 3 screen',note.includes('Step 3 "'+s3+'"'));
-    const go=p.locator('#personal-routes a[href="#step3/verify/0"]');check('A1 '+tool+' popup shortcut',(await go.innerText()).includes(s3));
-    await go.click();await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step3/verify/0');
+    check('A1 '+tool+' popup names the Step 2 checklist screen',note.includes('Step 2 "'+s3+'"')&&!note.includes('Step 3'));
+    check('A1 '+tool+' popup has only the Step 2 shortcut',await p.locator('#personal-routes a[href="#step3/verify/0"]').count()===0);
+    const go=p.locator('#personal-routes a[href="#step2/verify/5"]');check('A1 '+tool+' popup shortcut',(await go.innerText()).includes(s3));
+    await go.click();await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step2/verify/5');
     check('A1 '+tool+' shortcut lands on that screen and closes the popup',(await p.locator('main h1').innerText())===s3&&await p.locator('dialog[open]').count()===0);
     const s2=await p.evaluate(()=>{location.hash='step2/verify/5';});await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step2/verify/5');
     check('A1 '+tool+' Step 2 fallback title matches',(await p.locator('main h1').innerText())==='내 결과를 체크리스트와 대조하세요');
     await p.context().close();}
 });
 
+// Timetable B (lead 12/6 16:39, Operator #49 F1): the whole hub schedule is checked in all four environments, not just its first line.
+block('Schedule B: every line, all four environments',async()=>{
+  const want=['14:04 준비','14:09 Step 1','14:30 Step 2','14:50 Step 4','14:55 마무리','15:00~15:25 개별 실습','15:25 설문'];
+  for(const[os,tool]of[['Mac','Claude'],['Windows','Claude'],['Mac','ChatGPT'],['Windows','ChatGPT']]){const p=await page('?os='+os+'&tool='+tool+'#overview');await p.waitForSelector('.today-schedule');
+    const lines=(await p.locator('.today-schedule li').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim());
+    check('schedule lines in order '+os+tool,JSON.stringify(lines.map(l=>{const m=l.match(/^([0-9:~]+) ([^:]+)/);return m?m[1]+' '+m[2]:l;}))===JSON.stringify(want),lines);
+    const all=await p.locator('.today-schedule').innerText();
+    check('schedule has submission and optional Step 3 '+os+tool,all.includes('핸즈온 제출물')&&all.includes('시간이 남으면 Step 3 더 배우기(선택)')&&all.includes('회의록 정리를 스킬에'));
+    check('no old schedule wording '+os+tool,!/14:40|Step 4는 선택|시연/.test(all),all);
+    await p.context().close();}
+});
+
 block('Ryan line in ChatGPT Step 3 (lead 12/6 12:04): transaction story, Claude unchanged',async()=>{
   for(const[tool,line]of[['ChatGPT','거래 내역을 복사해 붙이다 보니, 정작 일을 시작하기도 전에 지쳤어요.'],['Claude','위키를 찾아 옮겨 붙이다 보니, 정작 일을 시작하기도 전에 지쳤어요.']]){const p=await page('?os=Mac&tool='+tool+'#step3/prepare/0');
-    check('Ryan situation '+tool,(await p.locator('.frame-situation').innerText())===line);if(tool==='ChatGPT')check('no wiki in ChatGPT Ryan story',!(await p.locator('.frame-story').innerText()).includes('위키'));await p.context().close();}
+    check('Ryan situation '+tool,(await p.locator('.frame-situation').innerText())===line);if(tool==='ChatGPT')check('no wiki in ChatGPT Ryan story',!(await p.locator('.frame-situation').innerText()).includes('위키')); /* .frame-story (speech line) removed 12/6 18:39; the situation paragraph is what remains */await p.context().close();}
 });
 
 block('A2 card progress: opened / in progress / done only with every screen check; skip and next never complete',async()=>{
@@ -123,7 +137,8 @@ block('A7 text contrast ≥4.5 and one spelling for Claude 데스크톱 / GPT-6.
 });
 
 block('A8 ChatGPT wording: Step 2 next-step note and finish summary item 4',async()=>{
-  for(const[tool,hand,one]of[['ChatGPT','14:40에 Codex 원본 대조 실습이 시작되면','파일 수정은 거절.'],['Claude','14:40에 설치 실습이 시작되면','위키 권한은 읽기만.']]){const p=await page('?os=Mac&tool='+tool+'#step2/verify/4');
+  // 12/6 17:16 (lead ②): after the skill check the handoff goes to the Step 2 checklist (everyone's hands-on submission); Claude's item 4 points to Step 3 더 배우기.
+  for(const[tool,hand,one]of[['ChatGPT','다음은 체크리스트와 대조하고 캡처해요.','파일 수정은 거절.'],['Claude','다음은 체크리스트와 대조하고 캡처해요.','(위키 연결은 Step 3 더 배우기)']]){const p=await page('?os=Mac&tool='+tool+'#step2/verify/4');
     const t=await p.locator('.next-step').innerText();check('A8 handoff '+tool,t.includes(hand));if(tool==='ChatGPT')check('A8 ChatGPT has no 설치 실습',!t.includes('설치 실습'));
     await p.evaluate(()=>{location.hash='finish/wrap/0';});await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='finish/wrap/0');const o=await p.locator('.one-page').innerText();check('A8 one-page item 4 '+tool,o.includes(one));if(tool==='ChatGPT')check('A8 ChatGPT one-page has no wiki',!o.includes('위키'));await p.context().close();}
 });

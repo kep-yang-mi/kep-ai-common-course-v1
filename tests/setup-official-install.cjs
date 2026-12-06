@@ -12,7 +12,7 @@ const server=http.createServer((req,res)=>{try{let p=decodeURIComponent(new URL(
   const a3=p.locator('.official-link a');check('M3 official uv guide '+w,(await a3.getAttribute('href'))==='https://docs.astral.sh/uv/getting-started/installation/'&&(await a3.getAttribute('target'))==='_blank');
   check('M3 check step stays (uvx --version) '+w,(await p.locator('.card').innerText()).includes('uvx --version'));
   check('no overflow '+w,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await ctx.close();}
-  const src=fs.readFileSync(path.join(root,'setup/index.html'),'utf8');const links=[...src.matchAll(/"href":"(https:[^"]+)"/g)].map(m=>m[1]);check('only official addresses in card links',links.every(h=>/^https:\/\/(claude\.ai|docs\.astral\.sh)\//.test(h)));
+  const src=fs.readFileSync(path.join(root,'setup/index.html'),'utf8');const links=[...src.matchAll(/"href":"(https:[^"]+)"/g)].map(m=>m[1]);check('only official addresses in card links',links.every(h=>/^https:\/\/(claude\.ai|docs\.astral\.sh)\//.test(h)||['https://chatgpt.com/download/','https://confluence.atlassian.com/enterprise/using-personal-access-tokens-1026032365.html'].includes(h)) /* QA3 6c·4c (12/6): ChatGPT app download and Atlassian's token create/revoke page */);
   check('no runtime errors',errors.length===0);check('no external requests',external.length===0);console.log(JSON.stringify({checks,errors,external}));
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

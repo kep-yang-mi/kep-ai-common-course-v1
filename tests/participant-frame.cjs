@@ -12,7 +12,9 @@ const root=path.resolve(__dirname,'../docs');const course=JSON.parse(fs.readFile
    for(const id of ['prepare','step1','step2','step3','step4','finish']){
     const st=course.steps.find(x=>x.id===id),first=['prepare','overview','build','verify','wrap'].find(k=>(st.sections[k]||[]).length);
     await go(id+'/'+first+'/0');const top=await p.locator('.frame-top').innerText();
-    check(tool+' '+id+' top frame: outcome, order, Ryan, keep',top.includes('이 Step을 마치면')&&top.includes('이 Step의 순서')&&top.includes('라이언')&&top.includes('이것만은 알아 두세요'));
+    check(tool+' '+id+' top frame: outcome, order, keep',top.includes('이 Step을 마치면')&&top.includes('이 Step의 순서')&&top.includes('이것만은 알아 두세요'));
+    // Lead 12/6 18:39: Ryan's speech lines are removed from the page (top and bottom frames); his picture and the situation paragraph stay.
+    check(tool+' '+id+' no Ryan speech line',await p.locator('.frame-thought,.frame-story').count()===0&&!(await p.locator('main').innerText()).includes('라이언 “'));
     const before=await p.locator('.frame-top').evaluate(e=>e.compareDocumentPosition(document.querySelector('main .screen-heading'))&Node.DOCUMENT_POSITION_FOLLOWING);check(id+' frame before the first screen title',!!before);
    }
    await go('step3/prepare/0');const t3=await p.locator('.frame-tool').innerText();check(tool+' Step 3 shows only its tool line',tool==='Claude'?t3.includes('올리지 않고 연결')&&!t3.includes('실습 폴더'):t3.includes('실습 폴더의 원본 파일')&&!t3.includes('올리지 않고'));
@@ -33,15 +35,29 @@ const root=path.resolve(__dirname,'../docs');const course=JSON.parse(fs.readFile
   const p=await b.newPage({viewport:{width:390,height:844}});await p.goto(o+'?os=Windows&tool=Claude#step2/prepare/0');await p.waitForSelector('main h1');
   check('390 shows the story-list link',await p.locator('.phase-row .list-link').isVisible()&&(await p.locator('.phase-row .list-link').innerText()).includes('이야기 목록'));
   await p.goto(o+'?os=Windows&tool=Claude#overview');await p.waitForSelector('.hub .cards');
-  check('footer explains which marks stay',(await p.locator('.site-footer').innerText()).includes('카드의 완료 표시는 남아요'));
-  check('Step 3 card text',(await p.locator('.card[data-story=step3] .description').innerText())==='원본 자료를 연결해 읽고 맞는지 확인해요.');
+  // Lead 12/6 18:03: the left menu shows step names only, in the original order (준비, 01~04, 끝); optional status lives in Step 3 itself, the hub card and the plan legend.
+  {const q=await b.newPage({viewport:{width:1280,height:900}});await q.goto(o+'?os=Mac&tool=Claude#step2/prepare/0');await q.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step2/prepare/0');const nums=await q.locator('.pane-toc .toc-num').allInnerTexts(),titles=await q.locator('.pane-toc .toc-title').allInnerTexts();check('menu original order, no tags',JSON.stringify(nums)===JSON.stringify(['준비','01','02','03','04','끝'])&&await q.locator('.pane-toc .toc-tag').count()===0&&titles.every(t=>!/필수|권장|선택|제출/.test(t)),{nums,titles});
+   const dots=await q.locator('.stepper .dot').allInnerTexts();check('top stepper original order',JSON.stringify(dots)===JSON.stringify(['준비','1','2','3','4','끝']),dots);
+   const html=fs.readFileSync(path.join(root,'participant/assets/participant.js'),'utf8');check('hub environment hint removed (lead 18:00)',!html.includes('카드를 누르면 먼저 사용 중인 운영체제와 AI 도구를 고르고'));
+   await q.goto(o+'?os=Mac&tool=Claude#step2/wrap/0');await q.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step2/wrap/0');
+   check('Step 2 end offers skipping Step 3',(await q.locator('main').innerText()).includes('오늘은 건너뛰고 Step 4로 가도 돼요')&&await q.locator('main a[href="#step4/prepare/0"]').count()>=1);
+   await q.locator('#next').click();await q.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step3/prepare/0');checks++; /* paging keeps the original order: Step 2 -> Step 3 */
+   check('Step 3 opening offers skip to Step 4',await q.locator('main a[href="#step4/prepare/0"]').filter({hasText:'건너뛰고 Step 4로'}).count()===1&&(await q.locator('main').innerText()).includes('더 배우기'));
+   await q.close();}
+  // Lead 12/6 18:00: the page footer is removed. Progress ≠ submission stays on every screen check and on the finish screen.
+  {const src=fs.readFileSync(path.join(__dirname,'../docs/participant/index.html'),'utf8')+fs.readFileSync(path.join(__dirname,'../docs/participant/assets/participant.js'),'utf8');check('footer removed, progress-is-not-submission kept',await p.locator('.site-footer').count()===0&&src.includes('진도 확인용입니다. 제출에는 반영되지 않습니다.')&&src.includes('이 페이지의 진도 체크는 제출로 기록되지 않아요.'));}
+  check('Step 3 card text',(await p.locator('.card[data-story=step3] .description').innerText())==='원본 자료를 연결해 읽고 맞는지 확인해요. 더 배우기예요.');
+  // 12/6 18:03~04 (lead): optional status is not shown in order or tags — no hub card tags, original card order; Step 3 says it in its own opening and the plan legend.
+  check('hub cards have no tags',await p.locator('.card[data-story] .tag').count()===0);
+  check('hub card order original',JSON.stringify(await p.locator('.card[data-story]').evaluateAll(a=>a.map(x=>x.dataset.story)))===JSON.stringify(['prepare','step1','step2','step3','step4','finish']));
   check('first screen course intro',(await p.locator('.hub .about').innerText()).includes('이 과정을 마치면'));
   check('AI app lines: chat first, then Claude Code·Codex, CLI not covered',(await p.locator('.hub .about .about-app').innerText()).includes('이번 과정은 여기에 집중해요.')&&(await p.locator('.hub .about .about-app > p').count())===3);
   check('tool table starts folded',!(await p.locator('.about-fold').evaluate(e=>e.open))&&await p.locator('.about-fold tbody tr').count()===3);
   check('no internal review label on the page',!(await p.locator('body').innerText()).includes('확인 필요 — Cowork'));
   {await p.setViewportSize({width:390,height:844});await p.locator('.about-fold summary').click();const o390=await p.evaluate(()=>({page:document.documentElement.scrollWidth<=innerWidth,cards:getComputedStyle(document.querySelector('.about-table tbody tr')).display==='block',label:getComputedStyle(document.querySelector('.about-table td'),'::before').content}));check('390: tool table becomes cards with tool labels, no page overflow',o390.page&&o390.cards&&o390.label.includes('Claude'),o390);await p.setViewportSize({width:1280,height:900});}
   check('no clock character in the page font path',!(await p.content()).includes('⏱'));
-  check('schedule starts with the 15:00 install line',(await p.locator('.today-schedule .frame-notice').innerText()).startsWith('「설치를 못 했다면 15:00에 Step 2 화면부터 캡처하세요.」'));
+  // 12/6 16:39 (lead): the hands-on submission is the Step 2 screen for everyone, so the leading "설치를 못 했다면" clause is dropped.
+  check('schedule starts with the 15:00 capture line',(await p.locator('.today-schedule .frame-notice').innerText()).startsWith('「15:00에 Step 2 화면부터 캡처하세요.」'));
   check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,errors}));
  }finally{await b.close();server.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

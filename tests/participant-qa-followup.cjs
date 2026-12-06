@@ -27,7 +27,7 @@ const check=(name,ok)=>{report.checks++;if(!ok)report.failed.push(name);};
     check(tag+' no overflow '+route,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(route==='step4/build/2'||route==='step4/verify/0')check(tag+' selected tool body '+route,!(await p.locator('.screen-instruction').innerText()).includes(tool==='Claude'?'ChatGPT':'Claude'));
     if(route==='step4/build/0')check(tag+' public sample label',(await p.locator('.screen-heading').innerText()).includes('공개 글 예시'));
-    if(route==='step3/wrap/0')check(tag+' optional step without time',(await p.locator('.prose').innerText())==='Step 4는 선택 실습이에요.');
+    if(route==='step3/wrap/0')check(tag+' Step 3 closes toward Step 4 without time',(await p.locator('.prose').innerText())==='다음은 Step 4예요. 큰 일을 단계로 나눠 맡겨 봐요.'); /* 12/6 16:39: Step 4 is no longer optional (timetable B) */
     if(route==='finish/verify/0')check(tag+' completion button',(await p.locator('[data-personal=progress]').innerText())==='제출 내역 확인 방법');
     if(width===320&&['prepare/prepare/0','finish/build/0'].includes(route)){
      check(tag+' card table '+route,await p.locator('.table-scroll').evaluate(e=>e.scrollWidth<=e.clientWidth&&e.scrollLeft===0));
