@@ -20,10 +20,12 @@ const check=(name,v)=>{assert.ok(v,name);checks++;};
   check(tag+' no path row or facilitator chip',await p.locator('.progress-meta,.mode-time').count()===0&&!text.includes('진행자와 함께'));
   check(tag+' no sub-tab bar on prepare',!(await p.locator('.phase-nav').isVisible()));
   check(tag+' goal first',(await p.locator('.prep-goal').innerText()).startsWith('오늘 실습을 시작할 자리를 만들어요'));
-  check(tag+' four sections in order',JSON.stringify(await p.locator('.prep-sec h2').allInnerTexts())===JSON.stringify(['① 앱 준비','② 회사 계정 확인','③ 공통과정 프로젝트 생성하기','④ 실습 파일']));
+  check(tag+' four sections in order',JSON.stringify(await p.locator('.prep-sec h2').allInnerTexts())===JSON.stringify(['① 앱 준비','② 회사 계정 확인','③ 공통과정 프로젝트 생성하기','④ 실습 파일','더 배우기 · Step 3를 해 보려면 (선택)']));
   const sec=async id=>p.locator('#'+id).innerText();
-  const app=await sec('prep-app');check(tag+' app prep per tool',tool==='Claude'?app.includes('Claude 데스크톱 앱을 설치하고 열어요')&&app.includes('최신 버전'):app.includes('ChatGPT 앱 안의 Codex')&&app.includes('chatgpt.com'));
-  check(tag+' app prep links the setup guide',(await p.locator('#prep-app a').getAttribute('href')).startsWith('../setup/index.html#'));
+  const app=await sec('prep-app');check(tag+' app prep per tool',tool==='Claude'?app.includes('Claude 데스크톱 앱을 설치하고 열어요')&&app.includes('최신 버전'):app.includes('ChatGPT 데스크톱 앱이 필요해요')&&await p.locator('#prep-app a[href="https://chatgpt.com/download/"]').count()===1);
+  // 12/6 16:34: Codex and wiki connection are Step 3 더 배우기(선택) — out of the required items, shown in their own optional section.
+  {const req=(await p.locator('.prep-sec:not(#prep-step3):not(#prep-files)').allInnerTexts()).join('\n'),opt=await sec('prep-step3');check(tag+' required prep has no Codex·wiki·uvx',!/Codex|위키|uvx|MCP/.test(req),req);check(tag+' optional Step 3 prep explains scope and separate session',opt.includes('이번 과정 범위 밖')&&(tool==='Claude'?opt.includes('위키 연결')&&opt.includes('별도 세션')&&opt.includes('아지트 공지'):opt.includes('Codex')&&!/위키|MCP/.test(opt)));}
+  check(tag+' app prep links the setup guide',(await p.locator('#prep-app .prep-link a').getAttribute('href')).startsWith('../setup/index.html#'));
   const acc=await sec('prep-account');check(tag+' account check',tool==='Claude'?acc.includes('회사 워크스페이스(Team · Standard 시트)')/* D8 12/6 */:acc.includes('워크스페이스'));
   const proj=await sec('prep-project');
   check(tag+' project location per environment',tool==='Claude'?proj.includes('마우스를 올리면')&&proj.includes('컨텍스트 추가는 하지 마세요')&&proj.includes('비공개')&&proj.includes('사이드바 열기')===(os==='Windows'):proj.includes('＋ 만들기')&&/* QA 12/6 D3: only what the capture shows */proj.includes('기본 메모리는 그대로')&&proj.includes('프로젝트 만들기')&&!proj.includes('소스 폴더')&&proj.includes('다운로드·문서 폴더를 통째로 연결하지 마세요'));
