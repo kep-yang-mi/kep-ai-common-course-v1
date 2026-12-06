@@ -36,13 +36,18 @@ const root=path.resolve(__dirname,'../docs');const course=JSON.parse(fs.readFile
   // Lead 12/6 18:03: the left menu shows step names only, in the original order (준비, 01~04, 끝); optional status lives in Step 3 itself, the hub card and the plan legend.
   {const q=await b.newPage({viewport:{width:1280,height:900}});await q.goto(o+'?os=Mac&tool=Claude#step2/prepare/0');await q.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step2/prepare/0');const nums=await q.locator('.pane-toc .toc-num').allInnerTexts(),titles=await q.locator('.pane-toc .toc-title').allInnerTexts();check('menu original order, no tags',JSON.stringify(nums)===JSON.stringify(['준비','01','02','03','04','끝'])&&await q.locator('.pane-toc .toc-tag').count()===0&&titles.every(t=>!/필수|권장|선택|제출/.test(t)),{nums,titles});
    const dots=await q.locator('.stepper .dot').allInnerTexts();check('top stepper original order',JSON.stringify(dots)===JSON.stringify(['준비','1','2','3','4','끝']),dots);
-   const html=fs.readFileSync(path.join(root,'participant/assets/participant.js'),'utf8');check('hub environment hint removed (lead 18:00)',!html.includes('카드를 누르면 먼저 사용 중인 운영체제와 AI 도구를 고르고'));await q.close();}
+   const html=fs.readFileSync(path.join(root,'participant/assets/participant.js'),'utf8');check('hub environment hint removed (lead 18:00)',!html.includes('카드를 누르면 먼저 사용 중인 운영체제와 AI 도구를 고르고'));
+   await q.goto(o+'?os=Mac&tool=Claude#step2/wrap/0');await q.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step2/wrap/0');
+   check('Step 2 end offers skipping Step 3',(await q.locator('main').innerText()).includes('오늘은 건너뛰고 Step 4로 가도 돼요')&&await q.locator('main a[href="#step4/prepare/0"]').count()>=1);
+   await q.locator('#next').click();await q.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step3/prepare/0');checks++; /* paging keeps the original order: Step 2 -> Step 3 */
+   check('Step 3 opening offers skip to Step 4',await q.locator('main a[href="#step4/prepare/0"]').filter({hasText:'건너뛰고 Step 4로'}).count()===1&&(await q.locator('main').innerText()).includes('더 배우기'));
+   await q.close();}
   // Lead 12/6 18:00: the page footer is removed. Progress ≠ submission stays on every screen check and on the finish screen.
   {const src=fs.readFileSync(path.join(__dirname,'../docs/participant/index.html'),'utf8')+fs.readFileSync(path.join(__dirname,'../docs/participant/assets/participant.js'),'utf8');check('footer removed, progress-is-not-submission kept',await p.locator('.site-footer').count()===0&&src.includes('진도 확인용입니다. 제출에는 반영되지 않습니다.')&&src.includes('이 페이지의 진도 체크는 제출로 기록되지 않아요.'));}
-  check('Step 3 card text',(await p.locator('.card[data-story=step3] .description').innerText())==='원본 자료를 연결해 읽고 맞는지 확인해요. 이번 과정 범위 밖이에요.');
-  // 12/6 16:34: Step 3 is 더 배우기(선택) and listed last; Step 4 lost its 선택 tag.
-  check('Step 3 card marked optional',(await p.locator('.card[data-story=step3] .tag').innerText())==='더 배우기 · 선택'&&await p.locator('.card[data-story=step4] .tag').count()===0);
-  check('hub card order puts Step 3 last',JSON.stringify(await p.locator('.card[data-story]').evaluateAll(a=>a.map(x=>x.dataset.story)))===JSON.stringify(['prepare','step1','step2','step4','finish','step3']));
+  check('Step 3 card text',(await p.locator('.card[data-story=step3] .description').innerText())==='원본 자료를 연결해 읽고 맞는지 확인해요. 더 배우기예요.');
+  // 12/6 18:03~04 (lead): optional status is not shown in order or tags — no hub card tags, original card order; Step 3 says it in its own opening and the plan legend.
+  check('hub cards have no tags',await p.locator('.card[data-story] .tag').count()===0);
+  check('hub card order original',JSON.stringify(await p.locator('.card[data-story]').evaluateAll(a=>a.map(x=>x.dataset.story)))===JSON.stringify(['prepare','step1','step2','step3','step4','finish']));
   check('first screen course intro',(await p.locator('.hub .about').innerText()).includes('이 과정을 마치면'));
   check('AI app lines: chat first, then Claude Code·Codex, CLI not covered',(await p.locator('.hub .about .about-app').innerText()).includes('이번 과정은 여기에 집중해요.')&&(await p.locator('.hub .about .about-app > p').count())===3);
   check('tool table starts folded',!(await p.locator('.about-fold').evaluate(e=>e.open))&&await p.locator('.about-fold tbody tr').count()===3);
