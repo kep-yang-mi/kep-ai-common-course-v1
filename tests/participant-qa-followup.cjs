@@ -21,7 +21,8 @@ const check=(name,ok)=>{report.checks++;if(!ok)report.failed.push(name);};
    const routes=[];for(const step of course.steps)for(const phase of ['prepare','overview','build','verify','wrap']){const list=((step.sectionsByTool?.[tool]||step.sections)[phase]||[]).filter(s=>!s.tools||s.tools.includes(tool));for(let i=0;i<list.length;i++)routes.push(step.id+'/'+phase+'/'+i);}
    for(const route of routes){await go(route);report.screens++;
     const scan=await p.locator('main').evaluate(el=>{const c=el.cloneNode(true);c.querySelectorAll('.quiz').forEach(q=>q.remove());/* Step quizzes (lead 12/5) are allowed */c.querySelectorAll('.copybox pre').forEach(pre=>{if(pre.textContent.includes('[가상 회의 메모'))pre.remove();});return {text:c.textContent,broken:[...c.querySelectorAll('.screen-heading p,.copy-head span,.criterion p,.learn p,.diagnosis-body p,.prose p,.prose li,.validation label')].map(e=>e.textContent).filter(s=>/(?:→|려면)\s*$/.test(s))};});
-    check(tag+' draft copy '+route,!/\(확인 중\)|임시|후보|확인이 필요해요|메뉴 이름(?:과 제공 여부)?는 실제 화면 확인/.test(scan.text));check(tag+' complete sentences '+route,scan.broken.length===0&&!/—\s*로(?=\s|[.,]|$)|``|\.txt\s+\)|—\s*진행자 확인\s*\)/.test(scan.text));
+    // '후보 3개' is the practice memo's content (Step 2 B안 result example), not a draft marker.
+    check(tag+' draft copy '+route,!/\(확인 중\)|임시|후보(?! 3개)|확인이 필요해요|메뉴 이름(?:과 제공 여부)?는 실제 화면 확인/.test(scan.text));check(tag+' complete sentences '+route,scan.broken.length===0&&!/—\s*로(?=\s|[.,]|$)|``|\.txt\s+\)|—\s*진행자 확인\s*\)/.test(scan.text));
     check(tag+' no menu capture placeholder '+route,!/\[메뉴\s*:/.test(scan.text));
     check(tag+' no retired diagnostic quiz '+route,!/진단\s*퀴즈|10문항/.test(scan.text)&&((route.startsWith('step4/')||route==='finish/build/0'||route==='prepare/prepare/0')||!/퀴즈/.test(scan.text)));
     check(tag+' no overflow '+route,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
