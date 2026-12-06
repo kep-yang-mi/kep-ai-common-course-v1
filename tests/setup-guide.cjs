@@ -81,10 +81,10 @@ const integration=await browser.newPage({viewport:{width:1366,height:900}});
 for(const type of ['MG','WG']){await integration.goto(origin+'/participant/index.html?setup='+type+'#step3/prepare/0');await integration.waitForSelector('main h1');check(type+' Step 3 links no install guide',await integration.locator('a[href*="../setup/index.html"]').count()===0);}
 for(const [type,os,tool]of [['MC','Mac','Claude'],['WC','Windows','Claude']]){
 await integration.goto(origin+'/participant/index.html?setup='+type+'#step3/prepare/0');
-await integration.locator('a[href*="../setup/index.html"]').waitFor();
+await integration.locator('.notice a[href*="../setup/index.html"]').waitFor();
 check(type+' participant selected environment',await integration.evaluate(()=>CourseTutorial.state().type)===type);
 await integration.locator('.confirm [data-check]').check();
-const [guide]=await Promise.all([integration.context().waitForEvent('page'),integration.locator('a[href*="../setup/index.html"]').click()]);
+const [guide]=await Promise.all([integration.context().waitForEvent('page'),integration.locator('.notice a[href*="../setup/index.html"]').click()]);
 await guide.waitForURL('**/setup/index.html#'+type+'/*');
 check(type+' original tab retains progress',await integration.locator('.confirm [data-check]').isChecked());
 check(type+' original route retained',integration.url().endsWith('#step3/prepare/0'));

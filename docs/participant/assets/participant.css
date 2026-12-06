@@ -71,7 +71,7 @@ body[data-view=hub] .stepper{display:none}
 @media(min-width:1024px){
  body[data-view=step] main{max-width:none;margin:0;padding:0;display:grid;grid-template-columns:240px minmax(0,1fr);align-items:start}
  body[data-view=step] .stepper,body[data-view=step] .phase-row{display:none}
- .pane-toc{display:block;position:sticky;top:var(--header-height,61px);max-height:calc(100dvh - var(--header-height,61px));overflow:auto;padding:32px 20px 32px 28px;border-right:1px solid #e5e8eb;font-size:14px;align-self:stretch;min-height:calc(100dvh - var(--header-height,61px));box-sizing:border-box}
+ .pane-toc{display:block;position:static;/* lead 12/6 09:04: stays at the top, does not follow scrolling */padding:32px 20px 32px 28px;border-right:1px solid #e5e8eb;font-size:14px;align-self:stretch;min-height:calc(100dvh - var(--header-height,61px));box-sizing:border-box}
  .toc-course{margin:0 0 22px;line-height:1.35}.toc-course small{display:block;color:#6b7684;font-size:13px}.toc-course b{font-size:19px;letter-spacing:-.03em}
  .pane-toc ol{list-style:none;margin:0;padding:0}
  .pane-toc>ol>li>a{display:flex;gap:10px;align-items:baseline;padding:9px 0;color:#333d4b;text-decoration:none}
@@ -160,3 +160,5 @@ body[data-view=hub] .stepper{display:none}
 .frame-keepref{margin:10px 0 0;padding:10px 14px;border:1px solid #e5e8eb;border-radius:10px;background:#fff}.frame-keepref p,.frame-keepref ol{margin:8px 0 0;font-size:14px;line-height:1.6}.frame-keepref ol{padding-left:20px}
 .frame-keepref-sub{margin-top:14px}
 .frame-tour figcaption{text-align:center;font-size:13px;margin-top:6px}
+
+.setup-inline{margin:8px 0 0;font-size:15px}
