@@ -122,6 +122,26 @@ block('A7 text contrast ≥4.5 and one spelling for Claude 데스크톱 / GPT-6.
   check('A7 company-ai-principles is explained where it appears',src.includes('실습에서 만든 회사 AI 원칙은 앱에 company-ai-principles로 보여요'));
 });
 
+block('A8 ChatGPT wording: Step 2 next-step note and finish summary item 4',async()=>{
+  for(const[tool,hand,one]of[['ChatGPT','14:40에 Codex 원본 대조 실습이 시작되면','파일 수정은 거절.'],['Claude','14:40에 설치 실습이 시작되면','위키 권한은 읽기만.']]){const p=await page('?os=Mac&tool='+tool+'#step2/verify/0');
+    const t=await p.locator('.next-step').innerText();check('A8 handoff '+tool,t.includes(hand));if(tool==='ChatGPT')check('A8 ChatGPT has no 설치 실습',!t.includes('설치 실습'));
+    await p.evaluate(()=>{location.hash='finish/wrap/0';});await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='finish/wrap/0');const o=await p.locator('.one-page').innerText();check('A8 one-page item 4 '+tool,o.includes(one));if(tool==='ChatGPT')check('A8 ChatGPT one-page has no wiki',!o.includes('위키'));await p.context().close();}
+});
+
+block('A9 Step 2 preparation links to the full principles; finish shows both attendance paths first',async()=>{
+  for(const tool of ['Claude','ChatGPT']){const p=await page('?os=Mac&tool='+tool+'#step2/prepare/0');const a=p.locator('main a[href="#step2/build/2"]');
+    check('A9 '+tool+' link to the principles screen',await a.count()===1);check('A9 '+tool+' no "아래에서 rules.md" wording',!(await p.locator('main').innerText()).includes('아래에서'));
+    await a.click();await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step2/build/2');check('A9 '+tool+' lands on the rules.md copy box',(await p.locator('.copybox').first().innerText()).includes('rules.md'));
+    await p.evaluate(()=>{location.hash='finish/prepare/0';});await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='finish/prepare/0');const c=await p.locator('.frame-completion').innerText();
+    check('A9 '+tool+' first notice lists 현장·온라인 and 녹화 together',c.includes('현장·온라인 수강: 수업에 출석하고')&&c.includes('녹화 수강: 출석 대신'));await p.context().close();}
+});
+
+block('A10 released wrapup links back to the participant page',async()=>{
+  const ctx=await browser.newContext({extraHTTPHeaders:{'x-release':'on'}});const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(origin+'/wrapup/?tool=Claude');await p.waitForSelector('#wrapup:not([hidden])');
+  const a=p.locator('.link-slots a',{hasText:'참여자 페이지'});check('A10 participant page is a link',await a.count()===1&&(await a.getAttribute('href'))==='../participant/index.html');
+  await a.click();await p.waitForSelector('main[data-route]');check('A10 link opens the participant page',p.url().includes('/participant/'));await ctx.close();
+});
+
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({channel:'chrome',headless:true});
 for(const[name,f]of blocks){try{await f();}catch(e){console.error('FAILED in block: '+name);throw e;}}
 check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,blocks:blocks.length,errors}));

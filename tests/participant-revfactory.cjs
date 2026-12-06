@@ -11,7 +11,10 @@ const skill='아래 메모로 팀 공지 초안을 써 줘.\n- 다음 주 화요
 // 12/4 (lead 17:30): file descriptions are rewritten per file, so files are compared without `description`.
 // Handoff range is the sole intentional change on the first three screens.
 // 12/4 lead copy wash reworded only the `body` of these three screens; hash updated to that revision (copies are checked below).
-const first=structuredClone(verify.slice(0,3));first[0].handoff.text=first[0].handoff.text.replace('2~4','2·3');assert.equal(sha(JSON.stringify(first)),fixture.firstThreeSHA256);checks++;
+const first=structuredClone(verify.slice(0,3));
+// QA2 A8 (12/6): the handoff is per tool; ChatGPT differs from Claude only in naming its 14:40 practice. The Claude text keeps the protected hash.
+{const h=first[0].handoff.text;assert.equal(h.ChatGPT,h.Claude.replace('14:40에 설치 실습이 시작되면','14:40에 Codex 원본 대조 실습이 시작되면'));assert.notEqual(h.ChatGPT,h.Claude);checks+=2;first[0].handoff.text=h.Claude;}
+first[0].handoff.text=first[0].handoff.text.replace('2~4','2·3');assert.equal(sha(JSON.stringify(first)),fixture.firstThreeSHA256);checks++;
 const protectedValues=o=>{const a=[];const walk=x=>{if(!x||typeof x!=='object')return;if(x.copy)a.push(JSON.stringify(x.copy));if(x.copies)a.push(JSON.stringify(x.copies));if(x.files)for(const f of x.files)if(f.name!=='step2-check-prompts.txt'){const{description,...rest}=f;a.push(JSON.stringify(rest));}for(const[k,v]of Object.entries(x))if(!['copy','copies','files'].includes(k))Array.isArray(v)?v.forEach(walk):walk(v)};walk(o);return a.sort()};
 // 12/6 (lead 00:23, learner text v2.3 appendix G): ChatGPT Step 3 no longer installs anything.
 // Retired copies: experiment 1 and 2 ("이 폴더의 보고서 초안이 맞는지 봐 줘."), the other-folder check, and the old
