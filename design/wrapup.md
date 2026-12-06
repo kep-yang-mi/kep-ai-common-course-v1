@@ -12,11 +12,9 @@
 | IMG-P2 · ChatGPT 프로젝트 | project-chatgpt.svg 설명 그림 | MG-04 또는 WG-04 | 프로젝트 설정의 지침. 계정·대화 목록 제외 |
 | IMG-P3 · 프로젝트 막힘 | project-check.svg 설명 그림 | MC-A3b 또는 WRAP-P3 | 프로젝트 이름·새 대화. 실습 내용만 |
 | IMG-S1 · Claude 스킬 | skill-claude.svg 설명 그림 | MC-A5/A6 | 이름·설명. 다른 스킬 이름 제외 |
-| IMG-S2 · ChatGPT 스킬 | codex-installed.png 실제 화면 | B04 수신 | 설치 알림만 crop. 설치 목록·프로필·제공자 제외. 스킬 수는 원본 영역에 남기지 않음 |
 | IMG-S3 · 스킬 막힘 | skill-check.svg 설명 그림 | MC-A6 또는 WRAP-S3 | 켜짐·설명. 다른 스킬 이름 제외. ChatGPT @ 호출 실측 필요 |
-| IMG-S4 · ChatGPT 새 채팅 | codex-new-chat.png 실제 화면 | B05 수신 | 새 채팅 메뉴만. 세션·프로젝트 목록 제외 |
 | IMG-M1 · Claude MCP | claude-config.png 임시 실제 화면 | MC-08 대기 | MC-04 구성 편집 crop. 개인 도구 목록 제외. 연결 성공 증거로 쓰지 않음 |
-| IMG-M2 · ChatGPT 설치 순서 | codex-install.png 실제 화면 | B03 수신 | 설치 버튼만. 설치 목록·프로필·제공자 제외. MCP 연결 화면으로 쓰지 않음 |
+| IMG-C1 · ChatGPT 원본 대조 | ../chatgpt/codex-compare-result.webp 실제 화면(참여자 Step 3 결과 예시와 같은 파일) | 수신 | 계정·대화 목록 없음 |
 | IMG-M3 · 권한 막힘 | permission-check.svg 설명 그림 | B07 또는 Claude 승인 창 | 읽기·쓰기 범위. 토큰·주소 없이 설명 그림 우선. 승인 창이 없던 환경을 설치 실패로 판정하지 않음 |
 | IMG-M4 · Claude 재시작 | claude-quit.png 실제 화면 | MC-07 수신 | 종료 메뉴만. 세션 제외. Mac 예시로 표시 |
 | IMG-TOP · 대표 이미지 | three-keywords.svg | 추가 촬영 불필요 | 아이콘·뜻만. 카카오프렌즈 캐릭터 없음 |

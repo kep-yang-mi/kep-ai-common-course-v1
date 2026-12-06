@@ -10,7 +10,7 @@
 
 12월 30일까지 핸즈온 결과(실습 화면 1장과 체크리스트)와 테이크아웃 미션 1개를 제출하면 수료합니다. 현장·온라인 참여자의 출석도 확인합니다. B 육각 뱃지는 기존 PNG를 재사용합니다. 회색 캡처 자리는 실제 화면을 받기 전까지 유지합니다.
 
-Step 3은 Claude의 위키 읽기·요약 실습과 ChatGPT의 Codex 원본 대조 실습으로 구분합니다. ChatGPT는 설치 없이 ChatGPT 앱 안의 Codex를 열어 실습 폴더의 원본 거래 내역(csv)과 보고서 초안을 대조합니다(12/6 결정). Claude의 위키 연결은 `../setup/index.html`의 별도 가이드북을 새 탭으로 열어 진행하며, 원래 참여자 탭으로 돌아오면 체크가 유지됩니다. ChatGPT 화면에는 Claude의 위키 연동 실습을 표시하지 않습니다. `practice/step3g-agents-md-snippet.txt`는 페이지에서 링크하지 않지만 파일은 남겨 둡니다.
+Step 3은 Claude의 위키 읽기·요약 실습과 ChatGPT의 Codex 원본 대조 실습으로 구분합니다. ChatGPT는 설치 없이 ChatGPT 앱 안의 Codex를 열어 실습 폴더의 원본 거래 내역(csv)과 보고서 초안을 대조합니다(12/6 결정). Claude의 위키 연결은 `../setup/index.html`의 별도 가이드북을 새 탭으로 열어 진행하며, 원래 참여자 탭으로 돌아오면 체크가 유지됩니다. ChatGPT 화면에는 Claude의 위키 연동 실습을 표시하지 않습니다.
 
 `assets/`에는 카페·공식 라이언·B 육각형 뱃지와 사용 글자를 남긴 Pretendard WOFF2가 있습니다. Pretendard 라이선스는 같은 폴더의 `Pretendard-LICENSE.txt`입니다. 카페는 기존 카페 화면의 카운터 영역을 SVG viewBox로 보여 주며 원본 PNG는 보존합니다.
 

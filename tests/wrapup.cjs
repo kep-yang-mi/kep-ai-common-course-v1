@@ -32,7 +32,11 @@ for(const tool of ['Claude','ChatGPT']){
  await page.setViewportSize({width:320,height:640});check(tool+' 320 no overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.setViewportSize({width:1440,height:900});await page.locator('.keyword details summary').first().click();
 }
-check('all 11 image slots present in source',fs.readFileSync(path.join(root,'wrapup/content.js'),'utf8').match(/IMG-[PSM][1-4]/g).filter((v,i,a)=>a.indexOf(v)===i).length===11);
+// 12/6 (lead 13:43 '수퍼파워 지워주세요'): the three Superpowers/plugin slots (S2, S4, M2) are gone and ChatGPT's MCP card shows the Codex comparison (C1).
+{const src=fs.readFileSync(path.join(root,'wrapup/content.js'),'utf8');global.window={};eval(src);const c=window.WrapupContent,keys=Object.keys(c.images).sort();
+check('image slots after the Superpowers removal',keys.join()==='IMG-C1,IMG-M1,IMG-M3,IMG-M4,IMG-P1,IMG-P2,IMG-P3,IMG-S1,IMG-S3');
+const used=JSON.stringify(c.cards).match(/IMG-[A-Z]\d/g);check('every referenced image exists',used.every(k=>k in c.images));
+check('every image file exists',keys.every(k=>fs.existsSync(path.join(root,'assets/wrapup',c.images[k].src))));}
 check('no external requests',requests.length===0);check('no runtime errors',errors.length===0);
 const metrics=await page.evaluate(()=>({height:document.documentElement.scrollHeight,viewport:innerHeight,scrolls:(document.documentElement.scrollHeight-innerHeight)/innerHeight}));
 const poster=await browser.newPage({viewport:{width:1440,height:810}});await poster.goto(origin+'/assets/wrapup/three-keywords.svg');await poster.evaluate(()=>document.fonts.ready);await poster.screenshot({path:path.join(out,'three-keywords.png')});await poster.close();
