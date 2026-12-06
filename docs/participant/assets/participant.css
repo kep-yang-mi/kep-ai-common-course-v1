@@ -164,5 +164,8 @@ body[data-view=hub] .stepper{display:none}
 .setup-inline{margin:8px 0 0;font-size:15px}
 
 /* lead captures 12/6: small UI text stays at 1:1 (scroll sideways if needed); a pair stacks under a wide 1:1 capture */
-.capture-natural .capture-zoom{overflow-x:auto}.capture-natural .capture-real{max-width:none;max-height:none;margin-inline:0}.capture-pair.stack{grid-template-columns:1fr}
-.capture-min .capture-zoom{overflow-x:auto}.capture-min .capture-real{max-width:none;max-height:none;margin-inline:0;width:max(min(100%,calc(var(--w)*1px)),calc(var(--w)*var(--s)*1px));height:auto}
+.capture-pair.stack{grid-template-columns:1fr}
+
+/* PM 12/6: wide screens fit the column (whole image, no sideways scroll); narrow screens keep a minimum scale with sideways scroll */
+.capture-min .capture-real,.capture-natural .capture-real{max-height:none}
+@media(max-width:780px){.capture-natural .capture-zoom{overflow-x:auto}.capture-natural .capture-real{max-width:none;max-height:none;margin-inline:0}.capture-min .capture-zoom{overflow-x:auto}.capture-min .capture-real{max-width:none;max-height:none;margin-inline:0;width:max(min(100%,calc(var(--w)*1px)),calc(var(--w)*var(--s)*1px));height:auto}}
