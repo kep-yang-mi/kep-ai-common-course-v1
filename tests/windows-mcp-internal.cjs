@@ -7,7 +7,7 @@ const guide=load('setup/index.html','guide-data'),course=load('participant/index
 // QA3 2b·2c (12/6): the notice points to the 아지트 공지 only; W1 lists file location, read-only line, tray quit and the three-step check.
 const notice="Windows는 사내에 배포된 MCP 안내로 설치해요. 안내 위치는 아지트 공지에서 확인하세요. 설치가 막히면 우회하지 말고 진행자에게 알려 주세요.";
 // 12/4 lead wash reworded the participant page notice; the setup guide keeps the sentence above.
-const participantNotice="Windows는 두 단계예요. ① Claude 데스크톱 앱 설치는 준비 단계에서 끝내요. ② 위키 연결(사내 MCP)은 아지트 공지의 사내 안내로 설치한 뒤, 사전 설치 가이드북 W1에서 설정 파일 위치·읽기 전용 설정·완전히 종료 후 다시 열기·연결 확인을 차례로 확인하세요.";
+const participantNotice="Windows는 두 단계예요. ① Claude 데스크톱 앱 설치는 준비 단계에서 끝내요. ② 위키 연결(사내 MCP)은 아지트 공지의 안내대로 설치해요. 그다음 사전 설치 가이드북 W1에서 설정 파일 위치, 읽기 전용 설정, 앱 완전 종료 후 다시 열기, 연결 확인을 차례로 해요.";
 const sha=v=>crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
 // QA3 5a (12/6): connection is checked in three steps (server running, no write tools, read a training page); stop if write tools appear.
 const common={"after":"①·②가 맞으면 연결 준비가 끝난 거예요. ③은 참여자 페이지 Step 3에서 해요.","stop":"목록이 없거나 오류가 뜨면 멈추세요. 도구 목록에 페이지 만들기·수정·게시 같은 쓰기 도구가 보여도 아무것도 실행하지 말고 멈추세요. 설정 파일의 \"READ_ONLY_MODE\": \"true\" 줄을 확인하거나 진행자에게 알려 주세요.","wiki":"위키에서 \"클로드 활용법\" 페이지를 찾아 읽고, 오늘 처음 Claude를 쓰는 크루가 알아야 할 것 3가지로 요약해 줘. 읽은 페이지 제목도 알려 줘. 위키에는 아무것도 쓰지 마. 페이지를 만들거나 고치지 말고, 결과는 이 대화에만 써 줘."};

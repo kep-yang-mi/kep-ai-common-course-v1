@@ -34,14 +34,17 @@ block('Schedule B: every line, all four environments',async()=>{
     const lines=(await p.locator('.today-schedule li').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim());
     check('schedule lines in order '+os+tool,JSON.stringify(lines.map(l=>{const m=l.match(/^([0-9:~]+) ([^:]+)/);return m?m[1]+' '+m[2]:l;}))===JSON.stringify(want),lines);
     const all=await p.locator('.today-schedule').innerText();
-    check('schedule has submission and optional Step 3 '+os+tool,all.includes('핸즈온 제출물')&&all.includes('시간이 남으면 Step 3 더 배우기(선택)')&&all.includes('회의록 정리를 스킬에'));
+    check('schedule has submission and optional Step 3 '+os+tool,all.includes('회사 원칙은 지침에, 회의록 정리는 스킬에 저장하고 확인해요.')&&all.includes('Step 4 이어 하기, 제출. 시간이 남으면 Step 3 더 배우기(선택)')&&all.includes('확인 질문을 마친 뒤 Step 2 체크리스트 화면을 한 장 캡처하세요'));
     check('no old schedule wording '+os+tool,!/14:40|Step 4는 선택|시연/.test(all),all);
     await p.context().close();}
 });
 
-block('Ryan line in ChatGPT Step 3 (lead 12/6 12:04): transaction story, Claude unchanged',async()=>{
-  for(const[tool,line]of[['ChatGPT','거래 내역을 복사해 붙이다 보니, 정작 일을 시작하기도 전에 지쳤어요.'],['Claude','위키를 찾아 옮겨 붙이다 보니, 정작 일을 시작하기도 전에 지쳤어요.']]){const p=await page('?os=Mac&tool='+tool+'#step3/prepare/0');
-    check('Ryan situation '+tool,(await p.locator('.frame-situation').innerText())===line);if(tool==='ChatGPT')check('no wiki in ChatGPT Ryan story',!(await p.locator('.frame-situation').innerText()).includes('위키')); /* .frame-story (speech line) removed 12/6 18:39; the situation paragraph is what remains */await p.context().close();}
+// Lead 12/6 18:44 (no metaphors on the web) + 19:10 final copy: the Step situation paragraphs are removed except Step 4's plain line; Step 3 has none in either tool.
+block('Step situation paragraphs: only Step 4, no metaphor, no Ryan line',async()=>{
+  for(const tool of['ChatGPT','Claude']){for(const id of['prepare','step1','step2','step3','finish']){const p=await page('?os=Mac&tool='+tool+'#'+id+'/prepare/0');await p.waitForSelector('.frame');
+      check('no situation paragraph '+tool+' '+id,await p.locator('.frame-situation').count()===0);await p.context().close();}
+    const p=await page('?os=Mac&tool='+tool+'#step4/prepare/0');await p.waitForSelector('.frame');
+    check('Step 4 plain situation '+tool,(await p.locator('.frame-situation').innerText())==='공부 도우미 스킬을 하나 더 만들어 단계별로 맡겨요.');await p.context().close();}
 });
 
 block('A2 card progress: opened / in progress / done only with every screen check; skip and next never complete',async()=>{
@@ -57,7 +60,7 @@ block('A2 card progress: opened / in progress / done only with every screen chec
   // a multi-screen story: next through every screen without checks never completes it
   await p.evaluate(()=>{location.hash='step1/prepare/0';});await route('step1/prepare/0');for(let n=0;n<12&&(await p.evaluate(()=>document.querySelector('main').dataset.route)).startsWith('step1/');n++){await p.locator('#next').click();await p.waitForTimeout(60);}
   await hub();c=await card('step1');check('A2 next through a whole story is not done',c.progress!=='done');
-  check('A2 progress note kept',(await p.evaluate(()=>{location.hash='step1/prepare/0';return new Promise(r=>setTimeout(()=>r(document.querySelector('.confirm small')?.textContent||''),200));})).includes('제출에는 반영되지 않습니다'));
+  check('A2 progress note kept',(await p.evaluate(()=>{location.hash='step1/prepare/0';return new Promise(r=>setTimeout(()=>r(document.querySelector('.confirm small')?.textContent||''),200));})).includes('진도 확인용이에요'));
   await p.context().close();
   // v1 values (done after '다음' alone) are recomputed: shown as opened, never as done
   const q=await page('?os=Mac&tool=Claude#overview');await q.evaluate(()=>{localStorage.clear();localStorage.setItem('ai-course.story-hub.v1',JSON.stringify({done:['prepare','step1','step2'],last:'step3'}));});await q.reload();await q.waitForSelector('main[data-route]');
@@ -81,7 +84,7 @@ block('A3 skip link, back/forward environment, resume card',async()=>{
   await p.context().close();
   const q=await page('?os=Mac&tool=ChatGPT#step3/build/1');await q.evaluate(()=>{location.hash='overview';});await q.waitForFunction(()=>document.querySelector('main')?.dataset.route==='overview');
   const c=q.locator('.card[data-story="step3"]');check('A3 resume card is step3',(await c.getAttribute('data-state'))==='current'&&(await c.innerText()).includes('이어서'));check('A3 resume card opens the last viewed screen',(await c.getAttribute('href'))==='#step3/build/1');
-  await c.click();await q.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step3/build/1');check('A3 resume lands there',(await q.locator('main h1').innerText())==='원본에서 다시 계산·대조 부탁');
+  await c.click();await q.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step3/build/1');check('A3 resume lands there',(await q.locator('main h1').innerText())==='원본에서 다시 계산해 대조하기');
   await q.context().close();
 });
 
@@ -133,7 +136,9 @@ block('A7 text contrast ≥4.5 and one spelling for Claude 데스크톱 / GPT-6.
       const low=await lowContrast(p);check('A7 contrast '+os+tool+w+' '+r+' '+JSON.stringify(low),Object.keys(low).length===0);}
     await p.context().close();}
   const src=fs.readFileSync(path.join(root,'participant/index.html'),'utf8');check('A7 Claude 데스크톱 only',!src.includes('Claude Desktop')&&src.includes('Claude 데스크톱'));check('A7 example model matches the recommended one',!src.includes('GPT-6.1')&&src.includes('GPT-6.2 Sol · Medium)을 눌러'));
-  check('A7 meeting skill English list name is explained',src.includes('meeting-minutes처럼 영어 이름으로 보일 수 있어요'));
+  check('A7 meeting skill English list name is explained',src.includes('스킬 목록에 `회의록 정리(meeting-notes)`가 켜져 있어요.'));
+  // B안 (lead 17:01): the name the criterion promises is the one the creation request asks for, and the upload sample uses it too.
+  check('A7 creation request sets meeting-notes; upload sample matches',src.includes('영어 이름은 meeting-notes로 해 줘.')&&src.includes('name: meeting-notes')&&!src.includes('meeting-minutes')&&!src.includes('course-ai-rules'));
 });
 
 block('A8 ChatGPT wording: Step 2 next-step note and finish summary item 4',async()=>{
@@ -147,8 +152,8 @@ block('A9 Step 2 preparation links to the full principles; finish shows both att
   for(const tool of ['Claude','ChatGPT']){const p=await page('?os=Mac&tool='+tool+'#step2/prepare/0');const a=p.locator('main a[href="#step2/build/2"]');
     check('A9 '+tool+' link to the principles screen',await a.count()===1);check('A9 '+tool+' no "아래에서 rules.md" wording',!(await p.locator('main').innerText()).includes('아래에서'));
     await a.click();await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step2/build/2');check('A9 '+tool+' lands on the rules.md copy box',(await p.locator('.copybox').first().innerText()).includes('rules.md'));
-    await p.evaluate(()=>{location.hash='finish/prepare/0';});await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='finish/prepare/0');const c=await p.locator('.frame-completion').innerText();
-    check('A9 '+tool+' first notice lists 현장·온라인 and 녹화 together',c.includes('현장·온라인 수강: 수업에 출석하고')&&c.includes('녹화 수강: 출석 대신'));await p.context().close();}
+    await p.evaluate(()=>{location.hash='finish/prepare/0';});await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='finish/prepare/0');const c=await p.locator('main').innerText(); /* copywash 12/6: frame completion line (268) dropped because the first screen body (1029) says the same — once per screen */
+    check('A9 '+tool+' first screen lists 현장·온라인 and 녹화 together, once',c.includes('현장·온라인 수강은 출석도 확인해요')&&c.includes('녹화 수강은 제출 내역으로 확인해요')&&c.split('수료와 배지 발급 기준은 같아요').length===2&&await p.locator('.frame-completion').count()===0);await p.context().close();}
 });
 
 block('A10 released wrapup links back to the participant page',async()=>{
@@ -160,7 +165,7 @@ block('A10 released wrapup links back to the participant page',async()=>{
 block('B1–B4 practice questions and answers (lead 12/6 12:30, Planner wording)',async()=>{
   const src=fs.readFileSync(path.join(root,'participant/index.html'),'utf8'),file=n=>fs.readFileSync(path.join(root,'participant/practice',n),'utf8');
   check('B1 asks about the workshop item, not cell 4',src.includes('팀 워크숍 장소 안건의 담당·기한은 메모 어디에 근거가 있어?')&&!src.includes('4번 칸'));
-  const q4='아래 고객 문의 목록을 결제·로그인 두 유형으로 나눠 요약하고, 유형마다 건수를 적어 줘. 비밀번호 재설정은 로그인으로 봐 줘.';check('B2 request states the rule (file)',file('step2-check-prompts.txt').includes(q4));check('B2 scoring unchanged',src.includes('결제 2건, 로그인 2건으로 나눕니다'));
+  const q4='아래 고객 문의 목록을 결제·로그인 두 유형으로 나눠 요약하고, 유형마다 건수를 적어 줘. 비밀번호 재설정은 로그인으로 봐 줘.';check('B2 request states the rule (file)',file('step2-check-prompts.txt').includes(q4));check('B2 scoring unchanged',src.includes('결제 2건과 로그인 2건으로 나눴어요'));
   check('B3 success = cancelled row and source check',src.includes('취소 건(T05)을 빼고 329,000원(완료 9건) 기준으로 쓰거나')&&!src.includes('읽는 사람, 목적, 취소 건 처리 기준을 먼저 물으면'));
   const quiz=file('step4-fixed-quiz.txt'),text=file('step4-public-text-sample.txt');
   check('B4 source keeps only the issuing place',text.includes('수료증은 마이페이지에서 발급합니다.')&&!/영업일/.test(text+src));

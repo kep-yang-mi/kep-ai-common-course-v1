@@ -12,7 +12,7 @@ const root=path.resolve(__dirname,'../docs');const course=JSON.parse(fs.readFile
    for(const id of ['prepare','step1','step2','step3','step4','finish']){
     const st=course.steps.find(x=>x.id===id),first=['prepare','overview','build','verify','wrap'].find(k=>(st.sections[k]||[]).length);
     await go(id+'/'+first+'/0');const top=await p.locator('.frame-top').innerText();
-    check(tool+' '+id+' top frame: outcome, order, keep',top.includes('이 Step을 마치면')&&top.includes('이 Step의 순서')&&top.includes('이것만은 알아 두세요'));
+    check(tool+' '+id+' top frame: order, keep; no outcome list (lead 19:10)',!top.includes('이 Step을 마치면')&&top.includes('순서')&&top.includes('알아 두기'));
     // Lead 12/6 18:39: Ryan's speech lines are removed from the page (top and bottom frames); his picture and the situation paragraph stay.
     check(tool+' '+id+' no Ryan speech line',await p.locator('.frame-thought,.frame-story').count()===0&&!(await p.locator('main').innerText()).includes('라이언 “'));
     const before=await p.locator('.frame-top').evaluate(e=>e.compareDocumentPosition(document.querySelector('main .screen-heading'))&Node.DOCUMENT_POSITION_FOLLOWING);check(id+' frame before the first screen title',!!before);
@@ -33,7 +33,7 @@ const root=path.resolve(__dirname,'../docs');const course=JSON.parse(fs.readFile
   }
   {const q=await b.newPage({viewport:{width:1100,height:900}});await q.goto(o+'?os=Mac&tool=Claude#step1/wrap/0');await q.waitForSelector('#quiz-step1');await q.locator('#quiz-step1 .quiz-spot[data-correct]').click();const ws=await q.locator('#quiz-step1 .quiz-pair img').evaluateAll(a=>a.map(i=>Math.round(i.getBoundingClientRect().width)));check('1100: A and B stack at full width',ws.length===2&&ws.every(w=>w>=500),ws);await q.close();}
   const p=await b.newPage({viewport:{width:390,height:844}});await p.goto(o+'?os=Windows&tool=Claude#step2/prepare/0');await p.waitForSelector('main h1');
-  check('390 shows the story-list link',await p.locator('.phase-row .list-link').isVisible()&&(await p.locator('.phase-row .list-link').innerText()).includes('이야기 목록'));
+  check('390 shows the story-list link',await p.locator('.phase-row .list-link').isVisible()&&(await p.locator('.phase-row .list-link').innerText()).includes('실습 단계 목록'));
   await p.goto(o+'?os=Windows&tool=Claude#overview');await p.waitForSelector('.hub .cards');
   // Lead 12/6 18:03: the left menu shows step names only, in the original order (준비, 01~04, 끝); optional status lives in Step 3 itself, the hub card and the plan legend.
   {const q=await b.newPage({viewport:{width:1280,height:900}});await q.goto(o+'?os=Mac&tool=Claude#step2/prepare/0');await q.waitForFunction(()=>document.querySelector('main')?.dataset.route==='step2/prepare/0');const nums=await q.locator('.pane-toc .toc-num').allInnerTexts(),titles=await q.locator('.pane-toc .toc-title').allInnerTexts();check('menu original order, no tags',JSON.stringify(nums)===JSON.stringify(['준비','01','02','03','04','끝'])&&await q.locator('.pane-toc .toc-tag').count()===0&&titles.every(t=>!/필수|권장|선택|제출/.test(t)),{nums,titles});
@@ -45,7 +45,7 @@ const root=path.resolve(__dirname,'../docs');const course=JSON.parse(fs.readFile
    check('Step 3 opening offers skip to Step 4',await q.locator('main a[href="#step4/prepare/0"]').filter({hasText:'건너뛰고 Step 4로'}).count()===1&&(await q.locator('main').innerText()).includes('더 배우기'));
    await q.close();}
   // Lead 12/6 18:00: the page footer is removed. Progress ≠ submission stays on every screen check and on the finish screen.
-  {const src=fs.readFileSync(path.join(__dirname,'../docs/participant/index.html'),'utf8')+fs.readFileSync(path.join(__dirname,'../docs/participant/assets/participant.js'),'utf8');check('footer removed, progress-is-not-submission kept',await p.locator('.site-footer').count()===0&&src.includes('진도 확인용입니다. 제출에는 반영되지 않습니다.')&&src.includes('이 페이지의 진도 체크는 제출로 기록되지 않아요.'));}
+  {const src=fs.readFileSync(path.join(__dirname,'../docs/participant/index.html'),'utf8')+fs.readFileSync(path.join(__dirname,'../docs/participant/assets/participant.js'),'utf8');check('footer removed, progress-is-not-submission kept',await p.locator('.site-footer').count()===0&&src.includes('<small>진도 확인용이에요.</small>')&&src.includes('이 페이지의 진도 체크는 제출로 기록되지 않아요.'));}
   check('Step 3 card text',(await p.locator('.card[data-story=step3] .description').innerText())==='원본 자료를 연결해 읽고 맞는지 확인해요. 더 배우기예요.');
   // 12/6 18:03~04 (lead): optional status is not shown in order or tags — no hub card tags, original card order; Step 3 says it in its own opening and the plan legend.
   check('hub cards have no tags',await p.locator('.card[data-story] .tag').count()===0);
@@ -57,7 +57,8 @@ const root=path.resolve(__dirname,'../docs');const course=JSON.parse(fs.readFile
   {await p.setViewportSize({width:390,height:844});await p.locator('.about-fold summary').click();const o390=await p.evaluate(()=>({page:document.documentElement.scrollWidth<=innerWidth,cards:getComputedStyle(document.querySelector('.about-table tbody tr')).display==='block',label:getComputedStyle(document.querySelector('.about-table td'),'::before').content}));check('390: tool table becomes cards with tool labels, no page overflow',o390.page&&o390.cards&&o390.label.includes('Claude'),o390);await p.setViewportSize({width:1280,height:900});}
   check('no clock character in the page font path',!(await p.content()).includes('⏱'));
   // 12/6 16:39 (lead): the hands-on submission is the Step 2 screen for everyone, so the leading "설치를 못 했다면" clause is dropped.
-  check('schedule starts with the 15:00 capture line',(await p.locator('.today-schedule .frame-notice').innerText()).startsWith('「15:00에 Step 2 화면부터 캡처하세요.」'));
+  check('15:00 notice renders bold, no raw asterisks',(await p.locator('.today-schedule .frame-notice strong').innerText())==='Step 2 체크리스트 화면을 한 장 캡처하세요.'&&!(await p.locator('.today-schedule .frame-notice').innerText()).includes('**'));
+  check('schedule starts with the 15:00 capture line',(await p.locator('.today-schedule .frame-notice').innerText()).startsWith('15:00 개별 실습 시간에 Step 2 체크리스트 화면을 한 장 캡처하세요.'));
   check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,errors}));
  }finally{await b.close();server.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

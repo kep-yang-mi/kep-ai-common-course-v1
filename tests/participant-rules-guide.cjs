@@ -3,14 +3,14 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../docs');let server,browser,checks=0;const errors=[];
 const check=(name,v)=>{assert.ok(v,name);checks++;};
-const expected='---\nname: meeting-minutes\ndescription: 회의 메모를 받으면 핵심 안건을 안건 / 결정 / 담당·기한 표로 정리하고, 메모에 없는 내용은 “확인 필요”로 표시한다.\n---';
+const expected='---\nname: meeting-notes\ndescription: 회의 메모를 받으면 핵심 안건을 안건 / 결정 / 담당·기한 표로 정리하고, 메모에 없는 내용은 “확인 필요”로 표시한다.\n---';
 (async()=>{
  server=http.createServer((req,res)=>{try{let p=new URL(req.url,'http://local').pathname;if(p.endsWith('/'))p+='index.html';res.setHeader('Content-Type',p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.css')?'text/css':p.endsWith('.js')?'text/javascript':p.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(fs.readFileSync(path.join(root,p)));}catch{res.statusCode=404;res.end();}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({channel:'chrome',headless:true});
  for(const width of [1366,390,320])for(const os of ['Mac','Windows'])for(const tool of ['Claude','ChatGPT']){
   const p=await browser.newPage({viewport:{width,height:900}});p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{window.__copies=[];Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>__copies.push(s)}});});
   await p.goto('http://127.0.0.1:'+server.address().port+'/participant/?os='+os+'&tool='+tool+'#step2/verify/5');
-  const upload=p.locator('.lesson-fold').filter({hasText:'스킬을 파일로 올려 보기'});
+  const upload=p.locator('.lesson-fold').filter({hasText:'스킬을 파일로 올리기'});
   check('upload fold only in Claude '+width+os+tool,await upload.count()===(tool==='Claude'?1:0));
   if(tool==='Claude'){
    check('upload starts folded '+width+os,!await upload.locator('pre').isVisible());await upload.locator('summary').focus();await p.keyboard.press('Enter');

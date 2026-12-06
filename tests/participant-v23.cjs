@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),http=require('http'),assert=require(
 const docs=path.resolve(__dirname,'../docs'),source=fs.readFileSync(path.join(docs,'participant/index.html'),'utf8'),course=JSON.parse(source.match(/<script id="course-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
 const out=process.env.V23_EVIDENCE||fs.mkdtempSync(path.join(require('os').tmpdir(),'participant-v23-'));fs.mkdirSync(out,{recursive:true});let checks=0;const errors=[],external=[],rows=[];
 const check=(name,ok)=>{assert.ok(ok,name);checks++;};
-function protectedPayloads(x,p='',r={}){if(Array.isArray(x))x.forEach((v,i)=>protectedPayloads(v,p+'/'+i,r));else if(x&&typeof x==='object')for(const[k,v]of Object.entries(x)){const key=p+'/'+k;if(k==='content'||k==='text'&&/\/(?:copy|copies)\//.test(key))r[key]=v;else protectedPayloads(v,key,r);}return r;}
+function protectedPayloads(x,p='',r={}){if(Array.isArray(x))x.forEach((v,i)=>protectedPayloads(v,p+'/'+i,r));else if(x&&typeof x==='object')for(const[k,v]of Object.entries(x)){const key=p+'/'+k;if(k==='content'||k==='text'&&/\/(?:copy|copies)\//.test(key)){if(v&&typeof v==='object')for(const[tool,tv]of Object.entries(v))r[key+'/'+tool]=tv;else r[key]=v;}else protectedPayloads(v,key,r);}return r;}
 const protectedMap=protectedPayloads(course),hash=crypto.createHash('sha256').update(Object.keys(protectedMap).sort().map(k=>k+'\0'+protectedMap[k]).join('\n')).digest('hex');
 // Baseline 22f1097 had55 protected payloads. Approved: Q4 and skill check added;
 // the question file changes its count and appends Q4; checklist route moves to index5.
@@ -15,7 +15,9 @@ const protectedMap=protectedPayloads(course),hash=crypto.createHash('sha256').up
 // 12/6 06:17: + two interview copies under 마무리 '내일 하나만' (frame.finish.keep[0][3]) → 56.
 // 12/6 QA2 B (lead 12:30, Planner wording): Q4 request names its two types (2 payloads), Step 4 public text drops the 2~3-business-day line (4)
 // and quiz Q4 asks where the certificate is issued, sample answer 4-① (3). Exactly these 9 payloads changed; 40b3d5e2… was the hash before.
-check('55 protected payloads match the approved meeting-skill revision',Object.keys(protectedMap).length===55&&hash==='28321739562fd7fdb9e7f2c6c5c2f54211e3c574855542eda2c52441b23d7ba4'/* D8 12/6: rules.md heading '회사 AI 활용 원칙' */);
+// B안 (lead 12/6 17:01): the meeting creation request adds the English name meeting-notes and 'no questions back'; the skill check copy is per tool
+// (Claude names meeting-notes, ChatGPT text unchanged), so it counts as two payloads: 55 -> 56. Nothing else changed (checked against main bb401e5).
+check('56 protected payloads match the approved meeting-skill revision',Object.keys(protectedMap).length===56&&hash==='93572a008a4ac8323d349a64730fc9f75a281b9221981462b69f386bb42926d7');
 check('pending presenter example is not invented',!course.steps[3].sectionsByTool.ChatGPT.build.some(b=>b.ifDifferentExtra));
 check('pending alternative handson result is not asserted',course.steps[5].sections.verify[0].alternativeResult==='');
 (async()=>{const server=http.createServer((req,res)=>{try{let n=new URL(req.url,'http://local').pathname;if(n.endsWith('/'))n+='index.html';const f=path.join(docs,n);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.txt':'text/plain; charset=utf-8','.woff2':'font/woff2'})[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));}catch{res.statusCode=404;res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,b=await chromium.launch({channel:'chrome',headless:true});
@@ -24,7 +26,7 @@ try{for(const width of [1366,390,320])for(const tool of ['Claude','ChatGPT']){
  await p.goto(origin+'/participant/?os=Mac&tool='+tool+'#overview');const go=async r=>{await p.evaluate(r=>CourseTutorial.go(r),r);await p.waitForFunction(r=>document.querySelector('main').dataset.route===r,r);};
  const tag=width+' '+tool;
  // 12/5 first screen: story title is the h1; the practice guide heading follows the cards.
- check(tag+' concise hero',await p.locator('h1').innerText()==='뉴비 라이언의 입사 이야기'&&(await p.locator('.hub-info h2').first().innerText())==='AI 공통과정 실습 안내');
+ check(tag+' concise hero',await p.locator('h1').innerText()==='AI에게 일 맡기는 실습'&&(await p.locator('.hub-info h2').first().innerText())==='AI 공통과정 실습 안내');
  check(tag+' header has no progress action',await p.locator('header [data-personal]').count()===0);
  check(tag+' overview retains progress in one-line operations',await p.locator('.hero-ops [data-personal=progress]').count()===1);
  check(tag+' primary starts before diagnostic',await p.locator('#start-practice').getAttribute('href')==='#prepare/prepare/0');
@@ -40,7 +42,7 @@ try{for(const width of [1366,390,320])for(const tool of ['Claude','ChatGPT']){
   if(labels.length){const chip=p.locator('.screen-heading .mode-chip').first();await chip.locator('summary').press('Enter');check(tag+' mode explanation keyboard '+route,await chip.locator('p').isVisible());await chip.locator('summary').press('Enter');}rows.push({width,tool,route});
  }
  await go('step2/build/2');check(tag+' task-result-recovery order',await p.evaluate(()=>{const ns=['.screen-instruction','main .copybox[data-act]','.criterion','.difference'].map(s=>document.querySelector(s));return ns.every(Boolean)&&ns.slice(1).every((n,i)=>!!(ns[i].compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING));}));
- check(tag+' success and recovery labels',await p.locator('.criterion>b').innerText()==='이것을 알아두세요'&&(await p.locator('.difference b').first().innerText()).startsWith('※ 막히면')&&await p.locator('.copybox.hero [data-copy].primary').count()>=1);
+ check(tag+' success and recovery labels',await p.locator('.criterion>b').innerText()==='알아 두기'&&(await p.locator('.difference b').first().innerText()).startsWith('※ 막히면')&&await p.locator('.copybox.hero [data-copy].primary').count()>=1);
  await go('step2/overview/0');const fold=p.locator('.lesson-fold').filter({has:p.locator('summary', {hasText:'판단 기준 표 보기'})});check(tag+' judgement table initially folded',await fold.count()===1&&!await fold.locator('table').isVisible());await fold.locator('summary').click();check(tag+' judgement table opens',await fold.locator('table').isVisible());
  // #48 (12/6): question 1 hands off to the meeting-skill check (verify/4); 17:16 ②: that screen then hands off to the checklist.
  await go('step2/verify/0');await p.locator('.next-step a').click();await p.waitForFunction(()=>location.hash==='#step2/verify/4'&&document.querySelector('main').dataset.route==='step2/verify/4');check(tag+' skill-check shortcut preserves environment',await p.locator('#tool').inputValue()===tool);
