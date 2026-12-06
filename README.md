@@ -3,7 +3,7 @@
 **90분 동안 크루가 회사 AI 원칙을 자기 AI 도구에 넣고, AI에게 무엇을 어떻게 전달하고 무엇을 어떻게 연결할지 직접 해 보는 과정입니다.**
 주관은 경영지원실 AXS TF이고, 이 저장소는 과정 자료(참여자 가이드·설치 가이드·발표 장표·랩업·CEO 보고)의 정본입니다. 위에는 과정 소개를, 맨 아래에는 작업자용 안내를 두었습니다.
 
-> 기준일: 2026-12-04 · 근거: CEO 보고(2026-12-03, `docs/ceo-report/`), CEO 보고 기획안(`plan/ceo-plan.md`), 2026-12-04 결정
+> 기준일: 2026-12-04 · 근거: CEO 보고(2026-12-03, 12/6부터 공개 사이트에서 뺌), CEO 보고 기획안(`plan/ceo-plan.md`), 2026-12-04 결정
 
 ---
 
@@ -155,7 +155,7 @@ flowchart TD
 | 구분 | 내용 |
 |---|---|
 | **정해진 것** | 일정 2회차(12/10·12/17, 14:00~15:30)와 90분 구성 · 5개 원칙 · 진단 퀴즈 대신 진단 프롬프트(14:09, 5분) · 과정 줄기 "무엇을 어떻게 전달하고 무엇을 어떻게 연결할 것인가" · 위키는 읽기·요약만, 읽기 전용 설정 · 스킬은 두 도구 모두 AI에게 만들어 달라고 해서 저장(이름 `회사 AI 원칙`, 파일 올리기는 안내하지 않음) · 수료 기준(출석 + 핸즈온 결과 + 미션 1개, 녹화 수강은 출석 제외, 설치가 막히면 Step 2 체크리스트 화면도 핸즈온 결과로 인정) · 미션 제출 기한 12/30(수) · 녹화본 12/18(금)까지 게재 · 신청 마감 12/8(화) 23:59 · 포인트 제도 없음 |
-| **준비됨** | 진단 프롬프트·위키 읽기 전용 반영본, 참여자 가이드(`docs/participant/`), 설치 가이드(`docs/setup/`), 발표 장표(`docs/deck/`), 랩업(`docs/wrapup/`, 공개 스위치 꺼 둠), CEO 보고와 부록(`docs/ceo-report/`), 가상 실습 자료 13개(`docs/participant/practice/`) |
+| **준비됨** | 진단 프롬프트·위키 읽기 전용 반영본, 참여자 가이드(`docs/participant/`), 설치 가이드(`docs/setup/`), 발표 장표(`docs/deck/`), 랩업(`docs/wrapup/`, 공개 스위치 꺼 둠), 가상 실습 자료 13개(`docs/participant/practice/`) |
 | **진행 중** | 실제 화면 캡처 촬영·가림 처리(촬영 전까지 회색 캡처 자리 유지) · 리허설로 실제 소요 시간 확인 |
 | **정할 것** | 아래 9번 |
 
@@ -193,7 +193,8 @@ flowchart TD
 2. **[설치 가이드](https://kep-yang-mi.github.io/kep-ai-common-course-v1/setup/)**: 위키 연결(Claude)·Codex 설치(ChatGPT). 참여자 가이드 Step 3에서 새 탭으로 엽니다.
 3. **[발표 장표](https://kep-yang-mi.github.io/kep-ai-common-course-v1/deck/)**: 교육 30분과 핸즈온 진행용.
 4. **[랩업](https://kep-yang-mi.github.io/kep-ai-common-course-v1/wrapup/)**: 12/10(목) 15:30 공개. 그 전에는 준비 화면만 보입니다.
-5. **[CEO 보고](https://kep-yang-mi.github.io/kep-ai-common-course-v1/ceo-report/ceo-report.html)**: 부록 "이후 교육 과정 주제 제안"으로 이어집니다.
+
+CEO 보고 페이지는 12/6 결정으로 공개 사이트와 이 저장소에서 뺐습니다(저장소 밖에 보관).
 
 **운영·참고:** [CEO 보고 기획안](plan/ceo-plan.md) · [과정 안내 공지](notice/notice.md) · [수정 제안(PR) 목록](https://github.com/kep-yang-mi/kep-ai-common-course-v1/pulls) · 이전 과정(0.1) 기록: [kep-ai-common-course](https://github.com/kep-yang-mi/kep-ai-common-course)
 
@@ -214,7 +215,6 @@ docs/                    공개 주소로 열리는 파일 (GitHub Pages)
   deck/                    발표 장표 (서드파티 라이선스 포함)
   wrapup/                  랩업 (content.js 문구, wrapup.js·wrapup.css, assets/ 글꼴·라이선스)
   assets/                  공용 자산: wrapup-release.js(랩업 공개 스위치), wrapup/ 이미지
-  ceo-report/              CEO 보고 ceo-report.html·부록 ceo-next-topics.html
   .nojekyll                GitHub Pages의 Jekyll 변환 끄기
 plan/ceo-plan.md         CEO 보고 기획안 (보고 페이지의 내용 정본)
 notice/                  과정 안내 공지 notice.md, 1차 공지 원문
