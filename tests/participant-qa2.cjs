@@ -119,11 +119,11 @@ block('A7 text contrast ≥4.5 and one spelling for Claude 데스크톱 / GPT-6.
       const low=await lowContrast(p);check('A7 contrast '+os+tool+w+' '+r+' '+JSON.stringify(low),Object.keys(low).length===0);}
     await p.context().close();}
   const src=fs.readFileSync(path.join(root,'participant/index.html'),'utf8');check('A7 Claude 데스크톱 only',!src.includes('Claude Desktop')&&src.includes('Claude 데스크톱'));check('A7 example model matches the recommended one',!src.includes('GPT-6.1')&&src.includes('GPT-6.2 Sol · Medium)을 눌러'));
-  check('A7 company-ai-principles is explained where it appears',src.includes('실습에서 만든 회사 AI 원칙은 앱에 company-ai-principles로 보여요'));
+  check('A7 meeting skill English list name is explained',src.includes('meeting-minutes처럼 영어 이름으로 보일 수 있어요'));
 });
 
 block('A8 ChatGPT wording: Step 2 next-step note and finish summary item 4',async()=>{
-  for(const[tool,hand,one]of[['ChatGPT','14:40에 Codex 원본 대조 실습이 시작되면','파일 수정은 거절.'],['Claude','14:40에 설치 실습이 시작되면','위키 권한은 읽기만.']]){const p=await page('?os=Mac&tool='+tool+'#step2/verify/0');
+  for(const[tool,hand,one]of[['ChatGPT','14:40에 Codex 원본 대조 실습이 시작되면','파일 수정은 거절.'],['Claude','14:40에 설치 실습이 시작되면','위키 권한은 읽기만.']]){const p=await page('?os=Mac&tool='+tool+'#step2/verify/4');
     const t=await p.locator('.next-step').innerText();check('A8 handoff '+tool,t.includes(hand));if(tool==='ChatGPT')check('A8 ChatGPT has no 설치 실습',!t.includes('설치 실습'));
     await p.evaluate(()=>{location.hash='finish/wrap/0';});await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='finish/wrap/0');const o=await p.locator('.one-page').innerText();check('A8 one-page item 4 '+tool,o.includes(one));if(tool==='ChatGPT')check('A8 ChatGPT one-page has no wiki',!o.includes('위키'));await p.context().close();}
 });
