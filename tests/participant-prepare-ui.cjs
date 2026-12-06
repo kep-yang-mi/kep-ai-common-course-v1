@@ -50,7 +50,7 @@ const check=(name,v)=>{assert.ok(v,name);checks++;};
   // 12/6: at 1024px and wider the contents column lists the phases instead of the phase bar.
   check(tag+' desktop contents column lists phases',await p.locator('.toc-phases a').first().isVisible()&&!(await p.locator('.phase-nav').isVisible()));
   // menu chips never inside copy boxes
-  if(tool==='Claude'){await go('step2/build/1');check(tag+' Step 2 menu path chips',await p.locator('.screen-instruction .menu-chip').count()>=3&&(await p.locator('.screen-instruction').innerText()).includes('프로젝트 설정 › 메모리 › 프로젝트 지침'));}
+  if(tool==='Claude'){await go('step2/build/1');/* lead 12/6 10:29: Claude opens instructions from 「지침」 「추가」 on the project screen (no menu path) */check(tag+' Step 2 instruction entry',(await p.locator('.screen-instruction').innerText()).includes('공통과정 프로젝트 화면 오른쪽의 「지침」 옆 「추가」를 누르세요.')&&!(await p.locator('main').innerText()).includes('메모리 › 프로젝트 지침'));}
   for(const route of ['step2/build/2','step2/build/4']){await go(route);check(tag+' no chips inside copy boxes '+route,await p.locator('.copybox .menu-chip,pre .menu-chip').count()===0);}
   // files used by this Step (lead 17:00) and per-file descriptions (lead 17:30)
   await go('step1/prepare/0');check(tag+' Step 1 files row',(await p.locator('.step-files').innerText()).includes('step1-meeting-memo.txt'));
