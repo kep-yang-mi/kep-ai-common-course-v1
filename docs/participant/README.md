@@ -14,7 +14,7 @@ Step 3은 Claude의 위키 읽기·요약 실습과 ChatGPT의 Codex 원본 대�
 
 `assets/`에는 카페·공식 라이언·B 육각형 뱃지와 사용 글자를 남긴 Pretendard WOFF2가 있습니다. Pretendard 라이선스는 같은 폴더의 `Pretendard-LICENSE.txt`입니다. 카페는 기존 카페 화면의 카운터 영역을 SVG viewBox로 보여 주며 원본 PNG는 보존합니다.
 
-도입 도면은 허브 과정 소개에서 「오늘 쓰는 도구」 위에 표시합니다. 도면 생성 프롬프트와 공식 라이언 합성 기준은 `design/house-plan.md`에 있습니다.
+집 도면은 장표에서만 씁니다. 참여자 페이지 허브에는 넣지 않습니다(12/6 결정). 도면 생성 프롬프트와 라이언 합성 기준은 `design/house-plan.md`에 있습니다.
 
 ## 검증
 
