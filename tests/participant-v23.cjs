@@ -24,7 +24,7 @@ try{for(const width of [1366,390,320])for(const tool of ['Claude','ChatGPT']){
  await p.goto(origin+'/participant/?os=Mac&tool='+tool+'#overview');const go=async r=>{await p.evaluate(r=>CourseTutorial.go(r),r);await p.waitForFunction(r=>document.querySelector('main').dataset.route===r,r);};
  const tag=width+' '+tool;
  // 12/5 first screen: story title is the h1; the practice guide heading follows the cards.
- check(tag+' concise hero',await p.locator('h1').innerText()==='뉴비 라이언의 입사 이야기'&&(await p.locator('.hub-info h2').first().innerText())==='AI 공통과정 실습 안내');
+ check(tag+' concise hero',await p.locator('h1').innerText()==='AI에게 일 맡기는 실습'&&(await p.locator('.hub-info h2').first().innerText())==='AI 공통과정 실습 안내');
  check(tag+' header has no progress action',await p.locator('header [data-personal]').count()===0);
  check(tag+' overview retains progress in one-line operations',await p.locator('.hero-ops [data-personal=progress]').count()===1);
  check(tag+' primary starts before diagnostic',await p.locator('#start-practice').getAttribute('href')==='#prepare/prepare/0');
@@ -40,7 +40,7 @@ try{for(const width of [1366,390,320])for(const tool of ['Claude','ChatGPT']){
   if(labels.length){const chip=p.locator('.screen-heading .mode-chip').first();await chip.locator('summary').press('Enter');check(tag+' mode explanation keyboard '+route,await chip.locator('p').isVisible());await chip.locator('summary').press('Enter');}rows.push({width,tool,route});
  }
  await go('step2/build/2');check(tag+' task-result-recovery order',await p.evaluate(()=>{const ns=['.screen-instruction','main .copybox[data-act]','.criterion','.difference'].map(s=>document.querySelector(s));return ns.every(Boolean)&&ns.slice(1).every((n,i)=>!!(ns[i].compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING));}));
- check(tag+' success and recovery labels',await p.locator('.criterion>b').innerText()==='이것을 알아두세요'&&(await p.locator('.difference b').first().innerText()).startsWith('※ 막히면')&&await p.locator('.copybox.hero [data-copy].primary').count()>=1);
+ check(tag+' success and recovery labels',await p.locator('.criterion>b').innerText()==='알아 두기'&&(await p.locator('.difference b').first().innerText()).startsWith('※ 막히면')&&await p.locator('.copybox.hero [data-copy].primary').count()>=1);
  await go('step2/overview/0');const fold=p.locator('.lesson-fold').filter({has:p.locator('summary', {hasText:'판단 기준 표 보기'})});check(tag+' judgement table initially folded',await fold.count()===1&&!await fold.locator('table').isVisible());await fold.locator('summary').click();check(tag+' judgement table opens',await fold.locator('table').isVisible());
  // #48 (12/6): question 1 hands off to the meeting-skill check (verify/4); 17:16 ②: that screen then hands off to the checklist.
  await go('step2/verify/0');await p.locator('.next-step a').click();await p.waitForFunction(()=>location.hash==='#step2/verify/4'&&document.querySelector('main').dataset.route==='step2/verify/4');check(tag+' skill-check shortcut preserves environment',await p.locator('#tool').inputValue()===tool);

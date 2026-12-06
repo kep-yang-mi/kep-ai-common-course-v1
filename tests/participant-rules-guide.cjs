@@ -10,7 +10,7 @@ const expected='---\nname: meeting-minutes\ndescription: 회의 메모를 받으
  for(const width of [1366,390,320])for(const os of ['Mac','Windows'])for(const tool of ['Claude','ChatGPT']){
   const p=await browser.newPage({viewport:{width,height:900}});p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{window.__copies=[];Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>__copies.push(s)}});});
   await p.goto('http://127.0.0.1:'+server.address().port+'/participant/?os='+os+'&tool='+tool+'#step2/verify/5');
-  const upload=p.locator('.lesson-fold').filter({hasText:'스킬을 파일로 올려 보기'});
+  const upload=p.locator('.lesson-fold').filter({hasText:'스킬을 파일로 올리기'});
   check('upload fold only in Claude '+width+os+tool,await upload.count()===(tool==='Claude'?1:0));
   if(tool==='Claude'){
    check('upload starts folded '+width+os,!await upload.locator('pre').isVisible());await upload.locator('summary').focus();await p.keyboard.press('Enter');
