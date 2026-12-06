@@ -110,6 +110,18 @@ block('A6 external addresses are named links; no internal capture codes on scree
     await p.context().close();}
 });
 
+// WCAG AA: every visible text run against its painted background is at least 4.5:1.
+const lowContrast=p=>p.evaluate(()=>{const lum=c=>{const [r,g,b]=c.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b}; const parse=s=>{const m=s.match(/[\d.]+/g)?.map(Number)||[0,0,0,0];return [m[0],m[1],m[2],m[3]??1]}; const bgOf=e=>{let stack=[];for(let x=e;x;x=x.parentElement){const c=parse(getComputedStyle(x).backgroundColor);if(c[3]>0)stack.push(c);if(c[3]>=1)break;}let base=[255,255,255];for(const c of stack.reverse())base=base.map((v,i)=>v*(1-c[3])+c[i]*c[3]);return base}; const out={};document.querySelectorAll('main *, header *, footer *, nav *, body > a').forEach(e=>{if(!e.offsetParent&&e.tagName!=='A')return;const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());if(!own)return;const st=getComputedStyle(e);if(st.visibility==='hidden'||+st.opacity===0)return;const fg=parse(st.color),bg=bgOf(e);const f=fg.slice(0,3).map((v,i)=>v*fg[3]+bg[i]*(1-fg[3]));const L1=lum(f),L2=lum(bg);const r=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05);if(r<4.5){const k=e.tagName.toLowerCase()+'.'+[...e.classList].join('.')+' '+st.color+' on rgb('+bg.map(Math.round)+')';out[k]=out[k]||{r:+r.toFixed(2),text:e.textContent.trim().slice(0,30)};}}); return out; });
+block('A7 text contrast ≥4.5 and one spelling for Claude 데스크톱 / GPT-6.2 Sol',async()=>{
+  const routes=['overview','prepare/prepare/0','step1/wrap/0','step2/build/1','step2/build/4','step2/verify/5','step3/prepare/0','step3/build/3','step3/verify/0','step4/prepare/0','finish/build/0','finish/verify/0'];
+  for(const[os,tool]of[['Mac','Claude'],['Windows','ChatGPT']])for(const w of [1280,390]){const p=await page('?os='+os+'&tool='+tool+'#overview',w);
+    for(const r of routes){await p.evaluate(r=>{location.hash=r;},r);await p.waitForFunction(r=>document.querySelector('main')?.dataset.route===r,r);await p.evaluate(()=>document.querySelectorAll('main details').forEach(d=>d.open=true));
+      const low=await lowContrast(p);check('A7 contrast '+os+tool+w+' '+r+' '+JSON.stringify(low),Object.keys(low).length===0);}
+    await p.context().close();}
+  const src=fs.readFileSync(path.join(root,'participant/index.html'),'utf8');check('A7 Claude 데스크톱 only',!src.includes('Claude Desktop')&&src.includes('Claude 데스크톱'));check('A7 example model matches the recommended one',!src.includes('GPT-6.1')&&src.includes('GPT-6.2 Sol · Medium)을 눌러'));
+  check('A7 company-ai-principles is explained where it appears',src.includes('실습에서 만든 회사 AI 원칙은 앱에 company-ai-principles로 보여요'));
+});
+
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({channel:'chrome',headless:true});
 for(const[name,f]of blocks){try{await f();}catch(e){console.error('FAILED in block: '+name);throw e;}}
 check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,blocks:blocks.length,errors}));
