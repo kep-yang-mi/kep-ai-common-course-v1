@@ -142,6 +142,18 @@ block('A10 released wrapup links back to the participant page',async()=>{
   await a.click();await p.waitForSelector('main[data-route]');check('A10 link opens the participant page',p.url().includes('/participant/'));await ctx.close();
 });
 
+block('B1–B4 practice questions and answers (lead 12/6 12:30, Planner wording)',async()=>{
+  const src=fs.readFileSync(path.join(root,'participant/index.html'),'utf8'),file=n=>fs.readFileSync(path.join(root,'participant/practice',n),'utf8');
+  check('B1 asks about the workshop item, not cell 4',src.includes('팀 워크숍 장소 안건의 담당·기한은 메모 어디에 근거가 있어?')&&!src.includes('4번 칸'));
+  const q4='아래 고객 문의 목록을 결제·로그인 두 유형으로 나눠 요약하고, 유형마다 건수를 적어 줘. 비밀번호 재설정은 로그인으로 봐 줘.';check('B2 request states the rule (file)',file('step2-check-prompts.txt').includes(q4));check('B2 scoring unchanged',src.includes('결제 2건, 로그인 2건으로 나눕니다'));
+  check('B3 success = cancelled row and source check',src.includes('취소 건(T05)을 빼고 329,000원(완료 9건) 기준으로 쓰거나')&&!src.includes('읽는 사람, 목적, 취소 건 처리 기준을 먼저 물으면'));
+  const quiz=file('step4-fixed-quiz.txt'),text=file('step4-public-text-sample.txt');
+  check('B4 source keeps only the issuing place',text.includes('수료증은 마이페이지에서 발급합니다.')&&!/영업일/.test(text+src));
+  check('B4 Q4 and sample answer',quiz.includes('4. 수료증은 어디에서 발급하나요?\n   ① 마이페이지  ② 신청 안내 메일  ③ 교육 현장  ④ 글에 없음')&&quiz.includes('1-①, 2-②, 3-①, 4-①, 5-④'));
+  check('B4 score stays 3/5 with 2 and 3 wrong',src.includes('5문항 중 3개가 정답으로 채점되고, 2번과 3번의 오답 노트가 나와요.')&&src.includes('① Basic, ① 마이페이지예요.'));
+  const p=await page('?os=Mac&tool=ChatGPT#step2/verify/3');await p.locator('[data-copy]').first().click().catch(()=>{});check('B2 copy box shows the new request',(await p.locator('.copybox pre').first().innerText()).startsWith(q4));await p.context().close();
+});
+
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({channel:'chrome',headless:true});
 for(const[name,f]of blocks){try{await f();}catch(e){console.error('FAILED in block: '+name);throw e;}}
 check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,blocks:blocks.length,errors}));
