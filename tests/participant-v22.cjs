@@ -65,7 +65,7 @@ check('approved mission document bytes', sampleHash === '73603b40a9c9d624ec913a2
       await p.locator('[data-choice=' + os + ']').click();
       await p.locator('[data-choice=' + tool + ']').click();
       await p.locator('#enter').click();
-      await p.waitForSelector('.today-schedule');
+      await p.waitForSelector('.hub .cards');
       await p.evaluate(() => document.fonts.ready);
       await p.screenshot({path:path.join(out, width + '-overview.png'),fullPage:true});
       const go = async route => {

@@ -16,7 +16,7 @@ const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
  check('OS keyboard choice focuses next question',await p.evaluate(()=>document.activeElement.matches('.bubble h2')));
  await p.screenshot({path:path.join(out,'1366-initial-tool.png'),fullPage:true});check('tool cards have no proposal label',!(await p.locator('.bubble').innerText()).includes('제안'));
  await p.locator('[data-choice=Claude]').click();await p.locator('#enter').click();await p.waitForSelector('.hub .cards');
- check('six Steps and overview-only progress',await p.locator('.hub .card').count()===6&&await p.locator('header [data-personal]').count()===0&&await p.locator('.hero-ops [data-personal]').isVisible());
+ check('six Steps and overview-only progress',await p.locator('.hub .card').count()===6&&await p.locator('header [data-personal]').count()===0&&await p.locator('.hero-ops').count()===0/* 12/7: first-screen guide removed; progress dialog lives on the finish checklist */);
  await p.locator('.hub .card').nth(2).click();await p.waitForSelector('.phase-nav',{state:'attached'});
  // 12/6: from 1024px the contents column replaces the phase bar.
  check('all five phases visible and current marked',await p.locator('.toc-phases a').count()===5&&await p.locator('.toc-phases [aria-current=page]').count()===1&&!(await p.locator('.phase-nav').isVisible()));

@@ -18,7 +18,7 @@ const wiki='위키에서 "클로드 활용법" 페이지를 찾아 읽고, 오�
   check(tag+' no quiz answer inputs',await p.locator('.answer input,.quiz-question,[data-personal=quiz]').count()===0);
   await p.locator('#next').click();await p.waitForFunction(()=>document.querySelector('main').dataset.route==='step1/build/1');check(tag+' diagnostic has two build screens',(await p.locator('.screen-heading .eyebrow').innerText()).includes('2/2'));
   check(tag+' only Step2 handoff',await p.locator('.lesson-links a').count()===1&&await p.locator('.lesson-links a').getAttribute('href')==='#step2/prepare/0');
-  await go('overview');check(tag+' diagnostic entry without optional label',!(await p.locator('.diagnostic-entry').innerText()).includes('선택 실습'));
+  await go('overview');check(tag+' first screen has no diagnostic entry (12/7: the practice guide block is removed; Step 1 is reached from its card)',await p.locator('.diagnostic-entry').count()===0&&await p.locator('.card[data-story=step1]').getAttribute('href')!==null);
   check(tag+' no repeated course slogan on overview',await p.locator('.course-spine').count()===0);
   await go('step2/build/0');check(tag+' current step marked in navigation',await p.locator('#stepper [aria-current=step]').count()===1&&await p.locator('.course-spine').count()===0);
   await p.locator('.confirm input').check();await p.reload();check(tag+' reload keeps environment and route but resets check',await p.locator('#tool').inputValue()===tool&&new URL(p.url()).hash==='#step2/build/0'&&!await p.locator('.confirm input').isChecked());

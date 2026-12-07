@@ -51,14 +51,15 @@ const root=path.resolve(__dirname,'../docs');const course=JSON.parse(fs.readFile
   check('hub cards have no tags',await p.locator('.card[data-story] .tag').count()===0);
   check('hub card order original',JSON.stringify(await p.locator('.card[data-story]').evaluateAll(a=>a.map(x=>x.dataset.story)))===JSON.stringify(['prepare','step1','step2','step3','step4','finish']));
   check('first screen course intro',(await p.locator('.hub .about').innerText()).includes('이 과정을 마치면'));
-  check('AI app lines: chat first, then Claude Code·Codex, CLI not covered',(await p.locator('.hub .about .about-app').innerText()).includes('이번 과정은 여기에 집중해요.')&&(await p.locator('.hub .about .about-app > p').count())===3);
-  check('tool table starts folded',!(await p.locator('.about-fold').evaluate(e=>e.open))&&await p.locator('.about-fold tbody tr').count()===3);
+  // 12/7 (lead): the tools box and its table left the first screen; the learning items list replaced them.
+  check('first screen learning items, no tools box',(await p.locator('.hub .about').innerText()).includes('오늘 학습 아이템')&&await p.locator('.about-app, .about-fold').count()===0);
   check('no internal review label on the page',!(await p.locator('body').innerText()).includes('확인 필요 — Cowork'));
-  {await p.setViewportSize({width:390,height:844});await p.locator('.about-fold summary').click();const o390=await p.evaluate(()=>({page:document.documentElement.scrollWidth<=innerWidth,cards:getComputedStyle(document.querySelector('.about-table tbody tr')).display==='block',label:getComputedStyle(document.querySelector('.about-table td'),'::before').content}));check('390: tool table becomes cards with tool labels, no page overflow',o390.page&&o390.cards&&o390.label.includes('Claude'),o390);await p.setViewportSize({width:1280,height:900});}
   check('no clock character in the page font path',!(await p.content()).includes('⏱'));
   // 12/6 16:39 (lead): the hands-on submission is the Step 2 screen for everyone, so the leading "설치를 못 했다면" clause is dropped.
-  check('15:00 notice renders bold, no raw asterisks',(await p.locator('.today-schedule .frame-notice strong').innerText())==='Step 2 체크리스트 화면을 한 장 캡처하세요.'&&!(await p.locator('.today-schedule .frame-notice').innerText()).includes('**'));
-  check('schedule starts with the 15:00 capture line',(await p.locator('.today-schedule .frame-notice').innerText()).startsWith('15:00 개별 실습 시간에 Step 2 체크리스트 화면을 한 장 캡처하세요.'));
+  // 12/7 (lead): the timetable box left the first screen; the 15:00 capture notice stays on the finish screens.
+  await p.evaluate(()=>{location.hash='finish/prepare/0';});await p.waitForFunction(()=>document.querySelector('main')?.dataset.route==='finish/prepare/0');
+  check('15:00 notice renders bold, no raw asterisks',(await p.locator('.frame-notice strong').innerText())==='Step 2 체크리스트 화면을 한 장 캡처하세요.'&&!(await p.locator('.frame-notice').innerText()).includes('**'));
+  check('finish notice starts with the 15:00 capture line',(await p.locator('.frame-notice').innerText()).startsWith('15:00 개별 실습 시간에 Step 2 체크리스트 화면을 한 장 캡처하세요.'));
   check('no runtime errors',errors.length===0);console.log(JSON.stringify({checks,errors}));
  }finally{await b.close();server.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
