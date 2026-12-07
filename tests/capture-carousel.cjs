@@ -64,17 +64,27 @@ const measure=()=>{const wide=innerWidth>600;const r={overflow:document.document
   check('single photo: no arrows or dots, original link only',await s.locator('.cap-nav').count()===0&&await s.locator('.cap-open').count()===1&&await s.getAttribute('role')===null);
   await p.context().close();}
  // 4. the account-menu picture is a personal Pro account: Mac ChatGPT prepare and setup MG/G1 say so in the body text
- {const p=await page(1280,900,1);const SENT='그림은 개인 Pro 계정의 메뉴 위치 예시예요. 내 화면에서는 회사 워크스페이스가 선택됐는지 확인하세요.';
+ {const p=await page(1280,900,1);const SENT='그림은 개인 Pro 계정의 메뉴 위치 예시예요. 내 화면에서는 회사 워크스페이스에 ✓가 있는지 확인하세요.'/* 12/7 (lead): the workspace is preset by the company; learners check the ✓, they do not pick it */;
   await p.goto(origin+'/participant/index.html?os=Mac&tool=ChatGPT#prepare/prepare/0');await settle(p);check('Mac ChatGPT prepare explains the Pro example',(await p.locator('#prep-account').innerText()).includes(SENT)&&await p.locator('#prep-account .cap-carousel').count()===1);
   await p.goto(origin+'/participant/index.html?os=Windows&tool=ChatGPT#prepare/prepare/0');await p.reload();await settle(p);check('Windows ChatGPT prepare unchanged (no picture, no sentence)',!(await p.locator('#prep-account').innerText()).includes(SENT));
   await p.goto(origin+'/setup/index.html#MG/G1');await p.reload();await settle(p);check('setup MG/G1 explains the Pro example',(await p.locator('main').innerText()).includes(SENT));
   // 12/7: company-workspace check picture (masked) follows the Pro example; Windows ChatGPT shows it alone
   const WS='lead-captures/chatgpt-g6-company-workspace.png',srcs=async sel=>p.locator(sel+' .cap-slide img').evaluateAll(l=>l.map(i=>i.getAttribute('src')));
   let s2=await srcs('main');check('setup MG/G1: Pro example then workspace check',s2.length===2&&s2[0].includes('chatgpt-g5-personal-pro')&&s2[1].endsWith(WS));
+  await p.goto(origin+'/setup/index.html#WG/G1');await p.reload();await settle(p);s2=await srcs('main');check('setup WG/G1: workspace check picture only, no placeholder, no caption ('+s2+')',s2.length===1&&s2[0].endsWith(WS)&&!(await p.locator('main').innerText()).includes('화면 예시 준비 중')&&await p.locator('main .cap-carousel figcaption').count()===0);
   for(const[os,want]of[['Mac',2],['Windows',1]]){await p.goto(origin+'/participant/index.html?os='+os+'&tool=ChatGPT#prepare/prepare/0');await p.reload();await settle(p);s2=await srcs('#prep-account');check(os+' ChatGPT prepare: workspace check picture last ('+s2+')',s2.length===want&&s2[want-1].endsWith(WS));
    const alt=await p.locator('#prep-account .cap-slide img').last().getAttribute('alt');check(os+' workspace picture alt, no caption',alt.includes('체크 표시')&&await p.locator('#prep-account figcaption').count()===0);}
   for(const tool of['Claude']){await p.goto(origin+'/participant/index.html?os=Mac&tool='+tool+'#prepare/prepare/0');await p.reload();await settle(p);check('Claude prepare has no ChatGPT workspace picture',await p.locator('img[src$="'+WS+'"]').count()===0);}
   {const buf=fs.readFileSync(path.join(root,'assets',WS));const chunks=[];for(let i=8;i<buf.length;){const n=buf.readUInt32BE(i);chunks.push(buf.toString('latin1',i+4,i+8));i+=12+n;}check('workspace picture has no metadata chunks '+chunks,chunks.every(c=>['IHDR','IDAT','IEND'].includes(c)));check('workspace picture under 150KB',buf.length<=150*1024);}
+  // 12/7 (lead): ChatGPT account check reads as a ✓ that is already set, not a choice; Claude wording unchanged
+  const CHECK='계정 메뉴에서 회사 워크스페이스에 ✓가 있는지 확인해요. 회사에서 미리 설정해 둔 것이라 직접 바꾸지 않아요.';
+  for(const[os,tool]of[['Mac','ChatGPT'],['Windows','ChatGPT'],['Mac','Claude'],['Windows','Claude']]){await p.goto(origin+'/participant/index.html?os='+os+'&tool='+tool+'#prepare/prepare/0');await p.reload();await settle(p);const t=await p.locator('#prep-account').innerText(),all=await p.locator('main').innerText();
+   if(tool==='ChatGPT')check(os+' ChatGPT account check wording',t.includes(CHECK)&&!/맨 위에 회사 워크스페이스|워크스페이스가 선택/.test(all)&&all.includes('회사 워크스페이스에 ✓가 있어요.'));
+   else check(os+' Claude account wording unchanged',t.includes('회사 워크스페이스(Team · Standard 시트)가 선택돼 있는지 확인해요.'));}
+  for(const t of['MG','WG']){await p.goto(origin+'/setup/index.html#'+t+'/G1');await p.reload();await settle(p);const m=await p.locator('main').innerText();check('setup '+t+'/G1 after: ✓ preset',m.includes('계정 메뉴에서 회사 워크스페이스에 ✓가 있어요. 회사에서 미리 설정해 둔 거예요.')&&!m.includes('맨 위에 회사 워크스페이스'));
+   await p.goto(origin+'/setup/index.html#'+t+'/G2');await p.reload();await settle(p);check('setup '+t+'/G2 Codex tip uses ✓',(await p.locator('main').innerText()).includes('회사 워크스페이스에 ✓가 있는지 보고'));}
+  // 12/7 (lead): step screens show only "AI 공통과정" at the top of the contents panel, no Pilot badge
+  for(const[os,tool]of[['Mac','ChatGPT'],['Windows','ChatGPT'],['Mac','Claude'],['Windows','Claude']]){await p.goto(origin+'/participant/index.html?os='+os+'&tool='+tool+'#step2/build/0');await p.reload();await settle(p);const tc=p.locator('.toc-course');check(os+tool+' contents title is only AI 공통과정',(await tc.innerText()).trim()==='AI 공통과정'&&await tc.locator('small, .hero-badge').count()===0&&!(await p.locator('body').innerText()).includes('AI에게 일 맡기는 실습'));}
   await p.context().close();}
  {const p=await page(1280,900,1,true);await p.goto(origin+'/setup/index.html#MC/M12');await p.reload();await settle(p);check('reduced motion: no slide animation',await p.locator('.cap-track').first().evaluate(e=>getComputedStyle(e).transitionDuration==='0s'));await p.context().close();}
  check('no JS errors '+errors.join(' | '),errors.length===0);check('no external requests',external.length===0);
