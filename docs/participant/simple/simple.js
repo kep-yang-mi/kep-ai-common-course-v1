@@ -153,6 +153,7 @@
     main.querySelectorAll('.step,.sub').forEach(function (sec) { sec.classList.toggle('current', sec.id === id); });
   }
 
+  var DO = '<span class="field-label">할 일</span>';
   function check(text) { return '<div class="check"><div><b>됐는지 확인</b><p>' + inline(text) + '</p></div></div>'; }
   function stuck(list, summary) {
     var items = [];
@@ -170,9 +171,15 @@
     var title = C.decisions.title;
     var h = [];
     h.push('<article class="page" data-page="p3">');
-    h.push('<p class="kicker">3 · 실습</p><h1 tabindex="-1">' + esc(title) + '</h1>');
+    var br = C.decisions.titleBreakAfter;
+    var h1 = br && title.indexOf(br) === 0 && title.length > br.length
+      ? esc(br) + '<br class="desktop-break"> ' + esc(title.slice(br.length).replace(/^\s+/, '')) : esc(title);
+    h.push('<p class="kicker">3 · 실습</p><h1 tabindex="-1">' + h1 + '</h1>');
     h.push('<p class="goal">' + inline(C.goal) + '</p>');
-    h.push('<ul class="concept">' + C.concept.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</ul>');
+    h.push('<ul class="concept">' + C.concept.map(function (x) {
+      var t = (C.conceptTerms || []).filter(function (w) { return x.indexOf(w) === 0; })[0];
+      return '<li>' + (t ? '<strong>' + esc(t) + '</strong>' + inline(x.slice(t.length)) : inline(x)) + '</li>';
+    }).join('') + '</ul>');
 
     h.push(progressNav('m-progress'));
 
@@ -189,14 +196,14 @@
       if (st.id === 'project') {
         var pv = st.variants[C.decisions.project] || st.variants.A;
         var pk = capKeys(C.decisions.project === 'B' ? 'projectB' : 'projectA');
-        h.push('<div class="do">' + actionText(pv.do, pk) + '</div>' + carousel(pk, 'project') + check(pv.check) + stuck(st.stuck));
+        h.push('<div class="do">' + DO + actionText(pv.do, pk) + '</div>' + carousel(pk, 'project') + check(pv.check) + stuck(st.stuck));
       } else if (st.id === 'rules') {
         var rk = capKeys('rules');
-        h.push('<div class="do">' + actionText(st.do, rk) + '</div>' + copyBox(st.copy.label, st.copy.from));
+        h.push('<div class="do">' + DO + actionText(st.do, rk) + '</div>' + copyBox(st.copy.label, st.copy.from));
         if (C.decisions.project === 'B') h.push('<p class="alt"><b>공유 프로젝트 지침이 읽기 전용이면</b> ' + inline(st.doReadonlyB) + '</p>');
         h.push(carousel(rk, 'rules') + check(st.check) + stuck(st.stuck));
       } else if (st.id === 'verify') {
-        h.push('<div class="do">' + envText(st.do) + '</div>' + copyBox(st.copy.label, st.copy.from) + check(st.check));
+        h.push('<div class="do">' + DO + envText(st.do) + '</div>' + copyBox(st.copy.label, st.copy.from) + check(st.check));
         h.push('<details class="help more"><summary>' + esc(st.more.summary) + '</summary>' + st.more.items.map(function (it) {
           return copyBox(it.label, it.from) + check(it.check);
         }).join('') + '</details>');
@@ -204,7 +211,7 @@
         h.push('<details class="help"><summary>' + esc(df.summary) + '</summary><ul>' + df.lines.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</ul>' +
           df.addLines.map(function (a) { return copyBox(a.label, a.from, { small: true }); }).join('') + '</details>');
       } else if (st.id === 'checklist') {
-        h.push('<div class="do">' + envText(st.do) + '</div>');
+        h.push('<div class="do">' + DO + envText(st.do) + '</div>');
         h.push(checklistBox(st));
         h.push('<div class="after"><p class="label">캡처 단축키</p>' + envText(st.shortcut) +
           '<p>' + inline(st.submit) + '</p><p><a class="primary-link" data-detail href="' + esc(C.links.submit) + '">' + esc(st.submitLabel) + '</a></p></div>');

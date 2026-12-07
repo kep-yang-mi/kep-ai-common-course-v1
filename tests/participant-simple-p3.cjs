@@ -191,6 +191,15 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
   await page.setViewportSize({ width: 390, height: 844 }); await page.goto(url(['Mac', 'ChatGPT']));
   assert.equal(await page.$eval('.rail', r => getComputedStyle(r).display), 'none');
   assert.equal(await page.$$eval('.m-progress a', l => l.filter(a => a.offsetParent).length), 6, '좁은 화면은 제목 아래 6칸');
+  // 제목 줄바꿈(넓은 화면만, 데이터 값)·할 일 라벨·개념 낱말 굵게
+  await page.setViewportSize({ width: 1280, height: 900 }); await page.goto(url(['Mac', 'ChatGPT']));
+  assert.equal(await page.$eval('h1', x => x.textContent.replace(/\s+/g, ' ')), 'Rules.md 스킬로 안전하게 AI 활용하기', '제목 글자 그대로');
+  assert.equal(await page.$eval('h1', x => x.getClientRects().length && Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight))), 2, '1280 제목 두 줄');
+  assert.equal(await page.$eval('h1 br', b => getComputedStyle(b).display !== 'none'), true);
+  assert.deepEqual(await page.$$eval('.step .do > .field-label', l => l.map(x => x.closest('.step').id)), ['project', 'rules', 'verify', 'checklist'], '③~⑥ 할 일 라벨');
+  assert.deepEqual(await page.$$eval('.concept strong', l => l.map(x => x.textContent)), ['지침', '스킬']);
+  await page.setViewportSize({ width: 390, height: 844 }); await page.goto(url(['Mac', 'ChatGPT']));
+  assert.equal(await page.$eval('h1 br', b => getComputedStyle(b).display), 'none', '좁은 화면은 자동 줄바꿈');
   // 확인 상자: 라벨이 본문 위 줄
   const lab = await page.$eval('#project .check', c => { const b = c.querySelector('b').getBoundingClientRect(), p = c.querySelector('p').getBoundingClientRect(); return { bh: b.height, below: p.top >= b.bottom - 1 }; });
   assert.ok(lab.below && lab.bh < 24, '확인 라벨 한 줄, 본문은 그 아래');

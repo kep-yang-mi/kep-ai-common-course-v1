@@ -92,6 +92,8 @@ details[open]>summary::after{transform:rotate(225deg);margin-top:1px}
 .step.current .num,#checklist.current .num{background:var(--yellow);color:var(--ink)}
 .sub.current{border-color:#E6BD25;box-shadow:inset 3px 0 var(--yellow)}
 .do{margin-top:13px}
+.field-label{display:block;margin-bottom:3px;color:var(--sage-ink);font-size:13px;font-weight:780;line-height:1.4}
+.concept strong{color:var(--sage-ink);font-weight:810}
 .do p{margin:0;font-size:16px;line-height:1.6}
 .alt{margin:12px 0 0;padding:10px 12px;background:var(--prompt);border-left:3px solid var(--yellow);border-radius:0 9px 9px 0;font-size:15px}
 .dl{margin:8px 0 0}.dl a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-underline-offset:3px}
@@ -196,6 +198,7 @@ fieldset label{display:flex;align-items:center;gap:6px;min-height:44px}
   .env-btn{font-size:13px;padding:0 9px}
   main{padding:23px 20px 34px}
   h1{font-size:32px;line-height:1.16;letter-spacing:-.059em}
+  .desktop-break{display:none}
   .goal{margin-top:10px;font-size:15px}
   .concept{margin-top:12px;padding:10px 11px;font-size:14px;line-height:1.5}
   .concept li+li{margin-top:4px}
