@@ -64,7 +64,7 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
     const p = await ctx.newPage(); await p.goto(base + '?os=Mac&tool=Claude');
     const vis = await p.$eval('[data-copy="rules"] [data-copy-btn]', x => !!x.offsetParent);
     assert.ok(vis, 'Rules.md 접힌 상태에서 전체 복사 보임');
-    assert.equal(await p.$eval('[data-copy="rules"] .copy-body', x => x.classList.contains('collapsed')), true);
+    assert.equal(await p.$eval('[data-copy="rules"] .copy-body', x => getComputedStyle(x).display), 'none', '접으면 본문 미리보기 없음(제목·펼치기·전체 복사만)');
     await p.close();
   }
   srv.close();
@@ -123,12 +123,15 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
   // 5) 대화상자: 초점 복귀·주소·체크 유지
   await page.goto(url(null));
   await page.check('#checklist-box input[data-check="m0"]');
-  await page.click('.env-bar [data-env-open]');
+  assert.equal(await page.$eval('header [data-env-open]', x => x.classList.contains('needs-env')), true, '고르기 전 헤더 버튼 강조');
+  assert.equal(await page.$$eval('.env-bar', l => l.length), 0, '본문 환경 상자 없음(헤더 버튼 하나)');
+  await page.click('header [data-env-open]');
   await page.check('input[name=os][value=Windows]'); await page.check('input[name=tool][value=ChatGPT]');
   await page.click('.env-actions .primary');
   await page.waitForFunction(() => location.search.length > 0);  // close 이벤트는 비동기
   assert.match(page.url(), /\?os=Windows&tool=ChatGPT$/);
-  assert.equal(await page.evaluate(() => document.activeElement.closest('.env-bar') !== null && document.activeElement.matches('[data-env-open]')), true, '본문 버튼으로 초점 복귀');
+  assert.equal(await page.evaluate(() => document.activeElement.matches('header [data-env-open]')), true, '헤더 버튼으로 초점 복귀');
+  assert.equal(await page.$eval('header [data-env-open]', x => x.classList.contains('needs-env')), false, '고른 뒤 강조 해제');
   assert.equal(await page.$eval('#checklist-box input[data-check="m0"]', x => x.checked), true, '환경 바꿔도 체크 유지');
   await page.click('header [data-env-open]'); await page.click('.env-actions .ghost');
   await page.waitForFunction(() => !document.getElementById('env-dialog').open);
@@ -142,6 +145,55 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
     const r = await page.$eval('#checklist-box', x => { const b = x.getBoundingClientRect(); return { h: b.height, w: b.width, top: document.querySelector('header.top').getBoundingClientRect().height }; });
     assert.ok(r.h <= h - r.top && r.w <= w, `${w}×${h} ${e.join('·')} 체크리스트 상자 ${Math.round(r.w)}×${Math.round(r.h)} 한 화면`);
   }
+
+  // 7) ③④ 사진 캐러셀: Mac 두 환경에만, 사진에 맞춰 본문 단어 한 곳 강조, 이전·다음·점·키보드
+  const CAPS = { 'Mac|Claude': [['c-create'], ['c-instruction', 'c-save']], 'Mac|ChatGPT': [['g-add', 'g-create'], ['g-menu', 'g-instruction']] };
+  for (const e of ENVS.slice(1)) {
+    await page.setViewportSize({ width: 1280, height: 900 }); await page.goto(url(e));
+    const frames = await page.$$eval('.carousel', l => l.map(f => ({ keys: f.dataset.keys, sec: f.closest('.step').id })));
+    const want = CAPS[e.join('|')];
+    if (!want) { assert.deepEqual(frames, [], e.join('·') + ' 캡처 없음 → 캐러셀 숨김'); continue; }
+    assert.deepEqual(frames, [{ keys: want[0].join(','), sec: 'project' }, { keys: want[1].join(','), sec: 'rules' }], e.join('·') + ' ③④ 캐러셀');
+    for (const sec of ['project', 'rules']) {
+      const f = `#${sec} .carousel`;
+      const ok = await page.$eval(f + ' img', i => i.complete && i.naturalWidth > 0);
+      assert.ok(ok, e.join('·') + ' ' + sec + ' 이미지 로드');
+      assert.equal(await page.$$eval(`#${sec} [data-hl] mark`, l => l.length), 1, sec + ' 강조 한 곳');
+      if (await page.$(f + ' [data-move="1"]')) {
+        const m0 = await page.$eval(`#${sec} [data-hl] mark`, m => m.textContent);
+        await page.click(f + ' [data-move="1"]');
+        assert.match(await page.$eval(f + ' img', i => i.getAttribute('src')), /captures\/.+\.png$/);
+        assert.equal(await page.$eval(f, x => x.dataset.index), '1');
+        const m1 = await page.$eval(`#${sec} [data-hl] mark`, m => m.textContent);
+        assert.notEqual(m0, m1, sec + ' 사진이 바뀌면 강조 단어도 바뀜');
+        assert.equal(await page.$eval(f + ' [data-move="1"]', b => b.disabled), true, '마지막 장에서 다음 비활성');
+        await page.focus(f + ' .photo'); await page.keyboard.press('ArrowLeft');
+        assert.equal(await page.$eval(f, x => x.dataset.index), '0', '← 키로 앞 장');
+      }
+    }
+    // 캐러셀이 있어도 체크리스트 복사 문장 영향 없음은 1)·3)에서 확인
+  }
+
+  // 8) ①~⑥ 바로가기·현재 단계(노랑): 처음 ③, 바로가기·스크롤과 함께 이동
+  await page.setViewportSize({ width: 1280, height: 900 }); await page.goto(url(['Mac', 'ChatGPT']));
+  assert.equal(await page.$$eval('.progress a', l => l.length), 6, '오른쪽 단계 열 6칸');
+  assert.equal(await page.$eval('.progress a[aria-current="step"]', a => a.dataset.go), 'project', '처음 현재 단계 ③');
+  assert.equal(await page.$eval('#project .num', n => getComputedStyle(n).backgroundColor), 'rgb(255, 217, 79)', '③ 번호 노랑');
+  assert.equal(await page.$eval('#rules .num', n => getComputedStyle(n).backgroundColor), 'rgb(231, 237, 223)', '④ 번호 세이지');
+  await page.click('.progress a[data-go="s1"]');
+  assert.equal(await page.$eval('.setup', d => d.open), true, '① 바로가기는 묶음을 연다');
+  assert.equal(await page.evaluate(() => document.activeElement.closest('#s1') !== null), true, '① 제목으로 초점');
+  await page.click('.progress a[data-go="checklist"]'); await page.waitForTimeout(700);
+  assert.equal(await page.$eval('.progress a[aria-current="step"]', a => a.dataset.go), 'checklist');
+  assert.equal(await page.$eval('#checklist .num', n => getComputedStyle(n).backgroundColor), 'rgb(255, 217, 79)', '⑥ 현재면 노랑');
+  await page.evaluate(() => document.getElementById('verify').scrollIntoView()); await page.waitForTimeout(300);
+  assert.equal(await page.$eval('.progress a[aria-current="step"]', a => a.dataset.go), 'verify', '스크롤하면 현재 단계 갱신');
+  await page.setViewportSize({ width: 390, height: 844 }); await page.goto(url(['Mac', 'ChatGPT']));
+  assert.equal(await page.$eval('.rail', r => getComputedStyle(r).display), 'none');
+  assert.equal(await page.$$eval('.m-progress a', l => l.filter(a => a.offsetParent).length), 6, '좁은 화면은 제목 아래 6칸');
+  // 확인 상자: 라벨이 본문 위 줄
+  const lab = await page.$eval('#project .check', c => { const b = c.querySelector('b').getBoundingClientRect(), p = c.querySelector('p').getBoundingClientRect(); return { bh: b.height, below: p.top >= b.bottom - 1 }; });
+  assert.ok(lab.below && lab.bh < 24, '확인 라벨 한 줄, 본문은 그 아래');
   await b.close();
   console.log(JSON.stringify(out));
 })().catch(e => { console.error(e); process.exit(1); });

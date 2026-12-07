@@ -59,7 +59,7 @@ function build() {
 <!-- 생성 파일: scripts/build_simple.cjs 로 만든다. 문구는 content.json, 복사·체크리스트 문장은 자세한 버전 데이터에서 온다. 손으로 고치지 않는다. -->
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="top"><a class="brand" href="../"><b>AI 공통과정</b><span>심플 버전</span></a><button type="button" class="env-btn" data-env-open aria-haspopup="dialog"><span class="env-k">내 환경</span> <span data-env-label>고르기</span></button></header>
-<main id="main" tabindex="-1"></main>
+<div class="layout"><main id="main" tabindex="-1"></main><aside class="rail" id="rail"></aside></div>
 <noscript><p class="nojs">이 실습 안내에는 JavaScript가 필요해요. 자세한 버전(<a href="../">참가자 실습 안내</a>)을 열어 주세요.</p></noscript>
 <div id="status" class="sr" role="status" aria-live="polite"></div>
 <dialog id="env-dialog" aria-labelledby="env-title"><form method="dialog" class="env-form"><h2 id="env-title">내 환경 고르기</h2><p class="muted">고른 환경의 메뉴와 단축키만 보여요.</p><fieldset><legend>운영체제</legend><label><input type="radio" name="os" value="Mac"> Mac</label><label><input type="radio" name="os" value="Windows"> Windows</label></fieldset><fieldset><legend>AI 도구</legend><label><input type="radio" name="tool" value="Claude"> Claude</label><label><input type="radio" name="tool" value="ChatGPT"> ChatGPT</label></fieldset><div class="env-actions"><button type="submit" value="cancel" class="ghost">닫기</button><button type="submit" value="ok" class="primary">이 환경으로 보기</button></div></form></dialog>

@@ -86,7 +86,74 @@
       '<span class="sr" id="' + id + '-t">' + esc(label) + '</span>' +
       '<pre class="copy-body' + (long ? ' collapsed' : '') + '" id="' + id + '" tabindex="0">' + esc(text) + '</pre></div>';
   }
-  function check(text) { return '<div class="check"><b>됐는지 확인</b><p>' + inline(text) + '</p></div>'; }
+  // ----- ③④ 사진 캐러셀(Designer 12/8 규격, 12/7 캐러셀 조작 규격 재사용) -----
+  var CAP = C.captures || { byEnv: {}, info: {} };
+  function capKeys(slot) { var e = CAP.byEnv[envCode()]; return (e && e[slot]) || []; }
+  /** 본문 첫 번째로 나오는 단어 한 곳에 강조. HTML 태그 밖 글자만 본다. */
+  function markFirst(html, word) {
+    if (!word) return html;
+    var w = esc(word), done = false;
+    return html.replace(/(<[^>]*>)|([^<]+)/g, function (m, tag, txt) {
+      if (tag || done) return m;
+      var i = txt.indexOf(w); if (i < 0) return m;
+      done = true; return txt.slice(0, i) + '<mark>' + w + '</mark>' + txt.slice(i + w.length);
+    });
+  }
+  /** 사진에 맞춰 강조할 수 있는 행동 문장(환경을 골랐을 때만). */
+  function actionText(v, keys) {
+    var raw = pick(v);
+    if (raw == null || !keys.length) return envText(v);
+    var word = (CAP.info[keys[0]] || [])[0];
+    return '<p data-hl="' + esc(raw) + '">' + markFirst(inline(raw), word) + '</p>';
+  }
+  function carousel(keys, slot) {
+    if (!keys.length) return '';  // 실물 캡처가 없는 환경: 0장 규칙대로 프레임·조작을 숨긴다
+    var info = keys.map(function (k) { return CAP.info[k]; });
+    var low = info.every(function (x) { return x[3]; });
+    var src = function (k) { return 'captures/' + k + '.png'; };
+    var paging = keys.length > 1 ? '<div class="paging">' +
+      '<button type="button" data-move="-1" aria-label="이전 이미지" disabled><span aria-hidden="true">‹</span></button>' +
+      keys.map(function (k, i) { return '<button type="button" class="dot" data-slide="' + i + '" aria-label="전체 ' + keys.length + '장 중 ' + (i + 1) + '번째 이미지"' + (i ? '' : ' aria-current="true"') + '><span></span></button>'; }).join('') +
+      '<button type="button" data-move="1" aria-label="다음 이미지"><span aria-hidden="true">›</span></button></div>' : '';
+    return '<div class="carousel' + (low ? ' low' : '') + '" role="group" aria-roledescription="사진 캐러셀" aria-label="' + (slot === 'rules' ? '④' : '③') + ' 화면 사진" data-keys="' + keys.join(',') + '" data-index="0">' +
+      '<a class="photo" href="' + src(keys[0]) + '" target="_blank" rel="noopener"><img src="' + src(keys[0]) + '" alt="' + esc(info[0][1]) + '" style="--photo-limit:' + info[0][2] + 'px"></a>' +
+      '<div class="carousel-controls"><a class="zoom" href="' + src(keys[0]) + '" target="_blank" rel="noopener">이미지 크게 보기 <span aria-hidden="true">↗</span><span class="sr"> 새 탭에서 열림</span></a>' + paging + '</div></div>';
+  }
+  function slide(frame, index, announce) {
+    var keys = frame.dataset.keys.split(',');
+    if (index < 0 || index >= keys.length) return;
+    var k = keys[index], info = CAP.info[k], src = 'captures/' + k + '.png';
+    var img = frame.querySelector('img');
+    img.src = src; img.alt = info[1]; img.style.setProperty('--photo-limit', info[2] + 'px');
+    frame.querySelectorAll('a').forEach(function (a) { a.href = src; });
+    frame.dataset.index = index;
+    frame.querySelectorAll('[data-slide]').forEach(function (b) { if (+b.dataset.slide === index) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    var prev = frame.querySelector('[data-move="-1"]'), next = frame.querySelector('[data-move="1"]');
+    if (prev) {
+      var f = document.activeElement;
+      prev.disabled = index === 0; next.disabled = index === keys.length - 1;
+      if ((f === prev || f === next) && f.disabled) frame.querySelector('[data-slide="' + index + '"]').focus({ preventScroll: true });
+    }
+    var p = frame.closest('.step').querySelector('[data-hl]');
+    if (p) p.innerHTML = markFirst(inline(p.dataset.hl), info[0]);
+    if (announce) say((index + 1) + ' / ' + keys.length + ' ' + info[1]);
+  }
+
+  // ----- ①~⑥ 바로가기 -----
+  var STEPS = [['s1', '①', C.setup.steps[0].title], ['s2', '②', C.setup.steps[1].title]].concat(C.steps.map(function (st) { return [st.id, st.n, st.title]; }));
+  var current = 'project';
+  function progressNav(cls) {
+    return '<nav class="' + cls + '" aria-label="원스톱 실습 단계">' + STEPS.map(function (s) {
+      return '<a href="#' + s[0] + '" data-go="' + s[0] + '"' + (s[0] === current ? ' aria-current="step"' : '') + '><span class="p-num" aria-hidden="true">' + s[1] + '</span><span class="p-title">' + esc(s[2]) + '</span><span class="sr">' + s[1] + ' ' + esc(s[2]) + '</span></a>';
+    }).join('') + '</nav>';
+  }
+  function setCurrent(id) {
+    current = id;
+    document.querySelectorAll('[data-go]').forEach(function (a) { if (a.dataset.go === id) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+    main.querySelectorAll('.step,.sub').forEach(function (sec) { sec.classList.toggle('current', sec.id === id); });
+  }
+
+  function check(text) { return '<div class="check"><div><b>됐는지 확인</b><p>' + inline(text) + '</p></div></div>'; }
   function stuck(list, summary) {
     var items = [];
     (list || []).forEach(function (x) {
@@ -106,25 +173,28 @@
     h.push('<p class="kicker">3 · 실습</p><h1 tabindex="-1">' + esc(title) + '</h1>');
     h.push('<p class="goal">' + inline(C.goal) + '</p>');
     h.push('<ul class="concept">' + C.concept.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</ul>');
-    h.push('<div class="env-bar"><span>내 환경: <b data-env-label>' + esc(code ? LABEL[code] : '아직 안 골랐어요') + '</b></span><button type="button" class="secondary" data-env-open aria-haspopup="dialog">내 환경 고르기</button></div>');
+
+    h.push(progressNav('m-progress'));
 
     // ①·② 접힘
     var su = C.setup;
     h.push('<details class="setup"><summary><span class="s-text"><b>' + esc(su.summary) + '</b><span>' + inline(su.lead) + '</span></span></summary><div class="setup-body">');
     su.steps.forEach(function (st) {
-      h.push('<section class="sub"><h3>' + esc(st.n + ' ' + st.title) + '</h3>' + envText(st.do) + envLink(st.download) + check(st.check) + '</section>');
+      h.push('<section class="sub" id="s' + (su.steps.indexOf(st) + 1) + '"><h3 tabindex="-1">' + esc(st.n + ' ' + st.title) + '</h3>' + envText(st.do) + envLink(st.download) + check(st.check) + '</section>');
     });
     h.push(stuck(su.stuck) + '</div></details>');
 
     C.steps.forEach(function (st) {
-      h.push('<section class="step" id="' + st.id + '" aria-labelledby="' + st.id + '-h"><h2 id="' + st.id + '-h"><span class="num">' + esc(st.n) + '</span> ' + esc(st.title) + '</h2>');
+      h.push('<section class="step" id="' + st.id + '" aria-labelledby="' + st.id + '-h"><h2 id="' + st.id + '-h" tabindex="-1"><span class="num">' + esc(st.n) + '</span> ' + esc(st.title) + '</h2>');
       if (st.id === 'project') {
         var pv = st.variants[C.decisions.project] || st.variants.A;
-        h.push('<div class="do">' + envText(pv.do) + '</div>' + check(pv.check) + stuck(st.stuck));
+        var pk = capKeys(C.decisions.project === 'B' ? 'projectB' : 'projectA');
+        h.push('<div class="do">' + actionText(pv.do, pk) + '</div>' + carousel(pk, 'project') + check(pv.check) + stuck(st.stuck));
       } else if (st.id === 'rules') {
-        h.push('<div class="do">' + envText(st.do) + '</div>' + copyBox(st.copy.label, st.copy.from));
+        var rk = capKeys('rules');
+        h.push('<div class="do">' + actionText(st.do, rk) + '</div>' + copyBox(st.copy.label, st.copy.from));
         if (C.decisions.project === 'B') h.push('<p class="alt"><b>공유 프로젝트 지침이 읽기 전용이면</b> ' + inline(st.doReadonlyB) + '</p>');
-        h.push(check(st.check) + stuck(st.stuck));
+        h.push(carousel(rk, 'rules') + check(st.check) + stuck(st.stuck));
       } else if (st.id === 'verify') {
         h.push('<div class="do">' + envText(st.do) + '</div>' + copyBox(st.copy.label, st.copy.from) + check(st.check));
         h.push('<details class="help more"><summary>' + esc(st.more.summary) + '</summary>' + st.more.items.map(function (it) {
@@ -153,8 +223,15 @@
 
     // 자세한 버전 링크에 지금 환경을 붙인다.
     main.querySelectorAll('a[data-detail]').forEach(function (a) { a.setAttribute('href', withEnv(a.getAttribute('href'))); });
-    document.querySelectorAll('[data-env-label]').forEach(function (el) { el.textContent = code ? LABEL[code] : (el.closest('.env-bar') ? '아직 안 골랐어요' : '고르기'); });
+    // 환경은 헤더 버튼 하나로 고른다(PRD "상단에서 한 번"). 고르기 전에는 버튼을 노랑으로 강조한다(대화상자 자동 열기는 하지 않음 — 읽기를 막지 않게).
+    document.querySelectorAll('[data-env-label]').forEach(function (el) { el.textContent = code ? LABEL[code] : '고르기'; });
+    var hb = document.querySelector('header [data-env-open]');
+    hb.classList.toggle('needs-env', !code);
+    hb.setAttribute('aria-label', code ? '내 환경 ' + LABEL[code] + ', 바꾸기' : '내 환경 고르기. 고르면 내 환경 안내만 보여요');
     main.querySelectorAll('input[data-check]').forEach(function (cb) { cb.checked = !!checks[cb.dataset.check]; });
+    var rail = document.getElementById('rail');
+    if (rail) rail.innerHTML = progressNav('progress');
+    setCurrent(current);
   }
 
   function checklistBox(st) {
@@ -203,7 +280,43 @@
     var tg = e.target.closest('.copy-toggle');
     if (tg) { var b = tg.closest('[data-copy]'); setOpen(b, tg.getAttribute('aria-expanded') !== 'true'); return; }
     if (e.target.closest('[data-env-open]')) openEnv(e.target.closest('[data-env-open]'));
+    var mv = e.target.closest('[data-move],[data-slide]');
+    if (mv) { var fr = mv.closest('.carousel'); slide(fr, mv.dataset.slide === undefined ? +fr.dataset.index + +mv.dataset.move : +mv.dataset.slide, true); }
   });
+  // ①~⑥ 바로가기(본문 위 6칸·오른쪽 단계 열 공용): ①·②는 묶음을 먼저 열고, 해당 제목으로 이동·초점
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-go]'); if (!a) return;
+    e.preventDefault();
+    var id = a.dataset.go, sec = document.getElementById(id);
+    if (!sec) return;
+    if (id === 's1' || id === 's2') main.querySelector('.setup').open = true;
+    setCurrent(id);
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    sec.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    sec.querySelector('h2,h3').focus({ preventScroll: true });
+  });
+  main.addEventListener('keydown', function (e) {
+    var fr = e.target.closest('.carousel');
+    if (fr && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); slide(fr, +fr.dataset.index + (e.key === 'ArrowLeft' ? -1 : 1), true); }
+  });
+  var touch = null;
+  main.addEventListener('touchstart', function (e) { if (e.target.closest('.carousel')) touch = e.changedTouches[0]; }, { passive: true });
+  main.addEventListener('touchend', function (e) {
+    var fr = e.target.closest('.carousel'); if (!fr || !touch) return;
+    var t = e.changedTouches[0], dx = t.clientX - touch.clientX, dy = t.clientY - touch.clientY; touch = null;
+    if (Math.abs(dx) >= 40 && Math.abs(dx) >= Math.abs(dy) * 1.5) slide(fr, +fr.dataset.index + (dx < 0 ? 1 : -1), true);
+  }, { passive: true });
+  // 스크롤 위치로 현재 단계 갱신(보이는 단계 중 제목이 위쪽 190px 안에 든 마지막 것). 체크 기록과는 별개.
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var hit = null;
+      STEPS.forEach(function (s) { var el = document.getElementById(s[0]); if (!el || !el.offsetParent) return; var r = el.getBoundingClientRect(); if (r.top < 190 && r.bottom > 80) hit = s[0]; });
+      if (hit && hit !== current) setCurrent(hit);
+    });
+  }, { passive: true });
   main.addEventListener('change', function (e) {
     var cb = e.target.closest('input[data-check]');
     if (cb) checks[cb.dataset.check] = cb.checked;
@@ -230,9 +343,8 @@
       var os = dlg.querySelector('input[name=os]:checked'), tool = dlg.querySelector('input[name=tool]:checked');
       env = { os: os ? os.value : env.os, tool: tool ? tool.value : env.tool };
       history.replaceState(null, '', location.pathname + envQuery() + location.hash);
-      var keep = opener && opener.closest('header') ? 'header' : 'main';
       render();
-      opener = keep === 'header' ? document.querySelector('header [data-env-open]') : main.querySelector('.env-bar [data-env-open]');
+      opener = document.querySelector('header [data-env-open]');
       say('환경을 ' + (envCode() ? LABEL[envCode()] : [env.os, env.tool].filter(Boolean).join(' · ')) + '(으)로 바꿨어요.');
     }
     if (opener) opener.focus();
