@@ -180,3 +180,5 @@ body[data-view=hub] .stepper{display:none}
 .validation .check-group{margin:.9em 0 .3em;font-size:.95em}
 .validation .check-group:first-of-type{margin-top:.2em}
 .copy-head button{white-space:nowrap;flex-shrink:0} /* QA3 19c: 375px — "복사" must not break into two lines */
+/* QA 12/7: Korean words in the finish one-page list do not break mid-word ("스/킬" at 390). */
+.one-page li{word-break:keep-all;overflow-wrap:anywhere}
