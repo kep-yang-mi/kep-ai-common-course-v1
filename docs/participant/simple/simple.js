@@ -110,7 +110,7 @@
 
     // ①·② 접힘
     var su = C.setup;
-    h.push('<details class="setup"><summary><b>' + esc(su.summary) + '</b><span>' + inline(su.lead) + '</span></summary><div class="setup-body">');
+    h.push('<details class="setup"><summary><span class="s-text"><b>' + esc(su.summary) + '</b><span>' + inline(su.lead) + '</span></span></summary><div class="setup-body">');
     su.steps.forEach(function (st) {
       h.push('<section class="sub"><h3>' + esc(st.n + ' ' + st.title) + '</h3>' + envText(st.do) + envLink(st.download) + check(st.check) + '</section>');
     });

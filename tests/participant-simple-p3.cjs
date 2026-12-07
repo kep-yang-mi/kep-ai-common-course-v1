@@ -138,8 +138,9 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
   // 6) 체크리스트 상자가 한 화면(캡처 한 장)에 들어오는지
   for (const [w, h] of [[390, 844], [1280, 720]]) for (const e of ENVS.slice(1)) {
     await page.setViewportSize({ width: w, height: h }); await page.goto(url(e));
-    const r = await page.$eval('#checklist-box', x => { const b = x.getBoundingClientRect(); return { h: b.height, w: b.width }; });
-    assert.ok(r.h <= h && r.w <= w, `${w}×${h} ${e.join('·')} 체크리스트 상자 ${Math.round(r.w)}×${Math.round(r.h)} 한 화면`);
+    // 위에 붙는 헤더 아래 남는 높이 안에 상자 전체(제목·환경·5줄·접힌 스킬 줄)가 들어와야 캡처 한 장에 찍힌다.
+    const r = await page.$eval('#checklist-box', x => { const b = x.getBoundingClientRect(); return { h: b.height, w: b.width, top: document.querySelector('header.top').getBoundingClientRect().height }; });
+    assert.ok(r.h <= h - r.top && r.w <= w, `${w}×${h} ${e.join('·')} 체크리스트 상자 ${Math.round(r.w)}×${Math.round(r.h)} 한 화면`);
   }
   await b.close();
   console.log(JSON.stringify(out));
