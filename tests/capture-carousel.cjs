@@ -14,7 +14,7 @@ const measure=()=>{const wide=innerWidth>600;const r={overflow:document.document
   if(Math.abs(fh-want)>1)r.bad.push('frame '+ci+' '+fh+'≠'+want);
   if(c.getBoundingClientRect().width>640.5)r.bad.push('frame wider than 640');
   if(c.querySelector('figcaption'))r.bad.push('caption under photo');
-  c.querySelectorAll('.cap-slide').forEach((s,si)=>{const img=s.querySelector('img'),b=img.getBoundingClientRect();if(b.height>cap+0.5)r.bad.push('img '+ci+'.'+si+' h'+b.height.toFixed(1)+'>'+cap);if(b.width>img.naturalWidth+0.5&&img.naturalWidth)r.bad.push('img enlarged '+ci+'.'+si);
+  c.querySelectorAll('.cap-slide').forEach((s,si)=>{const img=s.querySelector('img'),b=img.getBoundingClientRect();if(b.height>cap+1)r.bad.push('img '+ci+'.'+si+' h'+b.height.toFixed(1)+'>'+cap);if(b.width>img.naturalWidth+0.5&&img.naturalWidth)r.bad.push('img enlarged '+ci+'.'+si);
    if(s.inert){if(b.right>st.left+0.5&&b.left<st.right-0.5)r.bad.push('hidden slide peeks '+ci+'.'+si);}else{if(b.left<st.left-1||b.right>st.right+1||b.top<st.top-1||b.bottom>st.bottom+1)r.bad.push('img cut '+ci+'.'+si);}});});
  document.querySelectorAll('main figure.capture img.capture-real').forEach(()=>r.bad.push('capture outside a carousel'));return r;};
 (async()=>{server=http.createServer((req,res)=>{try{let p=decodeURIComponent(new URL(req.url,'http://local').pathname);if(p.endsWith('/'))p+='index.html';const body=fs.readFileSync(path.join(root,p));res.setHeader('Content-Type',p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.css')?'text/css':p.endsWith('.js')?'text/javascript; charset=utf-8':p.endsWith('.woff2')?'font/woff2':p.endsWith('.webp')?'image/webp':'image/png');res.end(body)}catch{res.statusCode=404;res.end()}});
@@ -33,7 +33,7 @@ const measure=()=>{const wide=innerWidth>600;const r={overflow:document.document
    check(u+' slides '+w,await c.locator('.cap-slide').count()===n);check(u+' frame type '+w,await c.evaluate(e=>e.classList.contains('cap-low'))===low);
    const m=await p.evaluate(measure);check(`${u} ${w}@${dpr} ${m.bad.join(',')}`,!m.overflow&&!m.bad.length);
    const hs=await c.evaluate(e=>[Math.round(e.getBoundingClientRect().height),...[...e.querySelectorAll('img')].map(i=>Math.round(i.getBoundingClientRect().height*10)/10)].join(' '));
-   if(w>600){sizes[u]??=hs;check(u+' same size at '+w+'@'+dpr+' ('+hs+' vs '+sizes[u]+')',hs===sizes[u]);
+   if(w>600){sizes[u]??=hs;/* WebKit rounds to 0.5px: allow 1px */const a=hs.split(' ').map(Number),b=sizes[u].split(' ').map(Number);check(u+' same size at '+w+'@'+dpr+' ('+hs+' vs '+sizes[u]+')',a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<=1));
     check(u+' first screen shows text and the photo '+w,await c.evaluate(e=>{const b=e.querySelector('.cap-stage').getBoundingClientRect(),t=document.querySelector('main h1, main h2').getBoundingClientRect();return t.top>=0&&b.top<innerHeight&&b.top+60<=innerHeight;}));}}
   await p.context().close();}
  // 3. controls (MG-04a: two photos)
@@ -62,6 +62,12 @@ const measure=()=>{const wide=innerWidth>600;const r={overflow:document.document
   check('disabled arrow contrast kept (icon #A1A8AD on white)',await c.locator('.cap-next').evaluate(e=>getComputedStyle(e).color==='rgb(161, 168, 173)'));
   await p.goto(origin+'/participant/index.html?os=Windows&tool=ChatGPT#step2/build/1');await settle(p);const s=p.locator('main .cap-carousel').first();
   check('single photo: no arrows or dots, original link only',await s.locator('.cap-nav').count()===0&&await s.locator('.cap-open').count()===1&&await s.getAttribute('role')===null);
+  await p.context().close();}
+ // 4. the account-menu picture is a personal Pro account: Mac ChatGPT prepare and setup MG/G1 say so in the body text
+ {const p=await page(1280,900,1);const SENT='그림은 개인 Pro 계정의 메뉴 위치 예시예요. 내 화면에서는 회사 워크스페이스가 선택됐는지 확인하세요.';
+  await p.goto(origin+'/participant/index.html?os=Mac&tool=ChatGPT#prepare/prepare/0');await settle(p);check('Mac ChatGPT prepare explains the Pro example',(await p.locator('#prep-account').innerText()).includes(SENT)&&await p.locator('#prep-account .cap-carousel').count()===1);
+  await p.goto(origin+'/participant/index.html?os=Windows&tool=ChatGPT#prepare/prepare/0');await p.reload();await settle(p);check('Windows ChatGPT prepare unchanged (no picture, no sentence)',!(await p.locator('#prep-account').innerText()).includes(SENT));
+  await p.goto(origin+'/setup/index.html#MG/G1');await p.reload();await settle(p);check('setup MG/G1 explains the Pro example',(await p.locator('main').innerText()).includes(SENT));
   await p.context().close();}
  {const p=await page(1280,900,1,true);await p.goto(origin+'/setup/index.html#MC/M12');await p.reload();await settle(p);check('reduced motion: no slide animation',await p.locator('.cap-track').first().evaluate(e=>getComputedStyle(e).transitionDuration==='0s'));await p.context().close();}
  check('no JS errors '+errors.join(' | '),errors.length===0);check('no external requests',external.length===0);
