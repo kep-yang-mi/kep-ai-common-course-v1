@@ -28,16 +28,15 @@ try{for(const width of [1366,390,320])for(const tool of ['Claude','ChatGPT']){
  await p.goto(origin+'/participant/?os=Mac&tool='+tool+'#overview');const go=async r=>{await p.evaluate(r=>CourseTutorial.go(r),r);await p.waitForFunction(r=>document.querySelector('main').dataset.route===r,r);};
  const tag=width+' '+tool;
  // 12/5 first screen: story title is the h1; the practice guide heading follows the cards.
- check(tag+' concise hero',await p.locator('h1').innerText()==='AI에게 일 맡기는 실습'&&(await p.locator('.hub-info h2').first().innerText())==='AI 공통과정 실습 안내');
+ check(tag+' concise hero',await p.locator('h1').innerText()==='AI에게 일 맡기는 실습'&&await p.locator('.hub .hero li').count()===0/* 12/7 (lead): hero chips removed */);
  check(tag+' header has no progress action',await p.locator('header [data-personal]').count()===0);
- check(tag+' overview retains progress in one-line operations',await p.locator('.hero-ops [data-personal=progress]').count()===1);
- check(tag+' primary starts before diagnostic',await p.locator('#start-practice').getAttribute('href')==='#prepare/prepare/0');
- check(tag+' diagnostic remains separate entry without submission',await p.locator('.diagnostic-entry a').getAttribute('href')==='#step1/build/0'&&!(await p.locator('.diagnostic-entry').innerText()).includes('선택 실습'));
- check(tag+' capture-pending three cards preserved',await p.locator('.learn').count()===3);
- await p.locator('#start-practice').click();await p.waitForFunction(()=>location.hash==='#prepare/prepare/0'&&document.querySelector('main').dataset.route==='prepare/prepare/0');check(tag+' direct start opens prepare',await p.locator('.phase-nav').count()===1);
+ // 12/7 (lead): the practice guide under the cards (start buttons, diagnostic link, three cards, timetable) is removed; the hub starts at the 준비 card.
+ check(tag+' no practice guide block',await p.locator('.hub-info, #start-practice, .diagnostic-entry, .today-schedule, .hero-ops').count()===0);
+ const prep=p.locator('.card[data-story=prepare]');
+ check(tag+' prepare card is the first action',await prep.getAttribute('data-first')!==null&&await prep.getAttribute('href')==='#prepare/prepare/0'&&(await prep.locator('.state').innerText())==='여기서 시작');
+ await prep.click();await p.waitForFunction(()=>location.hash==='#prepare/prepare/0'&&document.querySelector('main').dataset.route==='prepare/prepare/0');check(tag+' direct start opens prepare',await p.locator('.phase-nav').count()===1);
  for(const r of ['prepare/prepare/0']){await go(r);await p.locator('.confirm input').check();}
- await go('overview');check(tag+' resume skips unvisited optional Step1',await p.locator('#start-practice').getAttribute('href')==='#step2/prepare/0'&&await p.locator('#start-practice').innerText()==='이어서 하기 →');
- await go('step1/build/0');await p.locator('.confirm input').check();await go('overview');check(tag+' diagnostic checks do not trap resume',await p.locator('#start-practice').getAttribute('href')==='#step2/prepare/0');
+ await go('overview');/* hub labels after starting (opened / in progress / done) are covered by participant-qa2 A2 */
  for(const[route,label,optional,result]of [['step1/build/1','직접 실습',true,false],['step1/verify/0','시연·개별 실습',true,false],['step2/verify/0','직접 실습',false,false],['step2/verify/1','시연·개별 실습',false,false],['step4/build/0','시연·개별 실습',true,false],// 12/6 16:34/16:39 (lead): the hands-on submission is the Step 2 checklist screen for both tools; Step 3 is 더 배우기(선택) with no submission chip.
 ['step2/verify/5','직접 실습',false,true],['step3/prepare/0','진행자와 함께',true,false],['step3/build/1','시연·개별 실습',true,false],['step3/verify/0','시연·개별 실습',true,false]]){
   await go(route);const labels=await p.locator('.screen-heading .participation summary').allInnerTexts();check(tag+' mode '+route,!labels.includes(label)&&!/진행자와 함께|시연·개별 실습|직접 실습/.test(labels.join())&&await p.locator('.mode-time').count()===0&&!labels.includes('선택 실습')&&labels.includes('실습 결과 제출')===result);

@@ -14,7 +14,7 @@ for(const os of ['Mac','Windows'])for(const tool of ['Claude','ChatGPT']){
       while(n=w.nextNode()){if(n.parentElement.closest('pre,code,script,style'))continue;if(/\*\*|<br\s*\/?>|`/i.test(n.textContent))out.push(n.textContent.trim().slice(0,80));}return out;});
     found.forEach(t=>hits.push(os+'/'+tool+' #'+r+': '+t));}
   // the three spots the lead reported now render bold text
-  await p.goto('file://'+page+'?os='+os+'&tool='+tool+'#overview');assert.ok(await p.locator('.hero-ops strong').count()>=1,'실습 안내 bold');
+  /* 12/7: the first-screen guide is removed; the same submission sentence renders bold on the finish screen */await p.goto('file://'+page+'?os='+os+'&tool='+tool+'#finish/prepare/0');await p.reload();assert.ok((await p.locator('main strong').allInnerTexts()).includes('Step 2 체크리스트 화면 1장과 미션 1개'),'실습 안내 bold');
   await p.goto('file://'+page+'?os='+os+'&tool='+tool+'#step2/prepare/0');assert.ok(await p.locator('.frame-keep strong').count()>=2,'Step 2 알아 두기 bold');
   await p.goto('file://'+page+'?os='+os+'&tool='+tool+'#finish/wrap/0');const op=p.locator('.one-page li',{hasText:'프로젝트 지침'});assert.equal(await op.locator('strong').count(),2,'마무리 한 장 bold');assert.equal(await op.locator('br').count(),1,'마무리 한 장 line break');
   // completion check persists across reload, per environment

@@ -28,14 +28,12 @@ block('A1 submission screen names per tool, with direct links',async()=>{
 });
 
 // Timetable B (lead 12/6 16:39, Operator #49 F1): the whole hub schedule is checked in all four environments, not just its first line.
-block('Schedule B: every line, all four environments',async()=>{
-  const want=['14:04 준비','14:09 Step 1','14:30 Step 2','14:50 Step 4','14:55 마무리','15:00~15:25 개별 실습','15:25 설문'];
-  for(const[os,tool]of[['Mac','Claude'],['Windows','Claude'],['Mac','ChatGPT'],['Windows','ChatGPT']]){const p=await page('?os='+os+'&tool='+tool+'#overview');await p.waitForSelector('.today-schedule');
-    const lines=(await p.locator('.today-schedule li').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim());
-    check('schedule lines in order '+os+tool,JSON.stringify(lines.map(l=>{const m=l.match(/^([0-9:~]+) ([^:]+)/);return m?m[1]+' '+m[2]:l;}))===JSON.stringify(want),lines);
-    const all=await p.locator('.today-schedule').innerText();
-    check('schedule has submission and optional Step 3 '+os+tool,all.includes('회사 원칙은 지침에, 회의록 정리는 스킬에 저장하고 확인해요.')&&all.includes('Step 4 이어 하기, 제출. 시간이 남으면 Step 3 더 배우기(선택)')&&all.includes('확인 질문을 마친 뒤 Step 2 체크리스트 화면을 한 장 캡처하세요'));
-    check('no old schedule wording '+os+tool,!/14:40|Step 4는 선택|시연/.test(all),all);
+// 12/7 (lead): the first-screen practice guide (timetable, start buttons, three cards) is covered by the opening slides; the hub starts at 준비.
+block('Schedule B: no timetable or practice guide on the first screen, all four environments',async()=>{
+  for(const[os,tool]of[['Mac','Claude'],['Windows','Claude'],['Mac','ChatGPT'],['Windows','ChatGPT']]){const p=await page('?os='+os+'&tool='+tool+'#overview');await p.waitForSelector('.hub .cards');
+    const all=await p.locator('main').innerText();
+    check('no timetable or guide block '+os+tool,await p.locator('.today-schedule, .hub-info, #start-practice, .hub .foot').count()===0&&!/14:04|15:00부터는|실습 일정|진단 프롬프트로 시작하기|결과는 내가 확인한다/.test(all),all.slice(0,200));
+    check('prepare card says 여기서 시작 '+os+tool,(await p.locator('.card[data-story=prepare][data-first] .state').innerText())==='여기서 시작');
     await p.context().close();}
 });
 
