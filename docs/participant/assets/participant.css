@@ -27,7 +27,7 @@ button.intro-continue:not(:disabled):active{transform:translateX(-50%) scale(.96
 .capture-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.capture-pair .capture{min-width:0}.capture-pair .capture-image{min-height:220px}@media(max-width:780px){.capture-pair{grid-template-columns:1fr}.capture-pair .capture-image{min-height:160px}}
 
 .course-spine{font-size:14px;line-height:1.8;padding:12px 16px;border:1px solid #d8e2ef;border-radius:12px;background:#fff;color:#52657b}.course-spine strong{color:#1458a7}
-.capture+.capture{margin-block-start:20px}.capture-real{display:block;max-width:100%;width:auto;height:auto;max-height:520px;object-fit:contain;margin-inline:auto}.capture-zoom{display:block;border:1px solid #d5dfeb;border-radius:12px;padding:12px;background:#fff;color:var(--primary);text-decoration:underline}.capture-zoom>span{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px}.capture figcaption{overflow-wrap:anywhere}.capture-zoom:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.capture+.capture{margin-block-start:20px}.capture-real{display:block;max-width:100%;width:auto;height:auto;max-height:360px;object-fit:contain;margin-inline:auto}.capture-zoom{display:block;border:1px solid #d5dfeb;border-radius:12px;padding:12px;background:#fff;color:var(--primary);text-decoration:underline}.capture-zoom>span{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px}.capture figcaption{overflow-wrap:anywhere}.capture-zoom:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
 /* 12/4 compact layout: header, step bar, phase tabs, placeholders */
 .site-header{min-height:60px;padding-block:8px}.stepper{padding-block:8px}main{padding-top:16px}
 .phase-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.phase-row .list-link{font-size:12px;color:#5e6d81;white-space:nowrap}
@@ -167,7 +167,7 @@ body[data-view=hub] .stepper{display:none}
 .capture-pair.stack{grid-template-columns:1fr}
 
 /* PM 12/6: wide screens fit the column (whole image, no sideways scroll); narrow screens keep a minimum scale with sideways scroll */
-.capture-min .capture-real,.capture-natural .capture-real{max-height:none}
+/* 12/7 (lead): every capture is at most 360px tall on wide screens; the full size opens with '이미지 크게 보기'. On narrow screens the minScale rule below still applies. */
 @media(max-width:780px){.capture-natural .capture-zoom{overflow-x:auto}.capture-natural .capture-real{max-width:none;max-height:none;margin-inline:0}.capture-min .capture-zoom{overflow-x:auto}.capture-min .capture-real{max-width:none;max-height:none;margin-inline:0;width:max(min(100%,calc(var(--w)*1px)),calc(var(--w)*var(--s)*1px));height:auto}}
 .dialog-links a{display:flex;align-items:center;min-height:44px}
 /* QA2 A5: on small screens the picture answer areas are 13 to 16px tall, so the same answers are also offered as 44px text buttons */
