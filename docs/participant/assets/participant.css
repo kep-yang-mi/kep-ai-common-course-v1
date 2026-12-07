@@ -202,3 +202,6 @@ body[data-view=hub] .stepper{display:none}
 /* 12/7: the hub starts at 준비 — the prepare card says 여기서 시작 until the learner starts */
 .hub .card[data-first]{border-width: 2px;}
 .hub .card[data-first] .state{color: #5c4300; background: #fff1bf; border-radius: 999px; padding: 2px 8px; font-weight: 700;}
+/* 12/7: the hero title is the course name; a small Pilot badge replaces the "2026 AI 공통과정" line (the contents panel still shows that line) */
+.hub .hero-badge{display: inline-block; padding: 0 11px; border: 1px solid #e4ab3c; border-radius: 999px; background: #fff6dc; color: #5c4300; font-size: 13px; font-weight: 700; letter-spacing: .02em; line-height: 20px;}
+@media (max-width: 639px){.hub .hero-badge{font-size: 12px; line-height: 18px; padding: 0 9px;}}

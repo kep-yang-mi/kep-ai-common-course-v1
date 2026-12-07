@@ -28,7 +28,7 @@ try{for(const width of [1366,390,320])for(const tool of ['Claude','ChatGPT']){
  await p.goto(origin+'/participant/?os=Mac&tool='+tool+'#overview');const go=async r=>{await p.evaluate(r=>CourseTutorial.go(r),r);await p.waitForFunction(r=>document.querySelector('main').dataset.route===r,r);};
  const tag=width+' '+tool;
  // 12/5 first screen: story title is the h1; the practice guide heading follows the cards.
- check(tag+' concise hero',await p.locator('h1').innerText()==='AI에게 일 맡기는 실습'&&await p.locator('.hub .hero li').count()===0/* 12/7 (lead): hero chips removed */);
+ check(tag+' concise hero',await p.locator('h1').innerText()==='AI 공통과정'/* 12/7 (lead): course name as title with a Pilot badge */&&(await p.locator('.hub .hero-badge').innerText())==='Pilot'&&await p.locator('.hub .hero .course').count()===0&&await p.locator('.hub .hero li').count()===0/* 12/7 (lead): hero chips removed */);
  check(tag+' header has no progress action',await p.locator('header [data-personal]').count()===0);
  // 12/7 (lead): the practice guide under the cards (start buttons, diagnostic link, three cards, timetable) is removed; the hub starts at the 준비 card.
  check(tag+' no practice guide block',await p.locator('.hub-info, #start-practice, .diagnostic-entry, .today-schedule, .hero-ops').count()===0);
