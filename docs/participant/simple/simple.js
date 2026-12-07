@@ -1,0 +1,242 @@
+// 심플 버전 페이지 3(원스톱). 데이터: index.html 의 #simple-data (content.json + 자세한 버전에서 가져온 복사·체크리스트 문장).
+// 환경은 주소 ?os=&tool= 에 둔다(자세한 버전과 같은 형식). 체크 상태는 화면 메모리에만 둔다(저장·전송 없음).
+(function () {
+  'use strict';
+  var DATA = JSON.parse(document.getElementById('simple-data').textContent);
+  var C = DATA.content, S = DATA.shared;
+  var OS = ['Mac', 'Windows'], TOOLS = ['Claude', 'ChatGPT'];
+  var CODE = { 'Mac|Claude': 'MC', 'Windows|Claude': 'WC', 'Mac|ChatGPT': 'MG', 'Windows|ChatGPT': 'WG' };
+  var LABEL = { MC: 'Mac · Claude', WC: 'Windows · Claude', MG: 'Mac · ChatGPT', WG: 'Windows · ChatGPT', Claude: 'Claude', ChatGPT: 'ChatGPT', Mac: 'Mac', Windows: 'Windows' };
+  var env = readEnv();
+  var checks = {}; // 체크 상태: 화면 메모리만
+  var main = document.getElementById('main');
+  var status = document.getElementById('status');
+
+  function readEnv() {
+    var q = new URLSearchParams(location.search);
+    var os = OS.indexOf(q.get('os')) >= 0 ? q.get('os') : null;
+    var tool = TOOLS.indexOf(q.get('tool')) >= 0 ? q.get('tool') : null;
+    return { os: os, tool: tool };
+  }
+  function envCode() { return env.os && env.tool ? CODE[env.os + '|' + env.tool] : null; }
+  function envQuery() {
+    var q = new URLSearchParams();
+    if (env.os) q.set('os', env.os);
+    if (env.tool) q.set('tool', env.tool);
+    var s = q.toString();
+    return s ? '?' + s : '';
+  }
+  /** 자세한 버전 링크에 같은 환경을 붙인다: "../#a/b/0" → "../?os=..&tool=..#a/b/0" */
+  function withEnv(href) {
+    var i = href.indexOf('#');
+    var base = i < 0 ? href : href.slice(0, i), hash = i < 0 ? '' : href.slice(i);
+    return base.split('?')[0] + envQuery() + hash;
+  }
+
+  // 환경별 값: 문자열이면 그대로. 객체면 OS+도구 코드 → 도구 → OS 순으로 고른다. 못 고르면 null.
+  function pick(v) {
+    if (v == null || typeof v === 'string') return v;
+    var code = envCode();
+    if (code && v[code] != null) return v[code];
+    if (env.tool && v[env.tool] != null) return v[env.tool];
+    if (env.os && v[env.os] != null) return v[env.os];
+    return null;
+  }
+  /** 이 값이 지금 환경에 해당하는가(환경 전용 키만 있는 객체는 그 환경에서만 보인다). */
+  function applies(v) {
+    if (v == null || typeof v === 'string') return true;
+    return pick(v) != null;
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /** 문장 안의 `메뉴 이름`만 코드 글꼴로. 나머지는 글자 그대로. */
+  function inline(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); }
+
+  /** 환경별 문장. 환경을 골랐으면 해당 갈래 하나, 안 골랐으면 접힌 "환경별 안내 보기"에 모든 갈래. */
+  function envText(v, tag) {
+    tag = tag || 'p';
+    if (v == null) return '';
+    if (typeof v === 'string') return '<' + tag + '>' + inline(v) + '</' + tag + '>';
+    var one = pick(v);
+    if (one != null) return '<' + tag + ' data-env-branch>' + inline(one) + '</' + tag + '>';
+    var keys = Object.keys(v).filter(function (k) { return k.charAt(0) !== '_'; });
+    return '<details class="envs"><summary>환경별 안내 보기</summary><dl>' + keys.map(function (k) {
+      return '<dt>' + esc(LABEL[k] || k) + '</dt><dd>' + inline(v[k]) + '</dd>';
+    }).join('') + '</dl></details>';
+  }
+  function envLink(v) {
+    if (!v) return '';
+    var one = pick(v);
+    var list = one ? [one] : Object.keys(v).map(function (k) { return v[k]; });
+    return '<p class="dl">' + list.map(function (x) {
+      return '<a href="' + esc(x.href) + '" target="_blank" rel="noopener">' + esc(x.label) + ' ↗<span class="sr"> 새 탭에서 열림</span></a>';
+    }).join(' · ') + '</p>';
+  }
+
+  var copySeq = 0;
+  function copyBox(label, key, opts) {
+    opts = opts || {};
+    var text = S.copies[key].text;
+    var id = 'copy-' + (++copySeq);
+    var long = text.split('\n').length > 3;
+    return '<div class="copy' + (long ? ' is-long' : '') + (opts.small ? ' small' : '') + '" data-copy="' + key + '">' +
+      '<div class="copy-head"><span class="copy-title">' + esc(label) + '</span>' +
+      (long ? '<button type="button" class="ghost copy-toggle" aria-expanded="false" aria-controls="' + id + '">펼치기</button>' : '') +
+      '<button type="button" class="copy-btn" data-copy-btn aria-describedby="' + id + '-t">전체 복사</button></div>' +
+      '<span class="sr" id="' + id + '-t">' + esc(label) + '</span>' +
+      '<pre class="copy-body' + (long ? ' collapsed' : '') + '" id="' + id + '" tabindex="0">' + esc(text) + '</pre></div>';
+  }
+  function check(text) { return '<div class="check"><b>됐는지 확인</b><p>' + inline(text) + '</p></div>'; }
+  function stuck(list, summary) {
+    var items = [];
+    (list || []).forEach(function (x) {
+      if (applies(x)) { items.push('<li>' + inline(pick(x)) + '</li>'); return; }
+      // 환경 전용 문장(예: Windows · Claude 만): 환경을 고르기 전에는 갈래 이름을 붙여 보여 주고, 다른 환경을 골랐으면 숨긴다.
+      if (!envCode()) Object.keys(x).forEach(function (k) { items.push('<li><span class="tag">' + esc(LABEL[k] || k) + '</span> ' + inline(x[k]) + '</li>'); });
+    });
+    if (!items.length) return '';
+    return '<details class="help"><summary>' + esc(summary || '막히면 보기') + '</summary><ul>' + items.join('') + '</ul></details>';
+  }
+
+  function render() {
+    var code = envCode();
+    var title = C.decisions.title;
+    var h = [];
+    h.push('<article class="page" data-page="p3">');
+    h.push('<p class="kicker">3 · 실습</p><h1 tabindex="-1">' + esc(title) + '</h1>');
+    h.push('<p class="goal">' + inline(C.goal) + '</p>');
+    h.push('<ul class="concept">' + C.concept.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</ul>');
+    h.push('<div class="env-bar"><span>내 환경: <b data-env-label>' + esc(code ? LABEL[code] : '아직 안 골랐어요') + '</b></span><button type="button" class="secondary" data-env-open aria-haspopup="dialog">내 환경 고르기</button></div>');
+
+    // ①·② 접힘
+    var su = C.setup;
+    h.push('<details class="setup"><summary><b>' + esc(su.summary) + '</b><span>' + inline(su.lead) + '</span></summary><div class="setup-body">');
+    su.steps.forEach(function (st) {
+      h.push('<section class="sub"><h3>' + esc(st.n + ' ' + st.title) + '</h3>' + envText(st.do) + envLink(st.download) + check(st.check) + '</section>');
+    });
+    h.push(stuck(su.stuck) + '</div></details>');
+
+    C.steps.forEach(function (st) {
+      h.push('<section class="step" id="' + st.id + '" aria-labelledby="' + st.id + '-h"><h2 id="' + st.id + '-h"><span class="num">' + esc(st.n) + '</span> ' + esc(st.title) + '</h2>');
+      if (st.id === 'project') {
+        var pv = st.variants[C.decisions.project] || st.variants.A;
+        h.push('<div class="do">' + envText(pv.do) + '</div>' + check(pv.check) + stuck(st.stuck));
+      } else if (st.id === 'rules') {
+        h.push('<div class="do">' + envText(st.do) + '</div>' + copyBox(st.copy.label, st.copy.from));
+        if (C.decisions.project === 'B') h.push('<p class="alt"><b>공유 프로젝트 지침이 읽기 전용이면</b> ' + inline(st.doReadonlyB) + '</p>');
+        h.push(check(st.check) + stuck(st.stuck));
+      } else if (st.id === 'verify') {
+        h.push('<div class="do">' + envText(st.do) + '</div>' + copyBox(st.copy.label, st.copy.from) + check(st.check));
+        h.push('<details class="help more"><summary>' + esc(st.more.summary) + '</summary>' + st.more.items.map(function (it) {
+          return copyBox(it.label, it.from) + check(it.check);
+        }).join('') + '</details>');
+        var df = st.different;
+        h.push('<details class="help"><summary>' + esc(df.summary) + '</summary><ul>' + df.lines.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</ul>' +
+          df.addLines.map(function (a) { return copyBox(a.label, a.from, { small: true }); }).join('') + '</details>');
+      } else if (st.id === 'checklist') {
+        h.push('<div class="do">' + envText(st.do) + '</div>');
+        h.push(checklistBox(st));
+        h.push('<div class="after"><p class="label">캡처 단축키</p>' + envText(st.shortcut) +
+          '<p>' + inline(st.submit) + '</p><p><a class="primary-link" data-detail href="' + esc(C.links.submit) + '">' + esc(st.submitLabel) + '</a></p></div>');
+        h.push(stuck(st.stuck));
+      }
+      h.push('</section>');
+    });
+
+    var L = C.links;
+    h.push('<footer class="page-foot"><p class="detail-links">처음이라 막히면 → 자세한 버전 ' +
+      '<a data-detail href="' + esc(L.detailPrepare) + '">①~③ 준비</a> · <a data-detail href="' + esc(L.detailRules) + '">④ 지침 넣기</a> · ' +
+      '<a data-detail href="' + esc(L.detailVerify) + '">⑤ 확인 질문</a> · <a data-detail href="' + esc(L.detailChecklist) + '">⑥ 같은 체크리스트</a></p>' +
+      '<a class="next" data-detail href="' + esc(L.next) + '">' + esc(L.nextLabel) + '</a></footer>');
+    h.push('</article>');
+    main.innerHTML = h.join('');
+
+    // 자세한 버전 링크에 지금 환경을 붙인다.
+    main.querySelectorAll('a[data-detail]').forEach(function (a) { a.setAttribute('href', withEnv(a.getAttribute('href'))); });
+    document.querySelectorAll('[data-env-label]').forEach(function (el) { el.textContent = code ? LABEL[code] : (el.closest('.env-bar') ? '아직 안 골랐어요' : '고르기'); });
+    main.querySelectorAll('input[data-check]').forEach(function (cb) { cb.checked = !!checks[cb.dataset.check]; });
+  }
+
+  function checklistBox(st) {
+    var code = envCode();
+    var row = function (text, key) {
+      return '<li><label><input type="checkbox" data-check="' + key + '"><span>' + inline(text) + '</span></label></li>';
+    };
+    return '<figure class="cl-box" id="checklist-box" aria-labelledby="cl-title">' +
+      '<figcaption><b id="cl-title">' + esc(st.boxTitle) + '</b><span class="cl-env">내 환경: ' + esc(code ? LABEL[code] : '고르지 않음') + '</span></figcaption>' +
+      '<ul class="cl">' + S.checklist.main.map(function (t, i) { return row(t, 'm' + i); }).join('') + '</ul>' +
+      '<details class="cl-skill"><summary>' + esc(st.skillSummary) + '</summary><ul class="cl">' +
+      S.checklist.skill.map(function (t, i) { return row(t, 's' + i); }).join('') + '</ul></details></figure>';
+  }
+
+  // ----- 동작 -----
+  function say(msg) { status.textContent = ''; setTimeout(function () { status.textContent = msg; }, 30); }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (res, rej) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      ok ? res() : rej(new Error('copy'));
+    });
+  }
+
+  main.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-copy-btn]');
+    if (btn) {
+      var box = btn.closest('[data-copy]');
+      var text = S.copies[box.dataset.copy].text;
+      copyText(text).then(function () {
+        btn.textContent = '복사됨'; btn.classList.add('done');
+        say(box.querySelector('.copy-title').textContent + ' 전체를 복사했어요.');
+        setTimeout(function () { btn.textContent = '전체 복사'; btn.classList.remove('done'); }, 2000);
+      }, function () {
+        var pre = box.querySelector('.copy-body'); setOpen(box, true);
+        var r = document.createRange(); r.selectNodeContents(pre); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        say('자동 복사가 안 돼요. 펼친 글을 선택해 두었으니 직접 복사해요.');
+      });
+      return;
+    }
+    var tg = e.target.closest('.copy-toggle');
+    if (tg) { var b = tg.closest('[data-copy]'); setOpen(b, tg.getAttribute('aria-expanded') !== 'true'); return; }
+    if (e.target.closest('[data-env-open]')) openEnv(e.target.closest('[data-env-open]'));
+  });
+  main.addEventListener('change', function (e) {
+    var cb = e.target.closest('input[data-check]');
+    if (cb) checks[cb.dataset.check] = cb.checked;
+  });
+  function setOpen(box, open) {
+    var tg = box.querySelector('.copy-toggle'), pre = box.querySelector('.copy-body');
+    if (!tg) return;
+    tg.setAttribute('aria-expanded', open ? 'true' : 'false'); tg.textContent = open ? '접기' : '펼치기';
+    pre.classList.toggle('collapsed', !open);
+  }
+
+  // 환경 대화상자(헤더 버튼·본문 버튼 공용). 닫으면 연 버튼으로 초점을 돌린다.
+  var dlg = document.getElementById('env-dialog');
+  var opener = null;
+  function openEnv(btn) {
+    opener = btn;
+    dlg.querySelectorAll('input[name=os]').forEach(function (r) { r.checked = r.value === env.os; });
+    dlg.querySelectorAll('input[name=tool]').forEach(function (r) { r.checked = r.value === env.tool; });
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+  document.querySelector('header [data-env-open]').addEventListener('click', function (e) { openEnv(e.currentTarget); });
+  dlg.addEventListener('close', function () {
+    if (dlg.returnValue === 'ok') {
+      var os = dlg.querySelector('input[name=os]:checked'), tool = dlg.querySelector('input[name=tool]:checked');
+      env = { os: os ? os.value : env.os, tool: tool ? tool.value : env.tool };
+      history.replaceState(null, '', location.pathname + envQuery() + location.hash);
+      var keep = opener && opener.closest('header') ? 'header' : 'main';
+      render();
+      opener = keep === 'header' ? document.querySelector('header [data-env-open]') : main.querySelector('.env-bar [data-env-open]');
+      say('환경을 ' + (envCode() ? LABEL[envCode()] : [env.os, env.tool].filter(Boolean).join(' · ')) + '(으)로 바꿨어요.');
+    }
+    if (opener) opener.focus();
+  });
+
+  render();
+})();
