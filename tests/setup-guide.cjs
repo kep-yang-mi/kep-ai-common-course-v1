@@ -13,7 +13,7 @@ browser=await chromium.launch({channel:'chrome',headless:true});
 const page=await browser.newPage({viewport:{width:1366,height:1000},reducedMotion:'reduce'});
 const installURL='https://chatgpt.com/download/';
 await page.context().route(installURL,r=>r.fulfill({status:200,contentType:'text/html',body:'<title>Official download link test</title>'}));
-page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&r.url()!==origin+'/setup/index.html'&&!Object.values(data).flat().flatMap(c=>c.images||[]).some(image=>new URL(image.src,origin+'/setup/index.html').href===r.url()))network.push(r.url());});
+page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&r.url()!==origin+'/setup/index.html'&&!Object.values(data).flat().flatMap(c=>c.images||[]).some(image=>[image.src,image.preview?.src].filter(Boolean).some(src=>new URL(src,origin+'/setup/index.html').href===r.url()))/* 12/7: carousel shows the preview copy */)network.push(r.url());});
 if(process.env.SETUP_VERIFY!=='links'){
 await page.goto(origin+'/setup/index.html');await page.locator('[data-env]').first().waitFor();
 check('four environment choices',await page.locator('[data-env]').count()===4);
@@ -105,7 +105,7 @@ check('ChatGPT path is two no-install cards (lead 12/6)',['MG','WG'].every(k=>da
 // QA2 D (12/6): M1 gains the official download link and M3 the install command + uv guide; everything else in MC/WC must stay as before.
 {const m1=data.MC.find(c=>c.id==='M1'),m3=data.MC.find(c=>c.id==='M3');check('M1 official download link',m1.link?.href==='https://claude.ai/download');check('M3 links the official uv guide, no embedded command',!('command' in m3)&&m3.link?.href==='https://docs.astral.sh/uv/getting-started/installation/');}
 const baseMC=structuredClone(data.MC).map(c=>{const{link,...rest}=c;if(c.id==='M1')rest.note='앱이 없다면 내려받기 안내를 보세요.';if(c.id==='M3')rest.note='';return rest;});
-check('Claude paths unchanged',crypto.createHash('sha256').update(JSON.stringify([baseMC,data.WC])).digest('hex')==='6a02d85217ad23428f12bfb57938ac033d4253f2261a0f0712c16a36af384a98'); // MC/WC data after QA3 (12/6): M8 three-case check, M9 config+wiki address first, M10 token last with expiry/revoke, M12/W1 three-step check, Step 3 optional labels — update when the Claude path changes on purpose
+check('Claude paths unchanged',crypto.createHash('sha256').update(JSON.stringify([baseMC,data.WC])).digest('hex')==='087f81776705adb3fd251bb5dfbbd850f016995aebb376551729c9971ed29a48'); // 12/7: only image display fields changed in MC/WC (captions removed, preview copies and width caps added, minScale removed; checked against main) (checked against main with captions stripped). Before: MC/WC data after QA3 (12/6): M8 three-case check, M9 config+wiki address first, M10 token last with expiry/revoke, M12/W1 three-step check, Step 3 optional labels — update when the Claude path changes on purpose
 check('no unattended installation commands',!/curl\s|winget\s|brew install/.test(html));
 check('readonly config only on verified cards',Object.entries(data).flatMap(([key,list])=>list.filter(c=>c.config).map(c=>key+'/'+c.id)).sort().join(',')==='MC/M9'); // QA3 4a: config moved to M9, before the token
 // QA2 D (12/6): the two official Mac·Claude links (app download, uv guide) join the ChatGPT download URL; no other address.
