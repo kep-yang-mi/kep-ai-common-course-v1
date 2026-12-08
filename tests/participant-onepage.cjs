@@ -26,6 +26,10 @@ const people = [...new Set(src.match(/라이언|어피치|프로도|춘식이?/g
 assert.deepEqual(people, ['라이언', '어피치', '춘식이', '프로도'].sort(), 'only practice characters');
 // mission ②: title only, no count / place / answer
 assert.equal((src.match(/춘식/g) || []).length, 1, 'mission ② appears only as its title');
+// PM 12/8: the 30-second check in 04's guide keeps items 1~5 only; no skill name is asserted (practice side marks it 「확인 필요」)
+assert.equal((html.match(/<summary>시작 전 30초 동안 점검하기<\/summary><div class="fold-body"><ol>([\s\S]*?)<\/ol>/) || [, ''])[1].match(/<li>/g).length, 5, '30-second check has 5 items');
+assert.ok(!/kep-ai-tools-skill/.test(src), 'no asserted skill name');
+assert.ok(/확인 필요 <span aria-hidden="true">·<\/span> 실제 스킬 표시 이름/.test(html), 'skill name stays 「확인 필요」');
 const pendingSrc = (html.match(/class="pending"/g) || []).length;
 
 const server = http.createServer((req, res) => {
