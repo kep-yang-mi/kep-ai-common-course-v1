@@ -150,6 +150,14 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
     assert.match(await page.$eval('#verify .more > summary', x => x.textContent), /더 확인해 보기\(선택\)질문 2·3은 시간이 남으면 해요\./, '선택 안내는 더 확인해 보기 제목 아래');
     assert.equal(await page.$eval('#checklist .primary-link', a => { const p = a.parentElement.previousElementSibling; return p.matches('.warn-line') && p.textContent.includes('가린 뒤 올려요'); }), true, '민감정보 경고는 과제 제출로 버튼 바로 위');
     assert.equal(await page.$$eval('.step .warn', l => l.length), 0, '단계 안 ⚠️ 상자 없음');
+    assert.deepEqual(await page.$eval('#checklist .after', a => [a.querySelector('ol.actions').textContent, a.querySelector('ol.actions + .sub-note').textContent]), ['[과제 제출]에서 [① 실습 직후]를 눌러 캡처 1장을 올려요.', '질문 2·3은 선택이에요.'], '⑥ 3번과 선택 안내 두 줄');
+    assert.ok(!(await page.$eval('#main', x => x.textContent)).includes('확인 문항'), '확인 문항 문장 없음');
+    for (const [w] of [[1280], [390]]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      const small = await page.$$eval('.env-dots .dot, .paging .dot', l => l.map(b => b.getBoundingClientRect()).filter(r => r.width < 44 || r.height < 44).length);
+      assert.equal(small, 0, w + ' 점 버튼 누르는 영역 44px 이상');
+    }
+    await page.setViewportSize({ width: 1280, height: 900 });
     assert.ok(await page.$$eval('.help > summary', l => l.filter(x => !x.closest('.more')).every(x => x.firstElementChild && x.firstElementChild.matches('svg.ic'))), '막히면 단색 아이콘');
     assert.ok(!(await page.$eval('#main', x => x.textContent)).includes('👉'), '노란 손 없음');
     assert.ok(await page.$eval('.sec-title', h => parseFloat(getComputedStyle(h.querySelector('.tick')).fontSize) < parseFloat(getComputedStyle(h).fontSize)), '✔ 작게');

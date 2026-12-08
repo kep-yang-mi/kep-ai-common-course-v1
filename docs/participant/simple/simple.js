@@ -251,7 +251,7 @@
         h.push('<div class="do">' + DO + envList(st.actions) + '</div>');
         h.push(checklistBox(st));
         h.push('<div class="after"><p class="label">' + esc(st.shortcutLabel) + '</p>' + envList(st.shortcut, 'ul') +
-          '<ol class="actions" start="' + (st.actions.length + 1) + '"><li>' + inline(st.submit) + '</li></ol><p class="warn-line mask"><span aria-hidden="true">⚠️ </span>' + inline(st.maskWarn) + '</p><p><a class="primary-link" data-detail href="' + esc(C.links.submit) + '">' + esc(st.submitLabel) + '</a></p></div>');
+          '<ol class="actions" start="' + (st.actions.length + 1) + '"><li>' + inline(st.submit) + '</li></ol><p class="sub-note">' + inline(st.submitNote) + '</p><p class="warn-line mask"><span aria-hidden="true">⚠️ </span>' + inline(st.maskWarn) + '</p><p><a class="primary-link" data-detail href="' + esc(C.links.submit) + '">' + esc(st.submitLabel) + '</a></p></div>');
         h.push(stuck(st.stuck));
       }
       h.push('</section>');
