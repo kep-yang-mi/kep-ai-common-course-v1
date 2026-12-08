@@ -19,7 +19,7 @@ const SAFETY = [
   [/[\w.+-]+@[\w-]+\.[\w.]+/g, 'email'],
 ];
 for (const [re, what] of SAFETY) assert.deepEqual(src.match(re) || [], [], what);
-const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('#') && h !== 'data:,' && !/\.css$/.test(h));
+const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('#') && h !== 'data:,' && !/\.css$/.test(h) && !h.startsWith('../practice/'));
 assert.deepEqual(links, [], 'no outside links');
 // people in the page are only the practice characters
 const people = [...new Set(src.match(/라이언|어피치|프로도|춘식이?/g))].sort();
@@ -108,6 +108,23 @@ const server = http.createServer((req, res) => {
   assert.deepEqual(pr.notes, Array(2).fill('예시예요. 표현은 달라도 요지가 같으면 성공이에요.'));
   assert.match(pr.next, /^다음 → 03 /);
   assert.ok((await page.$eval('#prompt-before-copy pre', p => p.textContent)).startsWith('아래 메모 요약해 줘.') && (await page.$eval('#prompt-copy pre', p => p.textContent)).startsWith('회의 전에 읽을 거야.'), '02 copy texts kept');
+  // 04 verification (lead 12/8): download step first, two relative files whose numbers equal the copy box
+  const dl = await page.$$eval('#verification ol.practice-actions > li:first-child a.dl-btn', l => l.map(a => [a.getAttribute('href'), a.getAttribute('download')]));
+  assert.deepEqual(dl, [['../practice/verify-source-table.csv', '가상 원본 표.csv'], ['../practice/verify-draft.txt', '가상 초안.txt']]);
+  assert.match(await page.$eval('#verification ol.practice-actions > li:first-child', li => li.textContent), /^가상 자료 다운로드 받기/);
+  assert.equal(await page.$eval('#verification .copy', c => c.previousElementSibling.textContent), '받은 파일을 첨부해도 되고, 아래 요청문만 붙여 넣어도 돼요.');
+  const vpre = await page.$eval('#verification .copy pre', p => p.textContent);
+  const csvRes = await page.request.get(new URL(dl[0][0], page.url()).href), txtRes = await page.request.get(new URL(dl[1][0], page.url()).href);
+  assert.equal(csvRes.status(), 200); assert.equal(txtRes.status(), 200);
+  const csvBuf = await csvRes.body(), txt = await txtRes.text();
+  assert.deepEqual([...csvBuf.subarray(0, 3)], [0xEF, 0xBB, 0xBF], 'CSV has UTF-8 BOM');
+  const rows = csvBuf.subarray(3).toString('utf8').trim().split('\n').map(r => r.split(','));
+  assert.deepEqual(rows, [['문의 유형', '지난달', '이번 달'], ['설치', '20', '18'], ['사용법', '10', '9']]);
+  const tableRows = vpre.split('[가상 원본 표]')[1].trim().split('\n').map(r => r.split('|').map(c => c.trim()).filter(Boolean)).filter(r => r[0] !== '---');
+  assert.deepEqual(rows, tableRows, 'CSV = table in the copy box');
+  const draft = txt.trim().split('\n');
+  assert.equal(draft[0], '[가상 초안 · 실제 회사 정보 없음]');
+  assert.deepEqual(draft.slice(1), vpre.split('[가상 초안]')[1].split('[가상 원본 표]')[0].trim().split('\n'), 'draft file = draft in the copy box');
   for (const h of await page.$$eval('a[href^="#"]', l => l.map(a => a.getAttribute('href')).filter(h => h.length > 1))) assert.ok(await page.$(h), 'in-page link target exists: ' + h);
   // 4) example answers present in each practice block that asks for a comparison
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');

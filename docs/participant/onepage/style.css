@@ -307,3 +307,9 @@ dialog select { width: 100%; min-height: 44px; margin: 5px 0 12px; padding-inlin
 #prompts .copy + .copy { margin-top: 14px; }
 #prompts h3 { margin-top: 22px; }
 #prompts .answer-example + .answer-example { margin-top: 14px; }
+
+/* 04 검증: 가상 자료 내려받기 */
+.downloads { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.dl-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line, #D9D5CA); border-radius: 10px; background: #fff; color: inherit; font-weight: 650; text-decoration: none; }
+.dl-btn span { color: var(--muted); font-size: 12px; font-weight: 600; }
+.copy-lead { margin: 6px 0 8px; color: var(--muted); font-size: 14px; }
