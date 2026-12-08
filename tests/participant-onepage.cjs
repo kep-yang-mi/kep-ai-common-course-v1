@@ -97,6 +97,18 @@ const server = http.createServer((req, res) => {
   assert.ok(qa.pres[0].startsWith('# 설치 (uv 사용, 한 번만)\nuv tool install \'markitdown[pdf]\'') && qa.pres[0].endsWith('wc -c 보고서.pdf 보고서.md'));
   assert.ok(qa.pres[1].startsWith('$ wc -c paper.pdf\n 2215244 paper.pdf') && qa.pres[1].endsWith('   40329 paper.md'));
   assert.match(await page.$eval('#quiz nav.action-next a', a => a.getAttribute('href')), /^#prompts$/);
+  // 02 prompts (lead 12/8): lead line → 붙여넣기 1·2 copy boxes → 결과 확인하기 with 예시 답 1·2; no numbered steps, no guide panel
+  const pr = await page.$eval('#prompts', s => ({
+    order: [...s.querySelector('.practice-panel').children].map(e => e.matches('.copy') ? 'copy:' + e.querySelector('strong').textContent : e.matches('figure') ? 'ex:' + e.querySelector('figcaption strong').textContent : e.tagName.toLowerCase() + ':' + e.textContent),
+    guide: s.querySelectorAll('.guide-panel').length, steps: s.querySelectorAll('ol, .check').length,
+    notes: [...s.querySelectorAll('figure.answer-example figcaption span')].map(x => x.textContent),
+    next: s.querySelector('nav.action-next a').textContent }));
+  assert.deepEqual(pr.order, ['p:실습', 'p:각각 새 대화에 붙여 넣고 보내 보세요.', 'copy:붙여넣기 1', 'copy:붙여넣기 2', 'h3:결과 확인하기', 'ex:예시 답 1', 'ex:예시 답 2'], '02 structure');
+  assert.equal(pr.guide + pr.steps, 0, '02 has no guide panel or numbered steps');
+  assert.deepEqual(pr.notes, Array(2).fill('예시예요. 표현은 달라도 요지가 같으면 성공이에요.'));
+  assert.match(pr.next, /^다음 → 03 /);
+  assert.ok((await page.$eval('#prompt-before-copy pre', p => p.textContent)).startsWith('아래 메모 요약해 줘.') && (await page.$eval('#prompt-copy pre', p => p.textContent)).startsWith('회의 전에 읽을 거야.'), '02 copy texts kept');
+  for (const h of await page.$$eval('a[href^="#"]', l => l.map(a => a.getAttribute('href')).filter(h => h.length > 1))) assert.ok(await page.$(h), 'in-page link target exists: ' + h);
   // 4) example answers present in each practice block that asks for a comparison
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
