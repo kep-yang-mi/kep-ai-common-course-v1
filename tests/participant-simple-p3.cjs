@@ -157,6 +157,15 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
       const small = await page.$$eval('.env-dots .dot, .paging .dot', l => l.map(b => b.getBoundingClientRect()).filter(r => r.width < 44 || r.height < 44).length);
       assert.equal(small, 0, w + ' 점 버튼 누르는 영역 44px 이상');
     }
+    for (const w of [1280, 390, 320]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      const hits = await page.$$eval('.env-car, .carousel', cs => cs.map(c => {
+        const R = s => [...c.querySelectorAll(s)].map(b => b.getBoundingClientRect());
+        const arrows = R('.env-move, .paging [data-move]'), dots = R('.dot');
+        return arrows.reduce((n, a) => n + dots.filter(d => Math.min(a.right, d.right) - Math.max(a.left, d.left) > 0.5 && Math.min(a.bottom, d.bottom) - Math.max(a.top, d.top) > 0.5).length, 0);
+      }).reduce((x, y) => x + y, 0));
+      assert.equal(hits, 0, w + ' ‹ › 버튼과 점 누름 영역 겹침 0');
+    }
     await page.setViewportSize({ width: 1280, height: 900 });
     assert.ok(await page.$$eval('.help > summary', l => l.filter(x => !x.closest('.more')).every(x => x.firstElementChild && x.firstElementChild.matches('svg.ic'))), '막히면 단색 아이콘');
     assert.ok(!(await page.$eval('#main', x => x.textContent)).includes('👉'), '노란 손 없음');
