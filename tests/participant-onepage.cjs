@@ -106,8 +106,9 @@ const server = http.createServer((req, res) => {
     guide: s.querySelectorAll('.guide-panel').length, steps: s.querySelectorAll('ol, .check').length,
     notes: [...s.querySelectorAll('figure.answer-example figcaption span')].map(x => x.textContent),
     next: s.querySelector('nav.action-next a').textContent }));
-  assert.deepEqual(pr.order, ['p:실습', 'p:각각 새 대화에 붙여 넣고 보내 보세요.', 'copy:붙여넣기 1', 'copy:붙여넣기 2', 'h3:결과 확인하기', 'ex:예시 답 1', 'ex:예시 답 2'], '02 structure');
+  assert.deepEqual(pr.order, ['p:실습', 'p:각각 새 대화에 붙여 넣고 보내 보세요.', 'copy:붙여넣기 1', 'copy:붙여넣기 2', 'h3:결과 확인하기', 'ex:붙여넣기 1 결과', 'ex:붙여넣기 2 결과'], '02 structure');
   assert.equal(pr.guide + pr.steps, 0, '02 has no guide panel or numbered steps');
+  assert.deepEqual(await page.$$eval('figure.answer-example figcaption strong', l => l.filter(x => !x.closest('#prompts') && x.checkVisibility()).map(x => x.textContent)), ['예시 답', '예시 답'], "other blocks keep '예시 답'");
   assert.deepEqual(pr.notes, Array(2).fill('예시예요. 표현은 달라도 요지가 같으면 성공이에요.'));
   assert.match(pr.next, /^다음 → 03 /);
   assert.ok((await page.$eval('#prompt-before-copy pre', p => p.textContent)).startsWith('아래 메모 요약해 줘.') && (await page.$eval('#prompt-copy pre', p => p.textContent)).startsWith('회의 전에 읽을 거야.'), '02 copy texts kept');
