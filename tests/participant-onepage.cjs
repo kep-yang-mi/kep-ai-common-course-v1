@@ -19,7 +19,7 @@ const SAFETY = [
   [/[\w.+-]+@[\w-]+\.[\w.]+/g, 'email'],
 ];
 for (const [re, what] of SAFETY) assert.deepEqual(src.match(re) || [], [], what);
-const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('#') && !/\.css$/.test(h));
+const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('#') && h !== 'data:,' && !/\.css$/.test(h) && !h.startsWith('../practice/'));
 assert.deepEqual(links, [], 'no outside links');
 // people in the page are only the practice characters
 const people = [...new Set(src.match(/라이언|어피치|프로도|춘식이?/g))].sort();
@@ -79,16 +79,58 @@ const server = http.createServer((req, res) => {
   assert.ok(await vis('[data-branch="Claude"]') >= 3, 'Claude steps shown');
   // 2) every fold open by default
   assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.querySelector('summary').textContent)), [], 'all folds open');
-  // 3) six blocks, '다음 →' at the end of each except the last
-  const nexts = await page.$$eval('section.block', l => l.map(s => s.querySelector(':scope > .block-body > nav.action-next a')?.textContent || ''));
-  assert.equal(nexts.length, 6);
-  nexts.slice(0, 5).forEach((t, i) => assert.match(t, new RegExp('^다음 → 0' + (i + 2) + ' '), 'next link in block ' + (i + 1)));
-  assert.match(nexts[5], /맨 위로/);
+  // 3) five blocks (lead 12/8: 02 tool-policy guide removed, replaced by the deck), numbered 1~5 in chips, headings and '다음 →'
+  const blocks = await page.$$eval('section.block', l => l.map(s => ({ id: s.id, n: s.querySelector('.block-number').textContent, title: s.querySelector('h2').textContent, next: s.querySelector(':scope > .block-body > nav.action-next a')?.textContent || '' })));
+  assert.deepEqual(blocks.map(b => b.id), ['quiz', 'prompts', 'rules', 'verification', 'assignment']);
+  assert.deepEqual(blocks.map(b => b.n), ['1', '2', '3', '4', '5']);
+  blocks.slice(0, 4).forEach((b, i) => assert.equal(b.next, '다음 → 0' + (i + 2) + ' ' + blocks[i + 1].title, 'next link in block ' + (i + 1)));
+  assert.match(blocks[4].next, /맨 위로/);
+  assert.deepEqual(await page.$$eval('.chips a', l => l.map(a => a.getAttribute('href') + ' ' + a.textContent)), blocks.map(b => '#' + b.id + ' ' + b.n + b.title), 'chips match blocks');
+  assert.equal(await page.$$eval('a[href="#tools"], #tools', l => l.length), 0, 'no #tools');
+  // 01 quiz (lead 12/8): answer only — no guide panel, answer text and two command blocks inside the open 정답 보기
+  assert.equal(await page.$$eval('#quiz .guide-panel', l => l.length), 0, 'quiz guide panel removed');
+  const qa = await page.$eval('#quiz-answer', d => ({ open: d.open, text: d.querySelector('.fold-body').innerText, pres: [...d.querySelectorAll('pre > code')].map(c => c.textContent), copy: d.querySelectorAll('.copy-btn, .pending').length }));
+  assert.equal(qa.open, true);
+  assert.equal(qa.copy, 0, 'no copy button / pending in the answer');
+  for (const t of ['정답: X', '쪽마다 그림으로 바꾸고, 글도 따로 뽑아 둘을 함께', '쪽당 보통 1,500~3,000토큰', '2,215,244바이트 → 40,329바이트(약 55분의 1)', '15쪽 논문 PDF 2,215,244바이트 → 마크다운 40,329바이트']) assert.ok(qa.text.includes(t), 'quiz answer: ' + t);
+  assert.equal(qa.pres.length, 2, 'two command blocks');
+  assert.ok(qa.pres[0].startsWith('# 설치 (uv 사용, 한 번만)\nuv tool install \'markitdown[pdf]\'') && qa.pres[0].endsWith('wc -c 보고서.pdf 보고서.md'));
+  assert.ok(qa.pres[1].startsWith('$ wc -c paper.pdf\n 2215244 paper.pdf') && qa.pres[1].endsWith('   40329 paper.md'));
+  assert.match(await page.$eval('#quiz nav.action-next a', a => a.getAttribute('href')), /^#prompts$/);
+  // 02 prompts (lead 12/8): lead line → 붙여넣기 1·2 copy boxes → 결과 확인하기 with 예시 답 1·2; no numbered steps, no guide panel
+  const pr = await page.$eval('#prompts', s => ({
+    order: [...s.querySelector('.practice-panel').children].map(e => e.matches('.copy') ? 'copy:' + e.querySelector('strong').textContent : e.matches('figure') ? 'ex:' + e.querySelector('figcaption strong').textContent : e.tagName.toLowerCase() + ':' + e.textContent),
+    guide: s.querySelectorAll('.guide-panel').length, steps: s.querySelectorAll('ol, .check').length,
+    notes: [...s.querySelectorAll('figure.answer-example figcaption span')].map(x => x.textContent),
+    next: s.querySelector('nav.action-next a').textContent }));
+  assert.deepEqual(pr.order, ['p:실습', 'p:각각 새 대화에 붙여 넣고 보내 보세요.', 'copy:붙여넣기 1', 'copy:붙여넣기 2', 'h3:결과 확인하기', 'ex:예시 답 1', 'ex:예시 답 2'], '02 structure');
+  assert.equal(pr.guide + pr.steps, 0, '02 has no guide panel or numbered steps');
+  assert.deepEqual(pr.notes, Array(2).fill('예시예요. 표현은 달라도 요지가 같으면 성공이에요.'));
+  assert.match(pr.next, /^다음 → 03 /);
+  assert.ok((await page.$eval('#prompt-before-copy pre', p => p.textContent)).startsWith('아래 메모 요약해 줘.') && (await page.$eval('#prompt-copy pre', p => p.textContent)).startsWith('회의 전에 읽을 거야.'), '02 copy texts kept');
+  // 04 verification (lead 12/8): download step first, two relative files whose numbers equal the copy box
+  const dl = await page.$$eval('#verification ol.practice-actions > li:first-child a.dl-btn', l => l.map(a => [a.getAttribute('href'), a.getAttribute('download')]));
+  assert.deepEqual(dl, [['../practice/verify-source-table.csv', '가상 원본 표.csv'], ['../practice/verify-draft.txt', '가상 초안.txt']]);
+  assert.match(await page.$eval('#verification ol.practice-actions > li:first-child', li => li.textContent), /^가상 자료 다운로드 받기/);
+  assert.equal(await page.$eval('#verification .copy', c => c.previousElementSibling.textContent), '받은 파일을 첨부해도 되고, 아래 요청문만 붙여 넣어도 돼요.');
+  const vpre = await page.$eval('#verification .copy pre', p => p.textContent);
+  const csvRes = await page.request.get(new URL(dl[0][0], page.url()).href), txtRes = await page.request.get(new URL(dl[1][0], page.url()).href);
+  assert.equal(csvRes.status(), 200); assert.equal(txtRes.status(), 200);
+  const csvBuf = await csvRes.body(), txt = await txtRes.text();
+  assert.deepEqual([...csvBuf.subarray(0, 3)], [0xEF, 0xBB, 0xBF], 'CSV has UTF-8 BOM');
+  const rows = csvBuf.subarray(3).toString('utf8').trim().split('\n').map(r => r.split(','));
+  assert.deepEqual(rows, [['문의 유형', '지난달', '이번 달'], ['설치', '20', '18'], ['사용법', '10', '9']]);
+  const tableRows = vpre.split('[가상 원본 표]')[1].trim().split('\n').map(r => r.split('|').map(c => c.trim()).filter(Boolean)).filter(r => r[0] !== '---');
+  assert.deepEqual(rows, tableRows, 'CSV = table in the copy box');
+  const draft = txt.trim().split('\n');
+  assert.equal(draft[0], '[가상 초안 · 실제 회사 정보 없음]');
+  assert.deepEqual(draft.slice(1), vpre.split('[가상 초안]')[1].split('[가상 원본 표]')[0].trim().split('\n'), 'draft file = draft in the copy box');
+  for (const h of await page.$$eval('a[href^="#"]', l => l.map(a => a.getAttribute('href')).filter(h => h.length > 1))) assert.ok(await page.$(h), 'in-page link target exists: ' + h);
   // 4) example answers present in each practice block that asks for a comparison
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
   assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc);
-  assert.ok(pendingSrc >= 10);
+  assert.equal(pendingSrc, 8, '「확인 필요」 8 (quiz 2 and tool-policy 4 removed)');
   // 6) copy = screen (Claude)
   const nClaude = await copyAll('Claude');
   // 7) switch to ChatGPT with the top 「바꾸기」
@@ -109,6 +151,7 @@ const server = http.createServer((req, res) => {
     await page.setViewportSize({ width: w, height: 900 }); await page.goto(url);
     if (tool === 'ChatGPT') { await page.click('.env-btn'); await page.selectOption('#tool', 'ChatGPT'); await page.click('#environment button[value="apply"]'); await page.waitForFunction(t => document.querySelector('.env-btn').textContent.startsWith(t), await page.inputValue('#tool').catch(() => '')); }
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.equal(await page.$$eval('#quiz-answer pre', l => l.filter(p => p.scrollWidth > p.clientWidth + 1).length), 0, `quiz pre overflow at ${w}`);
     assert.ok(over <= 0, `overflow ${over}px at ${w} ${tool}`);
     layouts.push(w + tool);
     if (process.env.SHOT_DIR && w !== 320) {

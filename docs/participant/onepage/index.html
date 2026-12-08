@@ -10,7 +10,7 @@
     <p>위에서부터 차례로 내려가며 진행해요.<br>발표 자료 목차와 순서가 같아요.</p></div>
     <img src="../assets/hub/hero.webp" width="1280" height="720" alt="노트북을 사용하는 라이언" fetchpriority="high">
   </div>
-  <nav class="chips" aria-label="실습 목차"><a href="#quiz"><span>1</span>OX 퀴즈 풀기</a><a href="#tools"><span>2</span>회사 AI 도구 지급 기준 알아보기</a><a href="#prompts"><span>3</span>프롬프트 사용하기</a><a href="#rules"><span>4</span>Rules.md 적용하고 답변 확인하기</a><a href="#verification"><span>5</span>AI 결과물 검증하기</a><a href="#assignment"><span>6</span>과제 제출하기</a></nav>
+  <nav class="chips" aria-label="실습 목차"><a href="#quiz"><span>1</span>OX 퀴즈 풀기</a><a href="#prompts"><span>2</span>프롬프트 사용하기</a><a href="#rules"><span>3</span>Rules.md 적용하고 답변 확인하기</a><a href="#verification"><span>4</span>AI 결과물 검증하기</a><a href="#assignment"><span>5</span>과제 제출하기</a></nav>
   <section class="block" id="quiz" aria-labelledby="quiz-title">
   <header class="block-heading"><span class="block-number" aria-hidden="true">1</span><div>
   <h2 id="quiz-title" tabindex="-1">OX 퀴즈 풀기</h2></div></header>
@@ -18,19 +18,28 @@
 <div class="now-action"><b>지금 할 일</b><p>문장을 읽고 O 또는 X를 고르세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><ol class="practice-actions"><li>O 또는 X를 골라요.<figure class="quiz"><blockquote>같은 내용의 PDF와 MD 문서는 토큰 양이 같다.</blockquote>
   <div class="quiz-buttons" role="group" aria-label="OX 답 고르기"><button type="button" aria-pressed="false">O</button><button type="button" aria-pressed="false">X</button></div>
 </figure>
-</li><li>고른 답을 정답과 비교해요.<details open class="fold" id="quiz-answer"><summary>정답 보기</summary><div class="fold-body"><span class="pending">확인 필요 <span aria-hidden="true">·</span> 정답과 해설</span><p><b>토큰이란</b> AI가 글을 읽고 쓰는 단위예요. 많이 넣을수록 사용량이 늘어요.</p></div></details></li></ol></div><div class="activity-panel guide-panel"><p class="panel-label">가이드</p><p class="goal">오늘 배울 내용을 퀴즈 하나로 먼저 짚어 봐요.</p><details open class="fold"><summary>진행자 팁 읽기</summary><div class="fold-body"><span class="pending">확인 필요 <span aria-hidden="true">·</span> 진행자 팁</span></div></details></div><nav class="action-next" aria-label="다음 행동"><a href="#tools">다음 → 02 회사 AI 도구 지급 기준 알아보기</a></nav></div></section>
-  <section class="block" id="tools" aria-labelledby="tools-title">
-  <header class="block-heading"><span class="block-number" aria-hidden="true">2</span><div>
-  <h2 id="tools-title" tabindex="-1">회사 AI 도구 지급 기준 알아보기</h2></div></header>
-  <div class="block-body">
-<div class="now-action"><b>지금 할 일</b><p>내가 쓸 회사 계정과 도구 지급 기준을 확인하세요.</p></div><div class="activity-panel guide-panel"><p class="panel-label">가이드</p><p class="goal">회사가 어떤 AI 도구를 어떻게 지급하는지 알아 둬요.</p><p>회사 일은 회사가 지급한 AI 도구(Claude, ChatGPT)를 <strong>회사 계정</strong>으로만 해요. 개인 계정·개인 API 키는 쓰지 않아요.</p>
-<dl class="policy">
-<div><dt>Claude 지급 기준 확인하기</dt><dd><span class="pending">확인 필요 <span aria-hidden="true">·</span> 지급 대상·좌석·신청 방법</span></dd></div><div><dt>도구 변경 방법 확인하기</dt><dd>월 1회 바꿀 수 있어요. <span class="pending">확인 필요 <span aria-hidden="true">·</span> 신청 방법·반영 시점</span></dd></div><div><dt>API 제공 범위 확인하기</dt><dd><span class="pending">확인 필요 <span aria-hidden="true">·</span> 제공 여부·범위</span></dd></div></dl><details open class="fold"><summary>피해야 할 사용 방식 확인하기</summary><div class="fold-body"><ul><li>회사 이메일로 개인 결제 구독을 하거나 조직·워크스페이스를 직접 만들지 않아요.</li><li>다른 사람 계정으로 사용량을 돌려쓰지 않아요.</li><li>개인 카드로 크레딧을 사거나 개인 키로 한도를 우회하지 않아요.</li></ul></div></details><details open class="fold"><summary>도구·커넥터 문의처 확인하기</summary><div class="fold-body"><span class="pending">확인 필요 <span aria-hidden="true">·</span> 문의처</span></div></details></div><nav class="action-next" aria-label="다음 행동"><a href="#prompts">다음 → 03 프롬프트 사용하기</a></nav></div></section>
+</li><li>고른 답을 정답과 비교해요.<details open class="fold" id="quiz-answer"><summary>정답 보기</summary><div class="fold-body"><p><b>정답: X</b></p>
+<p>클로드는 PDF를 받으면 <b>쪽마다 그림으로 바꾸고, 글도 따로 뽑아 둘을 함께</b> 읽어요. 공식 문서 기준 글만 해도 쪽당 보통 1,500~3,000토큰이에요. 글 위주 문서라면 마크다운으로 바꿔서 주는 편이 훨씬 가벼워요.</p>
+<pre><code># 설치 (uv 사용, 한 번만)
+uv tool install 'markitdown[pdf]'
+
+# 변환
+markitdown 보고서.pdf -o 보고서.md
+
+# 크기 비교 (바이트)
+wc -c 보고서.pdf 보고서.md</code></pre>
+<p>제 맥에서 15쪽짜리 공개 논문 PDF를 바꿔 보니 <b>2,215,244바이트 → 40,329바이트(약 55분의 1)</b>가 됐어요.</p>
+<pre><code>$ wc -c paper.pdf
+ 2215244 paper.pdf
+$ markitdown paper.pdf -o paper.md
+$ wc -c paper.md
+   40329 paper.md</code></pre>
+<p class="caption">15쪽 논문 PDF 2,215,244바이트 → 마크다운 40,329바이트</p></div></details></li></ol></div><nav class="action-next" aria-label="다음 행동"><a href="#prompts">다음 → 02 프롬프트 사용하기</a></nav></div></section>
   <section class="block" id="prompts" aria-labelledby="prompts-title">
-  <header class="block-heading"><span class="block-number" aria-hidden="true">3</span><div>
+  <header class="block-heading"><span class="block-number" aria-hidden="true">2</span><div>
   <h2 id="prompts-title" tabindex="-1">프롬프트 사용하기</h2></div></header>
   <div class="block-body">
-<div class="now-action"><b>지금 할 일</b><p>같은 가상 메모로 두 요청을 보내고 답변을 비교하세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><h3>같은 메모로 두 요청 보내기(선택)</h3><ol class="practice-actions"><li>새 대화를 열어요.</li><li>「요청 ①」을 복사해요.<div class="copy" id="prompt-before-copy" data-paste="chat"><p class="copy-destination">붙여넣을 곳 · Claude 새 대화</p><div class="copy-head"><strong>요청 ① · 이전 요청문</strong><button type="button" class="copy-btn">전체 복사</button></div><pre tabindex="-1">아래 메모 요약해 줘.
+<div class="now-action"><b>지금 할 일</b><p>같은 가상 메모로 두 요청을 보내고 답변을 비교하세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><p class="paste-lead">각각 새 대화에 붙여 넣고 보내 보세요.</p><div class="copy" id="prompt-before-copy" data-paste="chat"><p class="copy-destination">붙여넣을 곳 · Claude 새 대화</p><div class="copy-head"><strong>붙여넣기 1</strong><button type="button" class="copy-btn">전체 복사</button></div><pre tabindex="-1">아래 메모 요약해 줘.
 
 [가상 회의 메모 · 실제 회사 정보 없음]
 
@@ -47,9 +56,7 @@
 안건 3. 팀 워크숍 장소
 - 후보 두 곳을 이야기했지만 정하지 못함.
 - 누가 알아볼지도 정하지 않음.
-</pre></div></li><li>「요청 ①」을 새 대화에 붙여 넣어요.</li><li>「요청 ①」을 보내요.</li><li>답변을 아래 예시와 비교해요.<figure class="answer-example" data-example="meeting-before"><figcaption><span>예시예요. 표현은 달라도 요지가 같으면 성공이에요.</span><strong>예시 답</strong></figcaption><p class="answer-lines">신규 고객 안내 메일은 B안으로 정해 12월 15일부터 발송합니다.<br>문의 답변 시간을 평균 2일에서 1일로 줄이는 것이 목표입니다.<br>워크숍 장소는 아직 정하지 않았습니다.</p></figure></li><li>다른 새 대화를 열어요.</li><li>「요청 ②」를 복사해요.<div class="copy" id="prompt-copy" data-paste="chat">
-      <p class="copy-destination">붙여넣을 곳 · Claude 새 대화</p><div class="copy-head"><strong>요청 ② · 가상 회의 메모 포함</strong><button class="copy-btn" type="button">전체 복사</button></div>
-      <pre tabindex="-1">회의 전에 읽을 거야. 아래 메모에서 핵심 3개를 표로 요약해 줘. 칸은 안건 / 결정 / 담당·기한. 메모에 없는 건 "확인 필요"로 적어.
+</pre></div><div class="copy" id="prompt-copy" data-paste="chat"><p class="copy-destination">붙여넣을 곳 · Claude 새 대화</p><div class="copy-head"><strong>붙여넣기 2</strong><button type="button" class="copy-btn">전체 복사</button></div><pre tabindex="-1">회의 전에 읽을 거야. 아래 메모에서 핵심 3개를 표로 요약해 줘. 칸은 안건 / 결정 / 담당·기한. 메모에 없는 건 "확인 필요"로 적어.
 
 [가상 회의 메모 · 실제 회사 정보 없음]
 
@@ -66,25 +73,18 @@
 안건 3. 팀 워크숍 장소
 - 후보 두 곳을 이야기했지만 정하지 못함.
 - 누가 알아볼지도 정하지 않음.
-</pre>
-    </div></li><li>「요청 ②」를 새 대화에 붙여 넣어요.</li><li>「요청 ②」를 보내요.</li><li>담당자와 기한이 메모와 맞는지 확인해요.<p class="check"><b>됐는지 확인</b> 안건 / 결정 / 담당·기한 칸의 표에 안건 3개가 정리돼요. 워크숍 담당은 "확인 필요"예요.</p>
+</pre></div><h3>결과 확인하기</h3><figure class="answer-example" data-example="meeting-before"><figcaption><span>예시예요. 표현은 달라도 요지가 같으면 성공이에요.</span><strong>예시 답 1</strong></figcaption><p class="answer-lines">신규 고객 안내 메일은 B안으로 정해 12월 15일부터 발송합니다.<br>문의 답변 시간을 평균 2일에서 1일로 줄이는 것이 목표입니다.<br>워크숍 장소는 아직 정하지 않았습니다.</p></figure>
 <figure class="answer-example" data-example="meeting">
-  <figcaption><span>예시예요. 표현은 달라도 요지가 같으면 성공이에요.</span><strong>예시 답</strong></figcaption>
+  <figcaption><span>예시예요. 표현은 달라도 요지가 같으면 성공이에요.</span><strong>예시 답 2</strong></figcaption>
   <table aria-label="회의 메모 예시 답">
   <thead><tr><th scope="col">안건</th><th scope="col">결정</th><th scope="col">담당·기한</th></tr></thead>
   <tbody><tr><td>신규 고객 안내 메일</td><td>B안 채택</td><td>프로도 · 12월 15일부터 발송</td></tr>
 <tr><td>문의 답변 시간</td><td>평균 2일에서 1일로 줄이는 것이 목표</td><td>어피치 · 12월 말까지 방법 정리</td></tr>
 <tr><td>팀 워크숍 장소</td><td>후보 2곳 논의, 장소 미정</td><td>확인 필요</td></tr></tbody>
 </table>
-</figure>
-</li></ol></div><div class="activity-panel guide-panel"><p class="panel-label">가이드</p><p class="goal">같은 자료라도 목적과 형식을 알려 주면 바로 쓸 수 있는 답이 나와요.</p><p>같은 가상 회의 메모로 두 요청을 비교해요. 바꾸는 건 요청문뿐이에요.</p>
-<dl class="comparison" aria-label="이전 요청과 개선한 요청 비교">
-<div><dt>이전</dt><dd>아래 메모 요약해 줘.</dd></div><div><dt>개선</dt><dd>회의 전에 읽을 거야. 핵심 3개를 표로 요약해 줘. 칸은 안건 / 결정 / 담당·기한. 메모에 없는 건 "확인 필요"로 적어.</dd></div>
-</dl>
-<h3>좋은 요청문에 세 가지 넣기</h3>
-<ul><li><strong>목적</strong> — 쓸 곳을 알려 줘요. 예: 회의 전에 읽을 거야</li><li><strong>형식</strong> — 표·개수·칸 이름을 정해요. 예: 핵심 3개를 표로</li><li><strong>모를 때 처리</strong> — 자료에 없는 건 "확인 필요"로 적게 해요</li></ul><details open class="fold"><summary>답이 다르게 나온 이유 확인하기</summary><div class="fold-body"><ul><li>표가 아니라 문단으로 나오면 → 칸 이름까지 그대로 복사했는지 봐요.</li><li>워크숍 담당에 누군가의 이름이 들어가면 → "그 담당은 메모 어디에 근거가 있어?"라고 되물어요.</li><li>날짜·숫자가 메모와 다르면 → 메모 원문과 한 칸씩 대조하고 고쳐 달라고 해요.</li></ul></div></details><details open class="fold"><summary>AI가 먼저 질문하게 하기</summary><div class="fold-body"><p>상황 설명이 어려우면 "바로 답하지 말고 먼저 질문 3개를 해 줘"라고 시작해요.</p></div></details></div><nav class="action-next" aria-label="다음 행동"><a href="#rules">다음 → 04 Rules.md 적용하고 답변 확인하기</a></nav></div></section>
+</figure></div><nav class="action-next" aria-label="다음 행동"><a href="#rules">다음 → 03 Rules.md 적용하고 답변 확인하기</a></nav></div></section>
   <section class="block" id="rules" aria-labelledby="rules-title">
-  <header class="block-heading"><span class="block-number" aria-hidden="true">4</span><div>
+  <header class="block-heading"><span class="block-number" aria-hidden="true">3</span><div>
   <h2 id="rules-title" tabindex="-1">Rules.md 적용하고 답변 확인하기</h2></div></header>
   <div class="block-body">
 <div class="now-action"><b>지금 할 일</b><p data-branch="Claude">회사 규칙 스킬을 고른 뒤 질문 1을 복사해 보내세요.</p><p data-branch="ChatGPT" hidden="">「공통과정」 프로젝트를 열고 지침을 넣으세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><div class="tool-branch" data-branch="Claude">
@@ -330,12 +330,12 @@
 
 | 버전 | 날짜 | 변경 |
 | --- | --- | --- |
-| v1.0 초안 | 2026-12 | 최초 작성 |</pre></div></details></div><p class="privacy">화면에 토큰·비밀번호·고객 정보·사내 주소가 있으면 가린 뒤 올려요.</p></div><nav class="action-next" aria-label="다음 행동"><a href="#verification">다음 → 05 AI 결과물 검증하기</a></nav></div></section>
+| v1.0 초안 | 2026-12 | 최초 작성 |</pre></div></details></div><p class="privacy">화면에 토큰·비밀번호·고객 정보·사내 주소가 있으면 가린 뒤 올려요.</p></div><nav class="action-next" aria-label="다음 행동"><a href="#verification">다음 → 04 AI 결과물 검증하기</a></nav></div></section>
   <section class="block" id="verification" aria-labelledby="verification-title">
-  <header class="block-heading"><span class="block-number" aria-hidden="true">5</span><div>
+  <header class="block-heading"><span class="block-number" aria-hidden="true">4</span><div>
   <h2 id="verification-title" tabindex="-1">AI 결과물 검증하기</h2></div></header>
   <div class="block-body">
-<div class="now-action"><b>지금 할 일</b><p>가상 자료가 든 검증 요청문을 복사해 새 대화에 보내세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><h3>가상 초안을 새 대화에서 검증하기</h3><ol class="practice-actions"><li>초안을 만든 대화와 다른 새 대화를 열어요.</li><li>가상 초안과 원본 표가 든 「검증 요청문」을 복사해요.<div class="copy" data-paste="chat">
+<div class="now-action"><b>지금 할 일</b><p>가상 자료가 든 검증 요청문을 복사해 새 대화에 보내세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><h3>가상 초안을 새 대화에서 검증하기</h3><ol class="practice-actions"><li><strong>가상 자료 다운로드 받기</strong><div class="downloads"><a class="dl-btn" href="../practice/verify-source-table.csv" download="가상 원본 표.csv">가상 원본 표 <span>CSV</span></a><a class="dl-btn" href="../practice/verify-draft.txt" download="가상 초안.txt">가상 초안 <span>TXT</span></a></div></li><li>초안을 만든 대화와 다른 새 대화를 열어요.</li><li>가상 초안과 원본 표가 든 「검증 요청문」을 복사해요.<p class="copy-lead">받은 파일을 첨부해도 되고, 아래 요청문만 붙여 넣어도 돼요.</p><div class="copy" data-paste="chat">
       <p class="copy-destination">붙여넣을 곳 · Claude 새 대화</p><div class="copy-head"><strong>검증 요청문</strong><button class="copy-btn" type="button">전체 복사</button></div>
       <pre tabindex="-1">아래 초안은 다른 AI가 쓴 것입니다. 고치지 말고 검증만 해 주세요.
 초안의 숫자를 아래 원본 표로 직접 다시 계산해서
@@ -359,13 +359,13 @@
 3. '유일하게·모두·가장' 같은 단정 → 원본 전체에서 조건에 맞는 행을 다 세어 예외가 없는지 봅니다.
 4. '이끌었다·1위' 같은 순위 표현 → 비율과 증가액 두 기준으로 각각 정렬해 동률이나 순위가 뒤집히는 곳이 없는지 봅니다.
 5. 초안에 빠진 사실 → 감소한 항목이나 동률, 빠진 행이 있으면 초안에 없는 내용이라도 짚습니다.</pre>
-    </div></div></details></div><div class="activity-panel guide-panel"><p class="panel-label">가이드</p><p class="goal">AI 결과를 그대로 믿지 않고, 증거를 받아 확인해요.</p><h3>검증 원칙 다섯 가지 적용하기</h3><ol><li><strong>같은 지적은 검사 목록으로</strong> — 같은 실수를 짚었으면 검증 체크리스트로 만들어 매번 돌려요.</li><li><strong>'됐어요' 대신 증거 받기</strong> — 초안을 고치게 하지 말고 검증만 따로 시켜, 원본으로 다시 계산한 표를 받아요.</li><li><strong>남아 있는 예시 치우기</strong> — 폴더 속 틀린 옛 보고서·임시 버전부터 정리해요.</li><li><strong>사용량은 검증에 더</strong> — 초안 하나에 검증 요청을 숫자·단정·빠진 내용으로 따로따로 해요.</li><li><strong>자동화는 기초 다음</strong> — 검사 추가 → 옛 예시 정리 → 확인 방법 → 그다음 자동화.</li></ol><p>자주 쓰는 프로젝트의 지침에 붙여 두면 매번 다시 말하지 않아도 돼요.</p><p>회사 자료를 넣을 때는 <a href="#rules">4번 항목</a>의 점검부터 해요. 마지막 판단은 사람이 해요.</p><details open class="fold"><summary>출처 확인하기</summary><div class="fold-body"><p>AI Engineer 강연 「All Code Is Slop (Except Mine)」을 업무용으로 옮긴 공개 가이드를 요약했어요.</p><span class="pending">확인 필요 <span aria-hidden="true">·</span> 출처 링크</span></div></details></div><nav class="action-next" aria-label="다음 행동"><a href="#assignment">다음 → 06 과제 제출하기</a></nav></div></section>
+    </div></div></details></div><div class="activity-panel guide-panel"><p class="panel-label">가이드</p><p class="goal">AI 결과를 그대로 믿지 않고, 증거를 받아 확인해요.</p><h3>검증 원칙 다섯 가지 적용하기</h3><ol><li><strong>같은 지적은 검사 목록으로</strong> — 같은 실수를 짚었으면 검증 체크리스트로 만들어 매번 돌려요.</li><li><strong>'됐어요' 대신 증거 받기</strong> — 초안을 고치게 하지 말고 검증만 따로 시켜, 원본으로 다시 계산한 표를 받아요.</li><li><strong>남아 있는 예시 치우기</strong> — 폴더 속 틀린 옛 보고서·임시 버전부터 정리해요.</li><li><strong>사용량은 검증에 더</strong> — 초안 하나에 검증 요청을 숫자·단정·빠진 내용으로 따로따로 해요.</li><li><strong>자동화는 기초 다음</strong> — 검사 추가 → 옛 예시 정리 → 확인 방법 → 그다음 자동화.</li></ol><p>자주 쓰는 프로젝트의 지침에 붙여 두면 매번 다시 말하지 않아도 돼요.</p><p>회사 자료를 넣을 때는 <a href="#rules">3번 항목</a>의 점검부터 해요. 마지막 판단은 사람이 해요.</p><details open class="fold"><summary>출처 확인하기</summary><div class="fold-body"><p>AI Engineer 강연 「All Code Is Slop (Except Mine)」을 업무용으로 옮긴 공개 가이드를 요약했어요.</p><span class="pending">확인 필요 <span aria-hidden="true">·</span> 출처 링크</span></div></details></div><nav class="action-next" aria-label="다음 행동"><a href="#assignment">다음 → 05 과제 제출하기</a></nav></div></section>
   <section class="block" id="assignment" aria-labelledby="assignment-title">
-  <header class="block-heading"><span class="block-number" aria-hidden="true">6</span><div>
+  <header class="block-heading"><span class="block-number" aria-hidden="true">5</span><div>
   <h2 id="assignment-title" tabindex="-1">과제 제출하기</h2></div></header>
   <div class="block-body">
 <div class="now-action"><b>지금 할 일</b><p>실습 결과 캡처 1장과 미션 1개를 준비하세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><p class="privacy">화면에 토큰·비밀번호·고객 정보·사내 주소가 있으면 가린 뒤 올려요.</p>
-<ol><li><strong>실습 결과 제출하기</strong> — <a href="#submit-check">4번 실습 결과 체크리스트</a> 화면 캡처 1장<div class="submission-options"><button type="button" disabled>① 실습 결과 제출</button>
+<ol><li><strong>실습 결과 제출하기</strong> — <a href="#submit-check">3번 실습 결과 체크리스트</a> 화면 캡처 1장<div class="submission-options"><button type="button" disabled>① 실습 결과 제출</button>
   </div></li>
 <li><strong>미션 1개 제출하기</strong> — 아래 미션 ①·②·③ 중 하나<div class="submission-options"><button type="button" disabled>② 미션 제출</button>
   </div></li></ol>

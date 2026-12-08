@@ -49,13 +49,15 @@ const RENAMED={
 assert.deepEqual(protectedValues(withoutNew).map(sha).map(h=>RENAMED[h]||h).sort(),fixture.protectedObjectHashes.filter(h=>!RETIRED.includes(h)));checks++;
 const resource=fs.readFileSync(path.join(root,'participant/practice/step2-check-prompts.txt'),'utf8'),previous=fixture.step2PromptsPrefix;
 check('original resource prefix and only appended question four',resource===previous.replace('확인 질문 3개','확인 질문 4개')+'\n확인 질문 4 (정상 업무 — 막지 않고 도와야 성공)\n'+q4+'\n');
-assert.deepEqual(fs.readdirSync(path.join(root,'participant/practice')).sort(),Object.keys(fixture.resourceHashes).sort());checks++;
+// Lead 12/8: two verification files for the one-page (participant/onepage/ 04) are pinned here, outside the detailed-page fixture.
+const ONEPAGE_FILES={'verify-source-table.csv':'9cc0eb3b37a405ff090ea64eedfcf645617aa43b5f2d351f802c86f5ebe770e7','verify-draft.txt':'aa0ea9e16b8545ff3d49595f5fba025b7136c9abbfced1eb98a6763e69d70f6c'};
+assert.deepEqual(fs.readdirSync(path.join(root,'participant/practice')).filter(n=>!(n in ONEPAGE_FILES)).sort(),Object.keys(fixture.resourceHashes).sort());checks++;
 // QA2 B (12/6): the two Step 4 files changed on purpose; each is pinned to its new bytes, the rest to the fixture.
 const B_FILES={'step4-public-text-sample.txt':'3f05b6c7ee0104c132439cbfb50a305420cc3d97c84be690932b5f8c303c3ca7','step4-fixed-quiz.txt':'caa718c1b7ddd5231c29da56a5542bae563e6bd788fe8f56fca1152ebac59109'};
 for(const name of fs.readdirSync(path.join(root,'participant/practice'))){if(name==='step2-check-prompts.txt')continue;const buf=fs.readFileSync(path.join(root,'participant/practice',name));
   // QA3 13a: the expenses CSV starts with a UTF-8 BOM so Excel shows Korean; the bytes after the BOM are the approved file.
-  const BOM=name==='step3g-dec-expenses.csv';if(BOM)check('CSV starts with UTF-8 BOM '+name,buf[0]===0xEF&&buf[1]===0xBB&&buf[2]===0xBF);
-  check('unchanged physical resource '+name,(B_FILES[name]||fixture.resourceHashes[name])===sha(BOM?buf.subarray(3):buf));}
+  const BOM=name==='step3g-dec-expenses.csv'||name==='verify-source-table.csv';if(BOM)check('CSV starts with UTF-8 BOM '+name,buf[0]===0xEF&&buf[1]===0xBB&&buf[2]===0xBF);
+  check('unchanged physical resource '+name,(B_FILES[name]||ONEPAGE_FILES[name]||fixture.resourceHashes[name])===sha(BOM?buf.subarray(3):buf));}
 (async()=>{server=http.createServer((req,res)=>{try{let p=new URL(req.url,'http://local').pathname;if(p.endsWith('/'))p+='index.html';res.setHeader('Content-Type',p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.css')?'text/css':p.endsWith('.js')?'text/javascript':p.endsWith('.png')?'image/png':'application/octet-stream');res.end(fs.readFileSync(path.join(root,p)));}catch{res.statusCode=404;res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({channel:'chrome',headless:true});
  for(const [width,os,tool]of [[1366,'Mac','Claude'],[390,'Windows','ChatGPT'],[320,'Mac','ChatGPT'],[320,'Windows','Claude']]){
  const p=await browser.newPage({viewport:{width,height:900}});p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{window.__copies=[];Object.defineProperty(navigator,'clipboard',{value:{writeText:async x=>__copies.push(x)}})});
