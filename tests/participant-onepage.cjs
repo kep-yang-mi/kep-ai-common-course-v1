@@ -78,7 +78,7 @@ const server = http.createServer((req, res) => {
   assert.equal(await vis('[data-branch="ChatGPT"]'), 0, 'ChatGPT steps hidden on first open');
   assert.ok(await vis('[data-branch="Claude"]') >= 3, 'Claude steps shown');
   // 2) every fold open by default
-  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.querySelector('summary').textContent)), [], 'all folds open');
+  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent)), ['quiz-answer'], 'all folds open except 정답 보기 (lead 12/8)');
   // 3) five blocks (lead 12/8: 02 tool-policy guide removed, replaced by the deck), numbered 1~5 in chips, headings and '다음 →'
   const blocks = await page.$$eval('section.block', l => l.map(s => ({ id: s.id, n: s.querySelector('.block-number').textContent, title: s.querySelector('h2').textContent, next: s.querySelector(':scope > .block-body > nav.action-next a')?.textContent || '' })));
   assert.deepEqual(blocks.map(b => b.id), ['quiz', 'prompts', 'rules', 'verification', 'assignment']);
@@ -89,6 +89,9 @@ const server = http.createServer((req, res) => {
   assert.equal(await page.$$eval('a[href="#tools"], #tools', l => l.length), 0, 'no #tools');
   // 01 quiz (lead 12/8): answer only — no guide panel, answer text and two command blocks inside the open 정답 보기
   assert.equal(await page.$$eval('#quiz .guide-panel', l => l.length), 0, 'quiz guide panel removed');
+  assert.equal(await page.$eval('#quiz-answer', d => d.open), false, '정답 보기 closed at first');
+  await page.click('#quiz-answer > summary');
+  assert.equal(await page.$eval('#quiz-answer', d => d.open), true, '정답 보기 opens on click');
   const qa = await page.$eval('#quiz-answer', d => ({ open: d.open, text: d.querySelector('.fold-body').innerText, pres: [...d.querySelectorAll('pre > code')].map(c => c.textContent), copy: d.querySelectorAll('.copy-btn, .pending').length }));
   assert.equal(qa.open, true);
   assert.equal(qa.copy, 0, 'no copy button / pending in the answer');
