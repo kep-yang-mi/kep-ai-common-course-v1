@@ -97,6 +97,23 @@ function focusDestination() {
   });
 }
 window.addEventListener('hashchange', focusDestination);
+// 목차 칩: 브라우저 기본 이동에 맡기지 않고 직접 그 구역 제목으로 옮긴다(같은 칩을 다시 눌러도 이동, 도착 구역 잠깐 표시).
+document.querySelectorAll('.chips a[href^="#"]').forEach((link) => {
+  link.addEventListener('click', (event) => {
+    const section = document.querySelector(link.hash);
+    if (!section) return;
+    event.preventDefault();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const top = section.getBoundingClientRect().top + window.scrollY - 16;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+    if (window.location.hash !== link.hash) history.pushState(null, '', link.hash);
+    focusDestination();
+    section.classList.remove('arrived');
+    void section.offsetWidth;
+    section.classList.add('arrived');
+    setTimeout(() => section.classList.remove('arrived'), 2000);
+  });
+});
 focusDestination();
 
 // 제출 링크는 여기 한 곳에만 둔다(팀장이 나중에 줌). 값을 넣으면 그 버튼이 링크로 열리고 「확인 필요」 배지가 사라진다.

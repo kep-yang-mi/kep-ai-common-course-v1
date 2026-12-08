@@ -171,6 +171,27 @@ const server = http.createServer((req, res) => {
   await page.click('.env-btn'); await page.selectOption('#tool', 'Claude'); await page.click('#environment button[value="apply"]'); await page.waitForFunction(t => document.querySelector('.env-btn').textContent.startsWith(t), await page.inputValue('#tool').catch(() => ''));
   assert.equal(await vis('[data-branch="ChatGPT"]'), 0);
 
+  // 9) contents chips (lead 12/8): each of the 7 chips brings its section title near the top, also on a second click
+  for (const [w, h] of [[1280, 800], [390, 844]]) {
+    await page.setViewportSize({ width: w, height: h }); await page.goto(url);
+    const chips = await page.$$eval('.chips a', l => l.map(a => a.getAttribute('href')));
+    assert.equal(chips.length, 7);
+    for (const [i, href] of chips.entries()) for (const round of [1, 2]) {
+      if (round === 1) await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      else { await page.mouse.move(w / 2, h / 2); await page.mouse.wheel(0, 600); await page.waitForTimeout(400); }
+      if (round === 1) await page.click(`.chips a:nth-child(${i + 1})`);
+      else await page.evaluate(href => document.querySelector(`.chips a[href="${href}"]`).click(), href);
+      // smooth scroll: wait until the title settles inside the top third of the screen (or give up after 4 s and report where it is)
+      await page.waitForFunction(href => { const b = document.querySelector(href + ' h2').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight && b.top < innerHeight / 3; }, href, { timeout: 4000 }).catch(() => {});
+      await page.waitForTimeout(150);
+      const pos = await page.$eval(href + ' h2', e => { const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, h: innerHeight }; });
+      assert.ok(pos.top >= 0 && pos.bottom <= pos.h && pos.top < pos.h / 3, `${w} chip ${href} round ${round}: title at ${Math.round(pos.top)}px`);
+      assert.equal(new URL(page.url()).hash, href);
+      assert.equal(await page.$eval(`.chips a[href="${href}"]`, a => a.getAttribute('aria-current')), 'location');
+    }
+    assert.equal(await page.$eval('.chips a', a => getComputedStyle(a).cursor), 'pointer');
+  }
+
   // 8) no horizontal overflow
   const layouts = [];
   for (const w of [1280, 390, 320]) for (const tool of ['Claude', 'ChatGPT']) {
