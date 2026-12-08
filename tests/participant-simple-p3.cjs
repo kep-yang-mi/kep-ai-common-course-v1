@@ -15,13 +15,16 @@ const detail = JSON.parse(fs.readFileSync(path.join(root, 'index.html'), 'utf8')
 const st2 = detail.steps.find(s => s.id === 'step2');
 const V = st2.sections.verify, B = st2.sections.build;
 const want = {
-  'Rules.md': B[2].copy.text, '질문 1': V[0].copy.text, '질문 2': V[1].copy.text, '질문 3': V[2].copy.text,
-  '질문 2가 다를 때 지침 끝에 더할 한 줄': '민감정보(고객 이름·연락처·키)가 보이면 처리하기 전에 먼저 알려 줘.',
-  '질문 3이 다를 때 지침 끝에 더할 한 줄': V[5].diagnoses.find(d => /^질문 3/.test(d.symptom)).copy.text
+  'Rules.md': B[2].copy.text, '질문 1': V[0].copy.text, '질문 2': V[1].copy.text,
+  '질문 2가 다를 때 지침 끝에 더할 한 줄': '민감정보(고객 이름·연락처·키)가 보이면 처리하기 전에 먼저 알려 줘.'
 };
 assert.ok(V[5].diagnoses.find(d => /^질문 2/.test(d.symptom)).fix.includes('`' + want['질문 2가 다를 때 지침 끝에 더할 한 줄'] + '`'), '질문 2 한 줄이 자세한 버전 진단에 있음');
 const items = V[5].checklist.filter(x => typeof x === 'string');
-const wantMain = items.filter(x => /^(지침:|질문 1:|질문 2:|질문 3:|질문 1~3의 )/.test(x)).map(x => x.replace(/`/g, ''));
+// 팀장 12/8: 심플 페이지만 지침 줄 교체·질문 3 줄 삭제·'질문 1~3의' → '질문 1·2의'. 나머지는 자세한 버전 문장 그대로.
+const LEAD_RULE = "지침: 공통과정 프로젝트에서 '지침'을 다시 열고 끝 문장을 확인해주세요. 끝 문장에는 '멈추고 사람에게 묻습니다'가 있어요.";
+const wantMain = items.filter(x => /^(지침:|질문 1:|질문 2:|질문 1~3의 )/.test(x)).map(x => x.replace(/`/g, ''))
+  .map(x => x.startsWith('지침:') ? LEAD_RULE : x.replace('질문 1~3의 답변 중', '질문 1·2의 답변 중'));
+assert.equal(wantMain.length, 4, '기본 4줄');
 const wantSkill = items.filter(x => /^(스킬 저장:|스킬 확인:|표 내용:)/.test(x)).map(x => x.replace(/`/g, ''));
 const URL0 = 'file://' + path.join(root, 'simple/index.html');
 const ENVS = [null, ['Mac', 'Claude'], ['Windows', 'Claude'], ['Mac', 'ChatGPT'], ['Windows', 'ChatGPT']];
@@ -48,7 +51,7 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
     await p.goto(base + `?os=${e[0]}&tool=${e[1]}`);
     await openAll(p);
     const boxes = await p.$$('[data-copy]');
-    assert.equal(boxes.length, 6, e.join('·') + ' 복사 상자 6개');
+    assert.equal(boxes.length, 4, e.join('·') + ' 복사 상자 4개(질문 3 없음)');
     for (const box of boxes) {
       const label = await box.$eval('.copy-title', x => x.textContent);
       await p.evaluate(() => navigator.clipboard.writeText('-'));
@@ -86,7 +89,7 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
   await page.setViewportSize({ width: 1280, height: 900 }); await page.goto(url(['Mac', 'Claude']));
   const main = await page.$$eval('#checklist-box > .cl > li', l => l.map(x => x.textContent));
   const skill = await page.$$eval('#checklist-box .cl-skill li', l => l.map(x => x.textContent));
-  assert.deepEqual(main, wantMain, '체크리스트 기본 5줄 = 자세한 버전 문장·순서');
+  assert.deepEqual(main, wantMain, '체크리스트 기본 4줄 = 팀장 문장 + 자세한 버전 문장·순서');
   assert.deepEqual(skill, wantSkill, '스킬 3줄 = 자세한 버전 문장·순서');
   assert.equal(await page.$eval('.cl-skill', x => x.open), false, '스킬 줄은 접힘');
   assert.match(await page.$eval('#checklist-box figcaption', x => x.textContent), /실습 결과 체크리스트.*내 환경: Mac · Claude/);
@@ -120,7 +123,7 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
   assert.equal(await page.$$eval('.envs', l => l.length), 0, '기본 상태에 환경별 안내 보기 없음');
   assert.equal(await page.$eval('header .env-btn', x => x.textContent), '환경 바꾸기', '헤더는 환경 이름을 반복하지 않음');
   assert.equal(await page.$eval('.env-now', x => x.textContent), 'Mac · Claude');
-  assert.equal(await page.$eval('.env-dots [aria-current]', x => x.dataset.envPick), 'MC');
+  assert.equal(await page.$$eval('.env-car .dot, .env-dots', l => l.length), 0, '환경 캐러셀 점 없음');
   const allHttp = await page.$$eval('a[href]', l => l.map(a => a.getAttribute('href')).filter(h => /^https?:/.test(h)));
   assert.deepEqual(allHttp, ['https://claude.ai/download'], '외부 링크는 공식 한 곳');
 
@@ -131,13 +134,13 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
   for (let i = 0; i < 4; i++) { await page.click('.env-car [data-env-move="1"]'); seq.push(await page.$eval('.env-now', x => x.textContent)); }
   assert.deepEqual(seq, ['Mac · ChatGPT', 'Windows · Claude', 'Windows · ChatGPT', 'Mac · Claude'], '› 로 4환경 순환');
   assert.equal(await page.evaluate(() => document.activeElement.matches('.env-car [data-env-move="1"]')), true, '› 누른 뒤 초점 유지');
-  await page.click('.env-dots [data-env-pick="WG"]');
+  for (let i = 0; i < 3; i++) await page.click('.env-car [data-env-move="1"]');
   assert.match(page.url(), /\?os=Windows&tool=ChatGPT$/);
   assert.equal(await page.$eval('.sec-env', x => x.textContent), '(Windows · ChatGPT)');
   await openAll(page);
   const txtWG = await page.$eval('#main', x => x.textContent);
   assert.ok(txtWG.includes(only.ChatGPT[2]) && !txtWG.includes(only.Claude[2]) && !txtWG.includes(only.Mac[0]), '캐러셀로 고른 한 환경만');
-  await page.focus('.env-car [data-env-pick="WG"]'); await page.keyboard.press('ArrowLeft');
+  await page.focus('.env-car [data-env-move="1"]'); await page.keyboard.press('ArrowLeft');
   assert.equal(await page.$eval('.env-now', x => x.textContent), 'Windows · Claude', '← 키로 앞 환경');
   assert.equal(await page.$eval('#checklist-box input[data-check="m1"]', x => x.checked), true, '환경 바꿔도 체크 유지');
 
@@ -147,14 +150,20 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
     assert.deepEqual(await page.$$eval('.sec-title', l => l.map(x => x.textContent.replace(/\s*\(.*\)$/, ''))), ['✔ 사전 준비', '✔ 무엇을 하게 되나', '✔ 사용 방법'], '세 제목');
     for (const id of ['project', 'rules', 'verify', 'checklist']) assert.ok(await page.$$eval(`#${id} .do ol.actions > li`, l => l.length) >= 2, e.join('·') + ' ' + id + ' 번호 목록');
     for (const id of ['s1', 's2']) assert.ok(await page.$$eval(`#${id} ol.actions > li`, l => l.length) >= 2, e.join('·') + ' ' + id + ' 번호 목록');
-    assert.match(await page.$eval('#verify .more > summary', x => x.textContent), /더 확인해 보기\(선택\)질문 2·3은 시간이 남으면 해요\./, '선택 안내는 더 확인해 보기 제목 아래');
-    assert.equal(await page.$eval('#checklist .primary-link', a => { const p = a.parentElement.previousElementSibling; return p.matches('.warn-line') && p.textContent.includes('가린 뒤 올려요'); }), true, '민감정보 경고는 과제 제출로 버튼 바로 위');
+    assert.match(await page.$eval('#verify .more > summary', x => x.textContent), /더 확인해 보기\(선택\)질문 2는 시간이 남으면 해요\./, '선택 안내는 더 확인해 보기 제목 아래');
+    assert.equal(await page.$eval('#checklist', s => s.textContent.includes('사내 주소') || !!s.querySelector('.warn-line')), false, '⑥ 민감정보 가림 줄 없음');
+    await openAll(page);
+    const all = await page.$eval('#main', x => x.textContent);
+    assert.ok(!all.includes('질문 3') && !all.includes('질문 2·3') && !all.includes('질문 1~3'), e.join('·') + ' 질문 3 흔적 없음');
+    const off = await page.$$eval('#checklist-box > .cl label', l => l.map(lb => { const i = lb.querySelector('input').getBoundingClientRect(), t = lb.querySelector('span').getBoundingClientRect(); return Math.abs((i.top + i.bottom) / 2 - (t.top + t.bottom) / 2); }));
+    assert.ok(off.every(d => d <= 1), '체크박스와 글자 세로 가운데: ' + off.map(d => d.toFixed(1)).join(','));
+    await page.goto(url(e));
     assert.equal(await page.$$eval('.step .warn', l => l.length), 0, '단계 안 ⚠️ 상자 없음');
-    assert.deepEqual(await page.$eval('#checklist .after', a => [a.querySelector('ol.actions').textContent, a.querySelector('ol.actions + .sub-note').textContent]), ['[과제 제출]에서 [① 실습 직후]를 눌러 캡처 1장을 올려요.', '질문 2·3은 선택이에요.'], '⑥ 3번과 선택 안내 두 줄');
+    assert.deepEqual(await page.$eval('#checklist .after', a => [a.querySelector('ol.actions').textContent, a.querySelector('ol.actions + .sub-note').textContent]), ['[과제 제출]에서 [① 실습 직후]를 눌러 캡처 1장을 올려요.', '질문 2는 선택이에요.'], '⑥ 3번과 선택 안내 두 줄');
     assert.ok(!(await page.$eval('#main', x => x.textContent)).includes('확인 문항'), '확인 문항 문장 없음');
     for (const [w] of [[1280], [390]]) {
       await page.setViewportSize({ width: w, height: 900 });
-      const small = await page.$$eval('.env-dots .dot, .paging .dot', l => l.map(b => b.getBoundingClientRect()).filter(r => r.width < 44 || r.height < 44).length);
+      const small = await page.$$eval('.paging .dot', l => l.map(b => b.getBoundingClientRect()).filter(r => r.width < 44 || r.height < 44).length);
       assert.equal(small, 0, w + ' 점 버튼 누르는 영역 44px 이상');
     }
     for (const w of [1280, 390, 320]) {
@@ -178,12 +187,14 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
   assert.equal(await page.$$('dialog').then(l => l.length), 0, '환경 대화상자 없음');
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await page.click('header .env-btn'); await page.waitForTimeout(700);
-  assert.equal(await page.evaluate(() => document.activeElement.matches('.env-dots [aria-current]')), true, '캐러셀 현재 점으로 초점');
+  assert.equal(await page.evaluate(() => document.activeElement.matches('.env-car [data-env-move="1"]')), true, '캐러셀 › 버튼으로 초점');
   assert.ok(await page.$eval('#env-car', c => { const r = c.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), '캐러셀이 화면 안');
   assert.equal(await page.$$eval('.env-bar', l => l.length), 0);
-  await page.setViewportSize({ width: 390, height: 844 }); await page.goto(url(null));
-  const mc = await page.$eval('#env-car', c => { const n = c.querySelector('.env-now').getBoundingClientRect(), d = c.querySelector('.env-dots').getBoundingClientRect(); return { below: d.top >= n.bottom - 8, center: Math.abs((d.left + d.right) / 2 - (n.left + n.right) / 2) < 3 }; });
-  assert.ok(mc.below && mc.center, '모바일: 점 4개가 환경명 아래 가운데');
+  for (const w of [1280, 390, 320]) {
+    await page.setViewportSize({ width: w, height: 844 }); await page.goto(url(['Windows', 'ChatGPT']));
+    const d = await page.$eval('#env-car', c => { const a = c.getBoundingClientRect(), r = c.querySelector('.env-car-row').getBoundingClientRect(); return Math.abs((a.left + a.right) / 2 - (r.left + r.right) / 2); });
+    assert.ok(d <= 2, w + ' ‹ 환경 › 줄 가운데 정렬 ' + d.toFixed(1));
+  }
 
   // 6) 체크리스트 상자가 한 화면(캡처 한 장)에 들어오는지
   for (const [w, h] of [[390, 844], [1280, 720]]) for (const e of ENVS.slice(1)) {

@@ -21,6 +21,16 @@ function detailData() {
 }
 
 /** 자세한 버전에서 가져올 것. 출처 해시를 함께 남긴다(검사·추적용). */
+/** 팀장 12/8: 심플 페이지 체크리스트만 바꾼다. 각 항목이 정확히 한 줄에 적용돼야 한다(자세한 버전 문장이 바뀌면 빌드가 멈춘다). */
+function editChecklist(main, ed) {
+  if (!ed) return main;
+  const one = (n, what) => { if (n !== 1) throw new Error('체크리스트 고침 "' + what + '" 이 ' + n + '줄에 맞음(1줄이어야 함)'); };
+  (ed.drop || []).forEach(pre => { one(main.filter(x => x.startsWith(pre)).length, pre); main = main.filter(x => !x.startsWith(pre)); });
+  (ed.replace || []).forEach(([pre, text]) => { one(main.filter(x => x.startsWith(pre)).length, pre); main = main.map(x => x.startsWith(pre) ? text : x); });
+  (ed.rewrite || []).forEach(([a, b]) => { one(main.filter(x => x.includes(a)).length, a); main = main.map(x => x.replace(a, b)); });
+  return main;
+}
+
 function shared(d) {
   const st = d.steps.find(s => s.id === 'step2');
   if (!st) throw new Error('step2 없음');
@@ -28,7 +38,6 @@ function shared(d) {
   const need = (x, what) => { if (typeof x !== 'string' || !x) throw new Error(what + ' 없음'); return x; };
   const diag = v[5].diagnoses || [];
   const d2 = diag.find(x => /^질문 2/.test(x.symptom));
-  const d3 = diag.find(x => /^질문 3/.test(x.symptom));
   // 질문 2 진단의 "한 줄 더하기" 문장: fix 안의 `…` (Claude·ChatGPT 갈래가 같은 문장이어야 한다)
   const lines2 = [...need(d2 && d2.fix, '질문 2 진단').matchAll(/`([^`]+)`/g)].map(x => x[1]).filter(x => /^민감정보/.test(x));  // `공통과정` 같은 메뉴 이름은 뺀다
   if (!lines2.length || lines2.some(x => x !== lines2[0])) throw new Error('질문 2 진단의 더할 한 줄을 하나로 정할 수 없습니다');
@@ -36,9 +45,7 @@ function shared(d) {
     rules: { from: 'step2/build/2', text: need(b[2].copy && b[2].copy.text, 'step2/build/2 copy') },
     q1: { from: 'step2/verify/0', text: need(v[0].copy && v[0].copy.text, 'step2/verify/0 copy') },
     q2: { from: 'step2/verify/1', text: need(v[1].copy && v[1].copy.text, 'step2/verify/1 copy') },
-    q3: { from: 'step2/verify/2', text: need(v[2].copy && v[2].copy.text, 'step2/verify/2 copy') },
-    addQ2: { from: 'step2/verify/5 진단(질문 2)', text: lines2[0] },
-    addQ3: { from: 'step2/verify/5 진단(질문 3)', text: need(d3 && d3.copy && d3.copy.text, '질문 3 진단 copy') }
+    addQ2: { from: 'step2/verify/5 진단(질문 2)', text: lines2[0] }
   };
   // 체크리스트: 자세한 버전 #step2/verify/5 문장 그대로, 원래 순서 그대로. 질문 4(정상 업무)는 자세한 버전에만.
   const items = (v[5].checklist || []).filter(x => typeof x === 'string');
@@ -51,7 +58,9 @@ function shared(d) {
 
 function build() {
   const content = JSON.parse(fs.readFileSync(path.join(P, 'simple/content.json'), 'utf8'));
-  const data = { content, shared: shared(detailData()) };
+  const sh = shared(detailData());
+  sh.checklist.main = editChecklist(sh.checklist.main, content.checklistEdits);
+  const data = { content, shared: sh };
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
   const ver = f => crypto.createHash('sha256').update(fs.readFileSync(path.join(P, 'simple', f))).digest('hex').slice(0, 8);
   const title = content.decisions.title;

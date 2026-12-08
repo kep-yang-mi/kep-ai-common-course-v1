@@ -177,17 +177,14 @@
   function secTitle(id, text, extra) {
     return '<h2 class="sec-title" id="' + id + '"><span class="tick" aria-hidden="true">✔</span> ' + esc(text) + (extra ? ' <span class="sec-env">(' + esc(extra) + ')</span>' : '') + '</h2>';
   }
-  /** 4환경 캐러셀: 한 번에 한 환경. ‹ › 로 넘기고 점 4개로 바로 고른다. */
+  /** 4환경 캐러셀: 한 번에 한 환경. ‹ ›·←→ 키로 넘긴다(점 없음, 팀장 12/8). */
   function envCarousel() {
     var code = envCode(), i = ORDER.indexOf(code);
     return '<div class="env-car" id="env-car" tabindex="-1" role="group" aria-roledescription="환경 캐러셀" aria-label="내 환경 고르기">' +
       '<span class="env-car-k">내 환경</span>' +
       '<div class="env-car-row"><button type="button" class="env-move" data-env-move="-1" aria-label="이전 환경"><span aria-hidden="true">‹</span></button>' +
       '<b class="env-now">' + esc(LABEL[code]) + '</b>' +
-      '<button type="button" class="env-move" data-env-move="1" aria-label="다음 환경"><span aria-hidden="true">›</span></button></div>' +
-      '<div class="env-dots">' + ORDER.map(function (c, j) {
-        return '<button type="button" class="dot" data-env-pick="' + c + '" aria-label="' + esc(LABEL[c]) + ' (' + (j + 1) + '/4)"' + (j === i ? ' aria-current="true"' : '') + '><span></span></button>';
-      }).join('') + '</div></div>';
+      '<button type="button" class="env-move" data-env-move="1" aria-label="다음 환경"><span aria-hidden="true">›</span></button></div>' + '</div>';
   }
   function setEnvCode(c, focusSel) {
     var k = Object.keys(CODE).filter(function (x) { return CODE[x] === c; })[0].split('|');
@@ -251,7 +248,7 @@
         h.push('<div class="do">' + DO + envList(st.actions) + '</div>');
         h.push(checklistBox(st));
         h.push('<div class="after"><p class="label">' + esc(st.shortcutLabel) + '</p>' + envList(st.shortcut, 'ul') +
-          '<ol class="actions" start="' + (st.actions.length + 1) + '"><li>' + inline(st.submit) + '</li></ol><p class="sub-note">' + inline(st.submitNote) + '</p><p class="warn-line mask"><span aria-hidden="true">⚠️ </span>' + inline(st.maskWarn) + '</p><p><a class="primary-link" data-detail href="' + esc(C.links.submit) + '">' + esc(st.submitLabel) + '</a></p></div>');
+          '<ol class="actions" start="' + (st.actions.length + 1) + '"><li>' + inline(st.submit) + '</li></ol><p class="sub-note">' + inline(st.submitNote) + '</p><p><a class="primary-link" data-detail href="' + esc(C.links.submit) + '">' + esc(st.submitLabel) + '</a></p></div>');
         h.push(stuck(st.stuck));
       }
       h.push('</section>');
@@ -320,8 +317,6 @@
     if (tg) { var b = tg.closest('[data-copy]'); setOpen(b, tg.getAttribute('aria-expanded') !== 'true'); return; }
     var em = e.target.closest('[data-env-move]');
     if (em) { var n = ORDER.length, c = ORDER[(ORDER.indexOf(envCode()) + +em.dataset.envMove + n) % n]; setEnvCode(c, '[data-env-move="' + em.dataset.envMove + '"]'); return; }
-    var ep = e.target.closest('[data-env-pick]');
-    if (ep) { setEnvCode(ep.dataset.envPick, '[data-env-pick="' + ep.dataset.envPick + '"]'); return; }
     var mv = e.target.closest('[data-move],[data-slide]');
     if (mv) { var fr = mv.closest('.carousel'); slide(fr, mv.dataset.slide === undefined ? +fr.dataset.index + +mv.dataset.move : +mv.dataset.slide, true); }
   });
@@ -377,7 +372,7 @@
     e.preventDefault();
     var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     car.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-    (car.querySelector('.env-dots [aria-current]') || car).focus({ preventScroll: true });
+    car.querySelector('[data-env-move="1"]').focus({ preventScroll: true });
   });
 
   render();
