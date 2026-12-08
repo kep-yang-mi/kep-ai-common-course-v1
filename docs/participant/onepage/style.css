@@ -296,3 +296,8 @@ dialog select { width: 100%; min-height: 44px; margin: 5px 0 12px; padding-inlin
   .activity-panel { padding: 9px; }
   .activity-panel .copy-btn { font-size: 13px; }
 }
+
+/* 01 정답 보기: 명령 예시(복사 버튼 없음). 좁은 화면에서는 줄바꿈해 가로 넘침이 없게 */
+#quiz-answer pre { background: #F4F2EC; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; max-width: 100%; }
+#quiz-answer pre code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; background: none; padding: 0; }
+#quiz-answer .caption { color: var(--muted); font-size: 13px; margin-top: -4px; }
