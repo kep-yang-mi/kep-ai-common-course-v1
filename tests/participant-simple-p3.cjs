@@ -1,7 +1,8 @@
 // 심플 버전 페이지 3(원스톱, docs/participant/simple/) 시험. PRD v1.5.1 §4-6·§7 완료 기준 중 이 페이지 몫.
 // - 복사 결과 = 자세한 버전 copy.text 글자 단위(네 환경, 상자 전부, 실제 클립보드)
 // - 체크리스트 문장 = 자세한 버전 #step2/verify/5 글자 단위·같은 순서
-// - 환경 갈래: 고른 환경 문장만, 다른 갈래 0건. 고르기 전에는 "환경별 안내 보기"로 모두 열람
+// - 환경 갈래: 고른 환경 문장만, 다른 갈래 0건. 처음 열면 Mac · Claude(주소에 환경 없음), 본문 4환경 캐러셀로 한 번에 한 환경
+// - 안내문 형식: ✔ 사전 준비·무엇을 하게 되나·사용 방법 제목, ③~⑥ 번호 목록, ⚠️ 알아 두세요, 👉 막히면(증상 → 할 일)
 // - 다운로드 링크는 공식 두 곳만, 자세한 버전 링크에 같은 환경
 // - 5 환경 상태 × 5 화면 크기 가로 넘침 0, 체크리스트 상자가 390×844·1280×720 한 화면에 들어옴
 // - 대화상자 닫으면 연 버튼으로 초점, 환경 바꿔도 체크 유지(메모리)
@@ -93,8 +94,8 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
 
   // 4) 환경 갈래: 다른 환경 문장 0건
   const only = {
-    Claude: ['Claude 데스크톱 앱을 설치', '「지침 저장」', '`프로젝트 › +`'.replace(/`/g, '')],
-    ChatGPT: ['ChatGPT 데스크톱 앱이 필요', '프로젝트 설정 › 지침 칸', '⋯ › 프로젝트 › ＋ 만들기'],
+    Claude: ['Claude 데스크톱 앱을 설치', '[지침 저장]', '[프로젝트] › [+]'],
+    ChatGPT: ['ChatGPT 데스크톱 앱이 필요', '「지침」 칸에 아래', '[⋯] › [프로젝트] › [＋ 만들기]'],
     Mac: ['⌘ Command + Shift + 4'], Windows: ['Windows 키 + Shift + S'], WC: ['사이드바 열기 아이콘']
   };
   for (const e of ENVS.slice(1)) {
@@ -111,19 +112,50 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
     const det = await page.$$eval('a[data-detail]', l => l.map(a => a.getAttribute('href')));
     assert.ok(det.length >= 6 && det.every(h => h.startsWith(`../?os=${e[0]}&tool=${e[1]}#`)), '자세한 버전 링크에 같은 환경: ' + det.join(' '));
   }
-  // 선택 전: 모든 갈래를 "환경별 안내 보기"로 열람, 다운로드는 공식 두 곳
+  // 처음 열 때(주소에 환경 없음): 기본 Mac · Claude 한 갈래만, 접힌 "환경별 안내 보기" 없음, 다운로드는 Claude 공식 한 곳
   await page.goto(url(null)); await openAll(page);
   const txt0 = await page.$eval('#main', x => x.textContent);
-  for (const list of Object.values(only)) for (const s of list) assert.ok(txt0.includes(s), '선택 전 펼치면 보임: ' + s);
-  assert.ok(await page.$$eval('.envs', l => l.length) >= 5, '환경별 안내 보기');
-  assert.deepEqual((await page.$$eval('a[href^="https://"]', l => l.map(a => a.href))).sort(), ['https://chatgpt.com/download/', 'https://claude.ai/download']);
+  for (const s of [...only.Claude, ...only.Mac]) assert.ok(txt0.includes(s), '기본 Mac·Claude 보임: ' + s);
+  for (const s of [...only.ChatGPT, ...only.Windows, ...only.WC]) assert.ok(!txt0.includes(s), '기본에서 안 보임: ' + s);
+  assert.equal(await page.$$eval('.envs', l => l.length), 0, '기본 상태에 환경별 안내 보기 없음');
+  assert.equal(await page.$eval('header [data-env-label]', x => x.textContent), 'Mac · Claude');
+  assert.equal(await page.$eval('.env-now', x => x.textContent), 'Mac · Claude');
+  assert.equal(await page.$eval('.env-dots [aria-current]', x => x.dataset.envPick), 'MC');
   const allHttp = await page.$$eval('a[href]', l => l.map(a => a.getAttribute('href')).filter(h => /^https?:/.test(h)));
-  assert.deepEqual(allHttp.sort(), ['https://chatgpt.com/download/', 'https://claude.ai/download'], '외부 링크는 공식 두 곳뿐');
+  assert.deepEqual(allHttp, ['https://claude.ai/download'], '외부 링크는 공식 한 곳');
+
+  // 4-1) 4환경 캐러셀: ›·점·← 키, 한 번에 한 환경, 주소·초점 유지
+  await page.goto(url(null));
+  await page.check('#checklist-box input[data-check="m1"]');
+  const seq = [];
+  for (let i = 0; i < 4; i++) { await page.click('.env-car [data-env-move="1"]'); seq.push(await page.$eval('.env-now', x => x.textContent)); }
+  assert.deepEqual(seq, ['Mac · ChatGPT', 'Windows · Claude', 'Windows · ChatGPT', 'Mac · Claude'], '› 로 4환경 순환');
+  assert.equal(await page.evaluate(() => document.activeElement.matches('.env-car [data-env-move="1"]')), true, '› 누른 뒤 초점 유지');
+  await page.click('.env-dots [data-env-pick="WG"]');
+  assert.match(page.url(), /\?os=Windows&tool=ChatGPT$/);
+  assert.equal(await page.$eval('.sec-env', x => x.textContent), '(Windows · ChatGPT)');
+  await openAll(page);
+  const txtWG = await page.$eval('#main', x => x.textContent);
+  assert.ok(txtWG.includes(only.ChatGPT[2]) && !txtWG.includes(only.Claude[2]) && !txtWG.includes(only.Mac[0]), '캐러셀로 고른 한 환경만');
+  await page.focus('.env-car [data-env-pick="WG"]'); await page.keyboard.press('ArrowLeft');
+  assert.equal(await page.$eval('.env-now', x => x.textContent), 'Windows · Claude', '← 키로 앞 환경');
+  assert.equal(await page.$eval('#checklist-box input[data-check="m1"]', x => x.checked), true, '환경 바꿔도 체크 유지');
+
+  // 4-2) 안내문 형식
+  for (const e of ENVS.slice(1)) {
+    await page.goto(url(e));
+    assert.deepEqual(await page.$$eval('.sec-title', l => l.map(x => x.textContent.replace(/\s*\(.*\)$/, ''))), ['✔ 사전 준비', '✔ 무엇을 하게 되나', '✔ 사용 방법'], '세 제목');
+    for (const id of ['project', 'rules', 'verify', 'checklist']) assert.ok(await page.$$eval(`#${id} .do ol.actions > li`, l => l.length) >= 2, e.join('·') + ' ' + id + ' 번호 목록');
+    for (const id of ['s1', 's2']) assert.ok(await page.$$eval(`#${id} ol.actions > li`, l => l.length) >= 2, e.join('·') + ' ' + id + ' 번호 목록');
+    assert.deepEqual(await page.$$eval('.step .warn', l => l.map(x => x.closest('.step').id)), ['verify', 'checklist'], '⚠️ 알아 두세요');
+    assert.ok(await page.$$eval('.help > summary', l => l.filter(x => !x.closest('.more')).every(x => x.textContent.startsWith('👉'))), '👉 막히면');
+    assert.ok(!(await page.$eval('#main', x => x.innerText)).includes('`'), '백틱 글자 노출 없음');
+  }
 
   // 5) 대화상자: 초점 복귀·주소·체크 유지
   await page.goto(url(null));
   await page.check('#checklist-box input[data-check="m0"]');
-  assert.equal(await page.$eval('header [data-env-open]', x => x.classList.contains('needs-env')), true, '고르기 전 헤더 버튼 강조');
+  assert.equal(await page.$eval('header [data-env-open]', x => x.classList.contains('needs-env')), false, '기본 환경이 있어 헤더 강조 없음');
   assert.equal(await page.$$eval('.env-bar', l => l.length), 0, '본문 환경 상자 없음(헤더 버튼 하나)');
   await page.click('header [data-env-open]');
   await page.check('input[name=os][value=Windows]'); await page.check('input[name=tool][value=ChatGPT]');
@@ -131,7 +163,6 @@ const openAll = p => p.evaluate(() => { document.querySelectorAll('details').for
   await page.waitForFunction(() => location.search.length > 0);  // close 이벤트는 비동기
   assert.match(page.url(), /\?os=Windows&tool=ChatGPT$/);
   assert.equal(await page.evaluate(() => document.activeElement.matches('header [data-env-open]')), true, '헤더 버튼으로 초점 복귀');
-  assert.equal(await page.$eval('header [data-env-open]', x => x.classList.contains('needs-env')), false, '고른 뒤 강조 해제');
   assert.equal(await page.$eval('#checklist-box input[data-check="m0"]', x => x.checked), true, '환경 바꿔도 체크 유지');
   await page.click('header [data-env-open]'); await page.click('.env-actions .ghost');
   await page.waitForFunction(() => !document.getElementById('env-dialog').open);

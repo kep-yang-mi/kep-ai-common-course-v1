@@ -7,6 +7,8 @@
   var OS = ['Mac', 'Windows'], TOOLS = ['Claude', 'ChatGPT'];
   var CODE = { 'Mac|Claude': 'MC', 'Windows|Claude': 'WC', 'Mac|ChatGPT': 'MG', 'Windows|ChatGPT': 'WG' };
   var LABEL = { MC: 'Mac · Claude', WC: 'Windows · Claude', MG: 'Mac · ChatGPT', WG: 'Windows · ChatGPT', Claude: 'Claude', ChatGPT: 'ChatGPT', Mac: 'Mac', Windows: 'Windows' };
+  var ORDER = ['MC', 'MG', 'WC', 'WG'];  // 본문 환경 캐러셀 순서
+  var DEFAULT = { os: 'Mac', tool: 'Claude' };  // 처음 열면 Mac · Claude(팀장 12/8)
   var env = readEnv();
   var checks = {}; // 체크 상태: 화면 메모리만
   var main = document.getElementById('main');
@@ -16,7 +18,8 @@
     var q = new URLSearchParams(location.search);
     var os = OS.indexOf(q.get('os')) >= 0 ? q.get('os') : null;
     var tool = TOOLS.indexOf(q.get('tool')) >= 0 ? q.get('tool') : null;
-    return { os: os, tool: tool };
+    if (!os && !tool) return { os: DEFAULT.os, tool: DEFAULT.tool };
+    return { os: os || DEFAULT.os, tool: tool || DEFAULT.tool };
   }
   function envCode() { return env.os && env.tool ? CODE[env.os + '|' + env.tool] : null; }
   function envQuery() {
@@ -35,7 +38,7 @@
 
   // 환경별 값: 문자열이면 그대로. 객체면 OS+도구 코드 → 도구 → OS 순으로 고른다. 못 고르면 null.
   function pick(v) {
-    if (v == null || typeof v === 'string') return v;
+    if (v == null || typeof v === 'string' || Array.isArray(v)) return v;
     var code = envCode();
     if (code && v[code] != null) return v[code];
     if (env.tool && v[env.tool] != null) return v[env.tool];
@@ -44,26 +47,27 @@
   }
   /** 이 값이 지금 환경에 해당하는가(환경 전용 키만 있는 객체는 그 환경에서만 보인다). */
   function applies(v) {
-    if (v == null || typeof v === 'string') return true;
+    if (v == null || typeof v === 'string' || Array.isArray(v)) return true;
     return pick(v) != null;
   }
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   /** 문장 안의 `메뉴 이름`만 코드 글꼴로. 나머지는 글자 그대로. */
-  function inline(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); }
-
-  /** 환경별 문장. 환경을 골랐으면 해당 갈래 하나, 안 골랐으면 접힌 "환경별 안내 보기"에 모든 갈래. */
-  function envText(v, tag) {
-    tag = tag || 'p';
-    if (v == null) return '';
-    if (typeof v === 'string') return '<' + tag + '>' + inline(v) + '</' + tag + '>';
+  /** 문장 안의 `단축키`는 코드 글꼴, [버튼·메뉴]는 굵게(괄호는 그대로 보인다). 「이름」은 글자 그대로. */
+  function inline(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]<]+)\]/g, '<span class="ui">[$1]</span>'); }
+  function lis(arr) { return arr.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join(''); }
+  /** 환경별 번호 목록(한 단계 한 동작). 환경을 골랐으면 그 갈래 하나. */
+  function envList(v, tag) {
+    tag = tag || 'ol';
+    var cls = tag === 'ol' ? 'actions' : 'keys';
     var one = pick(v);
-    if (one != null) return '<' + tag + ' data-env-branch>' + inline(one) + '</' + tag + '>';
+    if (one != null) return '<' + tag + ' class="' + cls + '"' + (Array.isArray(v) ? '' : ' data-env-branch') + '>' + lis(one) + '</' + tag + '>';
     var keys = Object.keys(v).filter(function (k) { return k.charAt(0) !== '_'; });
     return '<details class="envs"><summary>환경별 안내 보기</summary><dl>' + keys.map(function (k) {
-      return '<dt>' + esc(LABEL[k] || k) + '</dt><dd>' + inline(v[k]) + '</dd>';
+      return '<dt>' + esc(LABEL[k] || k) + '</dt><dd><' + tag + ' class="' + cls + '">' + lis(v[k]) + '</' + tag + '></dd>';
     }).join('') + '</dl></details>';
   }
+
   function envLink(v) {
     if (!v) return '';
     var one = pick(v);
@@ -102,9 +106,9 @@
   /** 사진에 맞춰 강조할 수 있는 행동 문장(환경을 골랐을 때만). */
   function actionText(v, keys) {
     var raw = pick(v);
-    if (raw == null || !keys.length) return envText(v);
+    if (raw == null || !keys.length) return envList(v);
     var word = (CAP.info[keys[0]] || [])[0];
-    return '<p data-hl="' + esc(raw) + '">' + markFirst(inline(raw), word) + '</p>';
+    return '<ol class="actions" data-env-branch data-hl="' + esc(JSON.stringify(raw)) + '">' + markFirst(lis(raw), word) + '</ol>';
   }
   function carousel(keys, slot) {
     if (!keys.length) return '';  // 실물 캡처가 없는 환경: 0장 규칙대로 프레임·조작을 숨긴다
@@ -135,7 +139,7 @@
       if ((f === prev || f === next) && f.disabled) frame.querySelector('[data-slide="' + index + '"]').focus({ preventScroll: true });
     }
     var p = frame.closest('.step').querySelector('[data-hl]');
-    if (p) p.innerHTML = markFirst(inline(p.dataset.hl), info[0]);
+    if (p) p.innerHTML = markFirst(lis(JSON.parse(p.dataset.hl)), info[0]);
     if (announce) say((index + 1) + ' / ' + keys.length + ' ' + info[1]);
   }
 
@@ -153,17 +157,47 @@
     main.querySelectorAll('.step,.sub').forEach(function (sec) { sec.classList.toggle('current', sec.id === id); });
   }
 
-  var DO = '<span class="field-label">할 일</span>';
-  function check(text) { return '<div class="check"><div><b>됐는지 확인</b><p>' + inline(text) + '</p></div></div>'; }
+  var LB = C.labels;
+  var DO = '<span class="field-label">' + esc(LB.do) + '</span>';
+  function check(text) { return '<div class="check"><div><b>' + esc(LB.check) + '</b><p>' + inline(text) + '</p></div></div>'; }
+  /** [증상, 할 일] 쌍은 "증상 → 할 일" 한 줄, 문자열은 그대로. */
+  function stuckLine(x) { return Array.isArray(x) ? '<b>' + inline(x[0]) + '</b> <span aria-hidden="true">→</span><span class="sr">:</span> ' + inline(x[1]) : inline(x); }
   function stuck(list, summary) {
     var items = [];
     (list || []).forEach(function (x) {
-      if (applies(x)) { items.push('<li>' + inline(pick(x)) + '</li>'); return; }
+      if (applies(x)) { items.push('<li>' + stuckLine(pick(x)) + '</li>'); return; }
       // 환경 전용 문장(예: Windows · Claude 만): 환경을 고르기 전에는 갈래 이름을 붙여 보여 주고, 다른 환경을 골랐으면 숨긴다.
-      if (!envCode()) Object.keys(x).forEach(function (k) { items.push('<li><span class="tag">' + esc(LABEL[k] || k) + '</span> ' + inline(x[k]) + '</li>'); });
+      if (!envCode()) Object.keys(x).forEach(function (k) { items.push('<li><span class="tag">' + esc(LABEL[k] || k) + '</span> ' + stuckLine(x[k]) + '</li>'); });
     });
     if (!items.length) return '';
-    return '<details class="help"><summary>' + esc(summary || '막히면 보기') + '</summary><ul>' + items.join('') + '</ul></details>';
+    return '<details class="help"><summary><span aria-hidden="true">👉 </span>' + esc(summary || LB.stuck) + '</summary><ul>' + items.join('') + '</ul></details>';
+  }
+  function notes(list) {
+    if (!list || !list.length) return '';
+    return '<div class="warn"><b><span aria-hidden="true">⚠️ </span>' + esc(LB.warn) + '</b><ul>' + lis(list) + '</ul></div>';
+  }
+  function secTitle(id, text, extra) {
+    return '<h2 class="sec-title" id="' + id + '"><span class="tick" aria-hidden="true">✔</span> ' + esc(text) + (extra ? ' <span class="sec-env">(' + esc(extra) + ')</span>' : '') + '</h2>';
+  }
+  /** 4환경 캐러셀: 한 번에 한 환경. ‹ › 로 넘기고 점 4개로 바로 고른다. */
+  function envCarousel() {
+    var code = envCode(), i = ORDER.indexOf(code);
+    return '<div class="env-car" role="group" aria-roledescription="환경 캐러셀" aria-label="내 환경 고르기">' +
+      '<span class="env-car-k">내 환경</span>' +
+      '<div class="env-car-row"><button type="button" class="env-move" data-env-move="-1" aria-label="이전 환경"><span aria-hidden="true">‹</span></button>' +
+      '<b class="env-now">' + esc(LABEL[code]) + '</b>' +
+      '<button type="button" class="env-move" data-env-move="1" aria-label="다음 환경"><span aria-hidden="true">›</span></button></div>' +
+      '<div class="env-dots">' + ORDER.map(function (c, j) {
+        return '<button type="button" class="dot" data-env-pick="' + c + '" aria-label="' + esc(LABEL[c]) + ' (' + (j + 1) + '/4)"' + (j === i ? ' aria-current="true"' : '') + '><span></span></button>';
+      }).join('') + '</div></div>';
+  }
+  function setEnvCode(c, focusSel) {
+    var k = Object.keys(CODE).filter(function (x) { return CODE[x] === c; })[0].split('|');
+    env = { os: k[0], tool: k[1] };
+    history.replaceState(null, '', location.pathname + envQuery() + location.hash);
+    render();
+    if (focusSel) { var f = main.querySelector(focusSel); if (f) f.focus({ preventScroll: true }); }
+    say('환경을 ' + LABEL[c] + '(으)로 바꿨어요. 이 환경 안내만 보여요.');
   }
 
   function render() {
@@ -176,46 +210,51 @@
       ? esc(br) + '<br class="desktop-break"> ' + esc(title.slice(br.length).replace(/^\s+/, '')) : esc(title);
     h.push('<p class="kicker">3 · 실습</p><h1 tabindex="-1">' + h1 + '</h1>');
     h.push('<p class="goal">' + inline(C.goal) + '</p>');
-    h.push('<ul class="concept">' + C.concept.map(function (x) {
-      var t = (C.conceptTerms || []).filter(function (w) { return x.indexOf(w) === 0; })[0];
-      return '<li>' + (t ? '<strong>' + esc(t) + '</strong>' + inline(x.slice(t.length)) : inline(x)) + '</li>';
-    }).join('') + '</ul>');
-
     h.push(progressNav('m-progress'));
+    h.push(envCarousel());
 
-    // ①·② 접힘
+    // ✔ 사전 준비 + ①·② 접힘
     var su = C.setup;
+    h.push('<section class="prep" aria-labelledby="prep-h">' + secTitle('prep-h', C.prep.title) +
+      '<p>' + inline(C.prep.need) + '</p><p class="warn-line"><span aria-hidden="true">⚠️ </span>' + inline(C.prep.warn) + '</p>');
     h.push('<details class="setup"><summary><span class="s-text"><b>' + esc(su.summary) + '</b><span>' + inline(su.lead) + '</span></span></summary><div class="setup-body">');
-    su.steps.forEach(function (st) {
-      h.push('<section class="sub" id="s' + (su.steps.indexOf(st) + 1) + '"><h3 tabindex="-1">' + esc(st.n + ' ' + st.title) + '</h3>' + envText(st.do) + envLink(st.download) + check(st.check) + '</section>');
+    su.steps.forEach(function (st, i) {
+      h.push('<section class="sub" id="s' + (i + 1) + '"><h4 tabindex="-1">' + esc(st.n + ' ' + st.title) + '</h4>' + envList(st.actions) + envLink(st.download) + check(st.check) + '</section>');
     });
-    h.push(stuck(su.stuck) + '</div></details>');
+    h.push(stuck(su.stuck) + '</div></details></section>');
 
+    // ✔ 무엇을 하게 되나: 항목: 한 줄 설명
+    h.push('<section class="about" aria-labelledby="about-h">' + secTitle('about-h', C.about.title) + '<ul class="concept">' + C.about.items.map(function (x) {
+      return '<li><strong>' + esc(x[0]) + '</strong>: ' + inline(x[1]) + '</li>';
+    }).join('') + '</ul></section>');
+
+    // ✔ 사용 방법 (환경별): ③~⑥ 번호 1~N
+    h.push(secTitle('howto-h', C.howto.title, code ? LABEL[code] : C.howto.noEnv));
     C.steps.forEach(function (st) {
-      h.push('<section class="step" id="' + st.id + '" aria-labelledby="' + st.id + '-h"><h2 id="' + st.id + '-h" tabindex="-1"><span class="num">' + esc(st.n) + '</span> ' + esc(st.title) + '</h2>');
+      h.push('<section class="step" id="' + st.id + '" aria-labelledby="' + st.id + '-h"><h3 id="' + st.id + '-h" tabindex="-1"><span class="num">' + esc(st.n) + '</span> ' + esc(st.title) + '</h3>');
       if (st.id === 'project') {
         var pv = st.variants[C.decisions.project] || st.variants.A;
         var pk = capKeys(C.decisions.project === 'B' ? 'projectB' : 'projectA');
-        h.push('<div class="do">' + DO + actionText(pv.do, pk) + '</div>' + carousel(pk, 'project') + check(pv.check) + stuck(st.stuck));
+        h.push('<div class="do">' + DO + actionText(pv.actions, pk) + '</div>' + carousel(pk, 'project') + check(pv.check) + stuck(st.stuck));
       } else if (st.id === 'rules') {
         var rk = capKeys('rules');
-        h.push('<div class="do">' + DO + actionText(st.do, rk) + '</div>' + copyBox(st.copy.label, st.copy.from));
+        h.push('<div class="do">' + DO + actionText(st.actions, rk) + '</div>' + copyBox(st.copy.label, st.copy.from));
         if (C.decisions.project === 'B') h.push('<p class="alt"><b>공유 프로젝트 지침이 읽기 전용이면</b> ' + inline(st.doReadonlyB) + '</p>');
         h.push(carousel(rk, 'rules') + check(st.check) + stuck(st.stuck));
       } else if (st.id === 'verify') {
-        h.push('<div class="do">' + DO + envText(st.do) + '</div>' + copyBox(st.copy.label, st.copy.from) + check(st.check));
+        h.push('<div class="do">' + DO + envList(st.actions) + '</div>' + copyBox(st.copy.label, st.copy.from) + check(st.check) + notes(st.notes));
         h.push('<details class="help more"><summary>' + esc(st.more.summary) + '</summary>' + st.more.items.map(function (it) {
           return copyBox(it.label, it.from) + check(it.check);
         }).join('') + '</details>');
         var df = st.different;
-        h.push('<details class="help"><summary>' + esc(df.summary) + '</summary><ul>' + df.lines.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</ul>' +
+        h.push('<details class="help"><summary><span aria-hidden="true">👉 </span>' + esc(df.summary) + '</summary><ul>' + df.lines.map(function (x) { return '<li>' + stuckLine(x) + '</li>'; }).join('') + '</ul>' +
           df.addLines.map(function (a) { return copyBox(a.label, a.from, { small: true }); }).join('') + '</details>');
       } else if (st.id === 'checklist') {
-        h.push('<div class="do">' + DO + envText(st.do) + '</div>');
+        h.push('<div class="do">' + DO + envList(st.actions) + '</div>');
         h.push(checklistBox(st));
-        h.push('<div class="after"><p class="label">캡처 단축키</p>' + envText(st.shortcut) +
-          '<p>' + inline(st.submit) + '</p><p><a class="primary-link" data-detail href="' + esc(C.links.submit) + '">' + esc(st.submitLabel) + '</a></p></div>');
-        h.push(stuck(st.stuck));
+        h.push('<div class="after"><p class="label">' + esc(st.shortcutLabel) + '</p>' + envList(st.shortcut, 'ul') +
+          '<ol class="actions" start="' + (st.actions.length + 1) + '"><li>' + inline(st.submit) + '</li></ol><p><a class="primary-link" data-detail href="' + esc(C.links.submit) + '">' + esc(st.submitLabel) + '</a></p></div>');
+        h.push(notes(st.notes) + stuck(st.stuck));
       }
       h.push('</section>');
     });
@@ -287,6 +326,10 @@
     var tg = e.target.closest('.copy-toggle');
     if (tg) { var b = tg.closest('[data-copy]'); setOpen(b, tg.getAttribute('aria-expanded') !== 'true'); return; }
     if (e.target.closest('[data-env-open]')) openEnv(e.target.closest('[data-env-open]'));
+    var em = e.target.closest('[data-env-move]');
+    if (em) { var n = ORDER.length, c = ORDER[(ORDER.indexOf(envCode()) + +em.dataset.envMove + n) % n]; setEnvCode(c, '[data-env-move="' + em.dataset.envMove + '"]'); return; }
+    var ep = e.target.closest('[data-env-pick]');
+    if (ep) { setEnvCode(ep.dataset.envPick, '[data-env-pick="' + ep.dataset.envPick + '"]'); return; }
     var mv = e.target.closest('[data-move],[data-slide]');
     if (mv) { var fr = mv.closest('.carousel'); slide(fr, mv.dataset.slide === undefined ? +fr.dataset.index + +mv.dataset.move : +mv.dataset.slide, true); }
   });
@@ -300,9 +343,10 @@
     setCurrent(id);
     var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     sec.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    sec.querySelector('h2,h3').focus({ preventScroll: true });
+    sec.querySelector('h3,h4').focus({ preventScroll: true });
   });
   main.addEventListener('keydown', function (e) {
+    if (e.target.closest('.env-car') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); var n = ORDER.length; setEnvCode(ORDER[(ORDER.indexOf(envCode()) + (e.key === 'ArrowLeft' ? -1 : 1) + n) % n], '[data-env-move="' + (e.key === 'ArrowLeft' ? -1 : 1) + '"]'); return; }
     var fr = e.target.closest('.carousel');
     if (fr && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); slide(fr, +fr.dataset.index + (e.key === 'ArrowLeft' ? -1 : 1), true); }
   });
