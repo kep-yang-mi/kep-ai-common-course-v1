@@ -28,8 +28,10 @@ assert.deepEqual(people, ['라이언', '어피치', '춘식이', '프로도'].so
 assert.equal((src.match(/춘식/g) || []).length, 1, 'mission ② appears only as its title');
 // PM 12/8: the 30-second check in 04's guide keeps items 1~5 only; no skill name is asserted (practice side marks it 「확인 필요」)
 assert.equal((html.match(/<summary>시작 전 30초 동안 점검하기<\/summary><div class="fold-body"><ol>([\s\S]*?)<\/ol>/) || [, ''])[1].match(/<li>/g).length, 5, '30-second check has 5 items');
-assert.ok(!/kep-ai-tools-skill/.test(src), 'no asserted skill name');
-assert.ok(/확인 필요 <span aria-hidden="true">·<\/span> 실제 스킬 표시 이름/.test(html), 'skill name stays 「확인 필요」');
+// Lead 12/8: the 03 Claude steps name the skill directly — type kep-ai-tools-skill (no /kep, no separate pick step)
+assert.ok(!/\/kep|실제 스킬 표시 이름/.test(src), 'no /kep and no 「확인 필요」 skill-name step');
+assert.equal((html.match(/<code>kep-ai-tools-skill<\/code>/g) || []).length, 3, 'skill name in step 2 and two troubleshooting lines');
+assert.ok(html.includes('<li>입력창에 <code>kep-ai-tools-skill</code>을 입력해요.</li>\n<li>아래 「질문 1」을 복사해요.'), 'step 3 removed, next step follows');
 const pendingSrc = (html.match(/class="pending"/g) || []).length;
 
 const server = http.createServer((req, res) => {
@@ -51,6 +53,8 @@ const server = http.createServer((req, res) => {
   const vis = sel => page.$$eval(sel, l => l.filter(x => x.checkVisibility()).length);
 
   async function copyAll(tool) {
+    // open every closed fold first so copy boxes inside folds are checked too
+    for (const s of await page.$$('details:not([open]) > summary')) if (await s.evaluate(x => x.checkVisibility())) await s.click();
     const boxes = await page.$$('.copy');
     let n = 0;
     for (const b of boxes) {
@@ -78,17 +82,32 @@ const server = http.createServer((req, res) => {
   assert.equal(await vis('[data-branch="ChatGPT"]'), 0, 'ChatGPT steps hidden on first open');
   assert.ok(await vis('[data-branch="Claude"]') >= 3, 'Claude steps shown');
   // 2) every fold open by default
-  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.querySelector('summary').textContent)), [], 'all folds open');
+  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent).sort()), ['quiz-answer', ...Array(1).fill('선택 · 내 프로젝트에도 넣어 보기'), ...Array(1).fill('스킬도 만들었다면 결과 확인하기(자세한 버전)')].sort(), 'all folds open except the three closed by the lead (12/8)');
   // 3) five blocks (lead 12/8: 02 tool-policy guide removed, replaced by the deck), numbered 1~5 in chips, headings and '다음 →'
   const blocks = await page.$$eval('section.block', l => l.map(s => ({ id: s.id, n: s.querySelector('.block-number').textContent, title: s.querySelector('h2').textContent, next: s.querySelector(':scope > .block-body > nav.action-next a')?.textContent || '' })));
-  assert.deepEqual(blocks.map(b => b.id), ['quiz', 'prompts', 'rules', 'verification', 'assignment']);
-  assert.deepEqual(blocks.map(b => b.n), ['1', '2', '3', '4', '5']);
-  blocks.slice(0, 4).forEach((b, i) => assert.equal(b.next, '다음 → 0' + (i + 2) + ' ' + blocks[i + 1].title, 'next link in block ' + (i + 1)));
-  assert.match(blocks[4].next, /맨 위로/);
+  assert.deepEqual(blocks.map(b => b.id), ['quiz', 'prompts', 'rules', 'verification', 'assignment', 'survey', 'takeout']);
+  assert.deepEqual(blocks.map(b => b.n), ['1', '2', '3', '4', '5', '6', '7']);
+  blocks.slice(0, 6).forEach((b, i) => assert.equal(b.next, '다음 → 0' + (i + 2) + ' ' + blocks[i + 1].title, 'next link in block ' + (i + 1)));
+  assert.match(blocks[6].next, /맨 위로/);
+  // 5·6·7 (lead 12/8): submit buttons read their links from page.js SUBMIT_LINKS; none given yet → disabled + 「확인 필요」 badge
+  const subs = await page.$$eval('[data-submit]', l => l.map(b => [b.closest('section').id, b.dataset.submit, b.tagName, b.disabled, b.textContent, !!document.querySelector(`[data-submit-pending="${b.dataset.submit}"]`)]));
+  assert.deepEqual(subs, [['assignment', 'practice', 'BUTTON', true, '① 실습 결과 제출', true], ['survey', 'survey', 'BUTTON', true, '만족도 설문', true], ['takeout', 'mission', 'BUTTON', true, '미션 제출', true]]);
+  assert.deepEqual(await page.$$eval('[data-submit-pending]', l => l.map(x => x.textContent)), ['확인 필요 · 제출·설문 링크', '확인 필요 · 설문 링크', '확인 필요 · 미션 제출 링크']);
+  assert.ok(/const SUBMIT_LINKS = \{\n  practice: '',[^\n]*\n  survey: '',[^\n]*\n  mission: '',/.test(js), 'links kept in one place, empty for now');
+  const asg = await page.$eval('#assignment', s => ({ guide: s.querySelectorAll('.guide-panel').length, text: s.querySelector('.practice-panel').innerText }));
+  assert.equal(asg.guide, 0);
+  for (const gone of ['미션', '설문', '확인 문항 3개는 선택']) assert.ok(!asg.text.replace('제출·설문 링크', '').includes(gone), '5 has no ' + gone);
+  const tk = await page.$eval('#takeout', s => ({ items: [...s.querySelectorAll('.practice-panel ul > li')].map(li => li.textContent), guide: s.querySelector('.guide-panel')?.innerText || '' }));
+  assert.deepEqual(tk.items, ['① 나만의 스킬 만들기', '② 문서 속 춘식이를 찾아라', '③ 개념 쉽게 풀어 줘']);
+  for (const g of ['12월 30일(수)까지 두 가지를 내면 수료예요.', '출석도 확인해요', '녹화본 찾아보기', '제출한 항목 확인 방법']) assert.ok(tk.guide.includes(g), '7 guide: ' + g);
+  assert.equal(await page.$eval('#survey .practice-panel', p => p.querySelector('p:not(.panel-label)').textContent), '1~2분 걸리고 이름이나 이메일을 받지 않아요.');
   assert.deepEqual(await page.$$eval('.chips a', l => l.map(a => a.getAttribute('href') + ' ' + a.textContent)), blocks.map(b => '#' + b.id + ' ' + b.n + b.title), 'chips match blocks');
   assert.equal(await page.$$eval('a[href="#tools"], #tools', l => l.length), 0, 'no #tools');
   // 01 quiz (lead 12/8): answer only — no guide panel, answer text and two command blocks inside the open 정답 보기
   assert.equal(await page.$$eval('#quiz .guide-panel', l => l.length), 0, 'quiz guide panel removed');
+  assert.equal(await page.$eval('#quiz-answer', d => d.open), false, '정답 보기 closed at first');
+  await page.click('#quiz-answer > summary');
+  assert.equal(await page.$eval('#quiz-answer', d => d.open), true, '정답 보기 opens on click');
   const qa = await page.$eval('#quiz-answer', d => ({ open: d.open, text: d.querySelector('.fold-body').innerText, pres: [...d.querySelectorAll('pre > code')].map(c => c.textContent), copy: d.querySelectorAll('.copy-btn, .pending').length }));
   assert.equal(qa.open, true);
   assert.equal(qa.copy, 0, 'no copy button / pending in the answer');
@@ -103,11 +122,18 @@ const server = http.createServer((req, res) => {
     guide: s.querySelectorAll('.guide-panel').length, steps: s.querySelectorAll('ol, .check').length,
     notes: [...s.querySelectorAll('figure.answer-example figcaption span')].map(x => x.textContent),
     next: s.querySelector('nav.action-next a').textContent }));
-  assert.deepEqual(pr.order, ['p:실습', 'p:각각 새 대화에 붙여 넣고 보내 보세요.', 'copy:붙여넣기 1', 'copy:붙여넣기 2', 'h3:결과 확인하기', 'ex:예시 답 1', 'ex:예시 답 2'], '02 structure');
+  assert.deepEqual(pr.order, ['p:실습', 'p:각각 새 대화에 붙여 넣고 보내 보세요.', 'copy:붙여넣기 1', 'copy:붙여넣기 2', 'h3:결과 확인하기', 'ex:붙여넣기 1 결과', 'ex:붙여넣기 2 결과'], '02 structure');
   assert.equal(pr.guide + pr.steps, 0, '02 has no guide panel or numbered steps');
+  assert.deepEqual(await page.$$eval('figure.answer-example figcaption strong', l => l.filter(x => !x.closest('#prompts') && x.checkVisibility()).map(x => x.textContent)), ['예시 답', '예시 답'], "other blocks keep '예시 답'");
   assert.deepEqual(pr.notes, Array(2).fill('예시예요. 표현은 달라도 요지가 같으면 성공이에요.'));
   assert.match(pr.next, /^다음 → 03 /);
   assert.ok((await page.$eval('#prompt-before-copy pre', p => p.textContent)).startsWith('아래 메모 요약해 줘.') && (await page.$eval('#prompt-copy pre', p => p.textContent)).startsWith('회의 전에 읽을 거야.'), '02 copy texts kept');
+  // 03 ④ (lead 12/8): capture and submit are one step — text, shortcut fold inside, then the submit button
+  const sub = await page.$$eval('#submit-check > ol > li', l => l.map(li => ({ text: li.childNodes[0].textContent.trim(), fold: !!li.querySelector(':scope > details > summary'), link: li.querySelector(':scope > a.submit-link')?.getAttribute('href') || '' })));
+  assert.equal(sub.length, 2, '④ has two steps');
+  assert.deepEqual(sub[1], { text: '프롬프트 답변을 캡처해서 과제를 제출해 주세요.', fold: true, link: '#assignment' });
+  assert.equal(await page.$$eval('#submit-check a.submit-link', l => l.length), 1);
+  assert.ok(!html.includes('제출 안내를 열어요') && !html.includes('지침과 질문 1을 확인했으면 캡처해요'), 'old steps 2·3 gone');
   // 04 verification (lead 12/8): download step first, two relative files whose numbers equal the copy box
   const dl = await page.$$eval('#verification ol.practice-actions > li:first-child a.dl-btn', l => l.map(a => [a.getAttribute('href'), a.getAttribute('download')]));
   assert.deepEqual(dl, [['../practice/verify-source-table.csv', '가상 원본 표.csv'], ['../practice/verify-draft.txt', '가상 초안.txt']]);
@@ -130,7 +156,7 @@ const server = http.createServer((req, res) => {
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
   assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc);
-  assert.equal(pendingSrc, 8, '「확인 필요」 8 (quiz 2 and tool-policy 4 removed)');
+  assert.equal(pendingSrc, 9, '「확인 필요」 9 (quiz 2, tool-policy 4, skill name 1 removed; survey and mission links added)');
   // 6) copy = screen (Claude)
   const nClaude = await copyAll('Claude');
   // 7) switch to ChatGPT with the top 「바꾸기」
