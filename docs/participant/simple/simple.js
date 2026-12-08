@@ -170,19 +170,17 @@
       if (!envCode()) Object.keys(x).forEach(function (k) { items.push('<li><span class="tag">' + esc(LABEL[k] || k) + '</span> ' + stuckLine(x[k]) + '</li>'); });
     });
     if (!items.length) return '';
-    return '<details class="help"><summary><span aria-hidden="true">👉 </span>' + esc(summary || LB.stuck) + '</summary><ul>' + items.join('') + '</ul></details>';
+    return '<details class="help"><summary>' + IC + esc(summary || LB.stuck) + '</summary><ul>' + items.join('') + '</ul></details>';
   }
-  function notes(list) {
-    if (!list || !list.length) return '';
-    return '<div class="warn"><b><span aria-hidden="true">⚠️ </span>' + esc(LB.warn) + '</b><ul>' + lis(list) + '</ul></div>';
-  }
+  // 막히면: 작은 단색 물음표 아이콘(Designer 12/8). 펼침 표시는 summary 오른쪽 꺾쇠(공통).
+  var IC = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.8 1.8 0 1 1 2.5 1.6c-.5.2-.7.5-.7 1v.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.5" r=".85" fill="currentColor"/></svg>';
   function secTitle(id, text, extra) {
     return '<h2 class="sec-title" id="' + id + '"><span class="tick" aria-hidden="true">✔</span> ' + esc(text) + (extra ? ' <span class="sec-env">(' + esc(extra) + ')</span>' : '') + '</h2>';
   }
   /** 4환경 캐러셀: 한 번에 한 환경. ‹ › 로 넘기고 점 4개로 바로 고른다. */
   function envCarousel() {
     var code = envCode(), i = ORDER.indexOf(code);
-    return '<div class="env-car" role="group" aria-roledescription="환경 캐러셀" aria-label="내 환경 고르기">' +
+    return '<div class="env-car" id="env-car" tabindex="-1" role="group" aria-roledescription="환경 캐러셀" aria-label="내 환경 고르기">' +
       '<span class="env-car-k">내 환경</span>' +
       '<div class="env-car-row"><button type="button" class="env-move" data-env-move="-1" aria-label="이전 환경"><span aria-hidden="true">‹</span></button>' +
       '<b class="env-now">' + esc(LABEL[code]) + '</b>' +
@@ -242,19 +240,19 @@
         if (C.decisions.project === 'B') h.push('<p class="alt"><b>공유 프로젝트 지침이 읽기 전용이면</b> ' + inline(st.doReadonlyB) + '</p>');
         h.push(carousel(rk, 'rules') + check(st.check) + stuck(st.stuck));
       } else if (st.id === 'verify') {
-        h.push('<div class="do">' + DO + envList(st.actions) + '</div>' + copyBox(st.copy.label, st.copy.from) + check(st.check) + notes(st.notes));
-        h.push('<details class="help more"><summary>' + esc(st.more.summary) + '</summary>' + st.more.items.map(function (it) {
+        h.push('<div class="do">' + DO + envList(st.actions) + '</div>' + copyBox(st.copy.label, st.copy.from) + check(st.check));
+        h.push('<details class="help more"><summary><span class="s-text"><b>' + esc(st.more.summary) + '</b><span>' + inline(st.more.note) + '</span></span></summary>' + st.more.items.map(function (it) {
           return copyBox(it.label, it.from) + check(it.check);
         }).join('') + '</details>');
         var df = st.different;
-        h.push('<details class="help"><summary><span aria-hidden="true">👉 </span>' + esc(df.summary) + '</summary><ul>' + df.lines.map(function (x) { return '<li>' + stuckLine(x) + '</li>'; }).join('') + '</ul>' +
+        h.push('<details class="help"><summary>' + IC + esc(df.summary) + '</summary><ul>' + df.lines.map(function (x) { return '<li>' + stuckLine(x) + '</li>'; }).join('') + '</ul>' +
           df.addLines.map(function (a) { return copyBox(a.label, a.from, { small: true }); }).join('') + '</details>');
       } else if (st.id === 'checklist') {
         h.push('<div class="do">' + DO + envList(st.actions) + '</div>');
         h.push(checklistBox(st));
         h.push('<div class="after"><p class="label">' + esc(st.shortcutLabel) + '</p>' + envList(st.shortcut, 'ul') +
-          '<ol class="actions" start="' + (st.actions.length + 1) + '"><li>' + inline(st.submit) + '</li></ol><p><a class="primary-link" data-detail href="' + esc(C.links.submit) + '">' + esc(st.submitLabel) + '</a></p></div>');
-        h.push(notes(st.notes) + stuck(st.stuck));
+          '<ol class="actions" start="' + (st.actions.length + 1) + '"><li>' + inline(st.submit) + '</li></ol><p class="warn-line mask"><span aria-hidden="true">⚠️ </span>' + inline(st.maskWarn) + '</p><p><a class="primary-link" data-detail href="' + esc(C.links.submit) + '">' + esc(st.submitLabel) + '</a></p></div>');
+        h.push(stuck(st.stuck));
       }
       h.push('</section>');
     });
@@ -269,11 +267,6 @@
 
     // 자세한 버전 링크에 지금 환경을 붙인다.
     main.querySelectorAll('a[data-detail]').forEach(function (a) { a.setAttribute('href', withEnv(a.getAttribute('href'))); });
-    // 환경은 헤더 버튼 하나로 고른다(PRD "상단에서 한 번"). 고르기 전에는 버튼을 노랑으로 강조한다(대화상자 자동 열기는 하지 않음 — 읽기를 막지 않게).
-    document.querySelectorAll('[data-env-label]').forEach(function (el) { el.textContent = code ? LABEL[code] : '고르기'; });
-    var hb = document.querySelector('header [data-env-open]');
-    hb.classList.toggle('needs-env', !code);
-    hb.setAttribute('aria-label', code ? '내 환경 ' + LABEL[code] + ', 바꾸기' : '내 환경 고르기. 고르면 내 환경 안내만 보여요');
     main.querySelectorAll('input[data-check]').forEach(function (cb) { cb.checked = !!checks[cb.dataset.check]; });
     var rail = document.getElementById('rail');
     if (rail) rail.innerHTML = progressNav('progress');
@@ -325,7 +318,6 @@
     }
     var tg = e.target.closest('.copy-toggle');
     if (tg) { var b = tg.closest('[data-copy]'); setOpen(b, tg.getAttribute('aria-expanded') !== 'true'); return; }
-    if (e.target.closest('[data-env-open]')) openEnv(e.target.closest('[data-env-open]'));
     var em = e.target.closest('[data-env-move]');
     if (em) { var n = ORDER.length, c = ORDER[(ORDER.indexOf(envCode()) + +em.dataset.envMove + n) % n]; setEnvCode(c, '[data-env-move="' + em.dataset.envMove + '"]'); return; }
     var ep = e.target.closest('[data-env-pick]');
@@ -379,26 +371,13 @@
     pre.classList.toggle('collapsed', !open);
   }
 
-  // 환경 대화상자(헤더 버튼·본문 버튼 공용). 닫으면 연 버튼으로 초점을 돌린다.
-  var dlg = document.getElementById('env-dialog');
-  var opener = null;
-  function openEnv(btn) {
-    opener = btn;
-    dlg.querySelectorAll('input[name=os]').forEach(function (r) { r.checked = r.value === env.os; });
-    dlg.querySelectorAll('input[name=tool]').forEach(function (r) { r.checked = r.value === env.tool; });
-    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
-  }
-  document.querySelector('header [data-env-open]').addEventListener('click', function (e) { openEnv(e.currentTarget); });
-  dlg.addEventListener('close', function () {
-    if (dlg.returnValue === 'ok') {
-      var os = dlg.querySelector('input[name=os]:checked'), tool = dlg.querySelector('input[name=tool]:checked');
-      env = { os: os ? os.value : env.os, tool: tool ? tool.value : env.tool };
-      history.replaceState(null, '', location.pathname + envQuery() + location.hash);
-      render();
-      opener = document.querySelector('header [data-env-open]');
-      say('환경을 ' + (envCode() ? LABEL[envCode()] : [env.os, env.tool].filter(Boolean).join(' · ')) + '(으)로 바꿨어요.');
-    }
-    if (opener) opener.focus();
+  // 헤더 '환경 바꾸기': 본문 4환경 캐러셀로 이동만 한다(환경 변경은 캐러셀에서만, Designer 12/8).
+  document.querySelector('header [data-env-jump]').addEventListener('click', function (e) {
+    var car = document.getElementById('env-car'); if (!car) return;
+    e.preventDefault();
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    car.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    (car.querySelector('.env-dots [aria-current]') || car).focus({ preventScroll: true });
   });
 
   render();
