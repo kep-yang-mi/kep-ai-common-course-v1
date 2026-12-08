@@ -85,10 +85,22 @@ const server = http.createServer((req, res) => {
   assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent).sort()), ['quiz-answer', ...Array(1).fill('선택 · 내 프로젝트에도 넣어 보기'), ...Array(1).fill('스킬도 만들었다면 결과 확인하기(자세한 버전)')].sort(), 'all folds open except the three closed by the lead (12/8)');
   // 3) five blocks (lead 12/8: 02 tool-policy guide removed, replaced by the deck), numbered 1~5 in chips, headings and '다음 →'
   const blocks = await page.$$eval('section.block', l => l.map(s => ({ id: s.id, n: s.querySelector('.block-number').textContent, title: s.querySelector('h2').textContent, next: s.querySelector(':scope > .block-body > nav.action-next a')?.textContent || '' })));
-  assert.deepEqual(blocks.map(b => b.id), ['quiz', 'prompts', 'rules', 'verification', 'assignment']);
-  assert.deepEqual(blocks.map(b => b.n), ['1', '2', '3', '4', '5']);
-  blocks.slice(0, 4).forEach((b, i) => assert.equal(b.next, '다음 → 0' + (i + 2) + ' ' + blocks[i + 1].title, 'next link in block ' + (i + 1)));
-  assert.match(blocks[4].next, /맨 위로/);
+  assert.deepEqual(blocks.map(b => b.id), ['quiz', 'prompts', 'rules', 'verification', 'assignment', 'survey', 'takeout']);
+  assert.deepEqual(blocks.map(b => b.n), ['1', '2', '3', '4', '5', '6', '7']);
+  blocks.slice(0, 6).forEach((b, i) => assert.equal(b.next, '다음 → 0' + (i + 2) + ' ' + blocks[i + 1].title, 'next link in block ' + (i + 1)));
+  assert.match(blocks[6].next, /맨 위로/);
+  // 5·6·7 (lead 12/8): submit buttons read their links from page.js SUBMIT_LINKS; none given yet → disabled + 「확인 필요」 badge
+  const subs = await page.$$eval('[data-submit]', l => l.map(b => [b.closest('section').id, b.dataset.submit, b.tagName, b.disabled, b.textContent, !!document.querySelector(`[data-submit-pending="${b.dataset.submit}"]`)]));
+  assert.deepEqual(subs, [['assignment', 'practice', 'BUTTON', true, '① 실습 결과 제출', true], ['survey', 'survey', 'BUTTON', true, '만족도 설문', true], ['takeout', 'mission', 'BUTTON', true, '미션 제출', true]]);
+  assert.deepEqual(await page.$$eval('[data-submit-pending]', l => l.map(x => x.textContent)), ['확인 필요 · 제출·설문 링크', '확인 필요 · 설문 링크', '확인 필요 · 미션 제출 링크']);
+  assert.ok(/const SUBMIT_LINKS = \{\n  practice: '',[^\n]*\n  survey: '',[^\n]*\n  mission: '',/.test(js), 'links kept in one place, empty for now');
+  const asg = await page.$eval('#assignment', s => ({ guide: s.querySelectorAll('.guide-panel').length, text: s.querySelector('.practice-panel').innerText }));
+  assert.equal(asg.guide, 0);
+  for (const gone of ['미션', '설문', '확인 문항 3개는 선택']) assert.ok(!asg.text.replace('제출·설문 링크', '').includes(gone), '5 has no ' + gone);
+  const tk = await page.$eval('#takeout', s => ({ items: [...s.querySelectorAll('.practice-panel ul > li')].map(li => li.textContent), guide: s.querySelector('.guide-panel')?.innerText || '' }));
+  assert.deepEqual(tk.items, ['① 나만의 스킬 만들기', '② 문서 속 춘식이를 찾아라', '③ 개념 쉽게 풀어 줘']);
+  for (const g of ['12월 30일(수)까지 두 가지를 내면 수료예요.', '출석도 확인해요', '녹화본 찾아보기', '제출한 항목 확인 방법']) assert.ok(tk.guide.includes(g), '7 guide: ' + g);
+  assert.equal(await page.$eval('#survey .practice-panel', p => p.querySelector('p:not(.panel-label)').textContent), '1~2분 걸리고 이름이나 이메일을 받지 않아요.');
   assert.deepEqual(await page.$$eval('.chips a', l => l.map(a => a.getAttribute('href') + ' ' + a.textContent)), blocks.map(b => '#' + b.id + ' ' + b.n + b.title), 'chips match blocks');
   assert.equal(await page.$$eval('a[href="#tools"], #tools', l => l.length), 0, 'no #tools');
   // 01 quiz (lead 12/8): answer only — no guide panel, answer text and two command blocks inside the open 정답 보기
@@ -144,7 +156,7 @@ const server = http.createServer((req, res) => {
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
   assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc);
-  assert.equal(pendingSrc, 7, '「확인 필요」 7 (quiz 2, tool-policy 4, skill name 1 removed)');
+  assert.equal(pendingSrc, 9, '「확인 필요」 9 (quiz 2, tool-policy 4, skill name 1 removed; survey and mission links added)');
   // 6) copy = screen (Claude)
   const nClaude = await copyAll('Claude');
   // 7) switch to ChatGPT with the top 「바꾸기」

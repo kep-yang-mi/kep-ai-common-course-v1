@@ -98,3 +98,24 @@ function focusDestination() {
 }
 window.addEventListener('hashchange', focusDestination);
 focusDestination();
+
+// 제출 링크는 여기 한 곳에만 둔다(팀장이 나중에 줌). 값을 넣으면 그 버튼이 링크로 열리고 「확인 필요」 배지가 사라진다.
+const SUBMIT_LINKS = {
+  practice: '', // 5 실습 과제 제출하기 · ① 실습 결과 제출
+  survey: '',   // 6 공통과정 만족도 조사 설문하기 · 만족도 설문
+  mission: '',  // 7 테이크아웃 미션 제출하기 · 미션 제출
+};
+Object.entries(SUBMIT_LINKS).forEach(([key, href]) => {
+  if (!href) return;
+  const button = document.querySelector(`[data-submit="${key}"]`);
+  if (!button) return;
+  const link = document.createElement('a');
+  link.className = 'submit-btn';
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.dataset.submit = key;
+  link.textContent = button.textContent;
+  button.replaceWith(link);
+  document.querySelector(`[data-submit-pending="${key}"]`)?.remove();
+});
