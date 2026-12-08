@@ -3,7 +3,7 @@ window.WrapupContent = {
     'IMG-P1': {src:'project-claude.svg',title:'Claude · 프로젝트 지침',note:'설명 그림 · 왼쪽 프로젝트에서 공통과정을 열고 프로젝트 지침을 확인해요. 실제 제품 화면과 다를 수 있습니다.'},
     'IMG-P2': {src:'project-chatgpt.svg',title:'ChatGPT · 프로젝트 지침',note:'설명 그림 · 프로젝트의 더 보기 메뉴에서 프로젝트 설정과 지침을 찾아요. 실제 제품 화면과 다를 수 있습니다.'},
     'IMG-P3': {src:'project-check.svg',title:'프로젝트 안의 새 대화인지 확인',note:'설명 그림 · 프로젝트 이름을 확인한 뒤 새 대화에서 물어보세요. 지침이 끝 문장까지 있는지도 확인해요.'},
-    'IMG-S1': {src:'../claude-mac-captures/ai-v1_MC-A5_customize-skills-add.png',title:'Claude · AI에게 스킬 만들기 요청',note:'Mac 실제 화면 · 사용자 지정 › Skills › + 추가 › Claude로 만들기를 열어요. 대화에 회의록 정리라는 이름과 설명, 회의 메모를 표로 만드는 절차를 보내 스킬 생성을 요청하고 내용을 확인한 뒤 저장해요.'},
+    'IMG-S1': {src:'../claude-mac-captures/ai-v1_MC-A5b_plugins-skills-add.png',title:'Claude · AI에게 스킬 만들기 요청',note:'Mac 실제 화면 · 플러그인 › Skills › 추가 › Claude로 만들기를 열어요. 대화에 회의록 정리라는 이름과 설명, 회의 메모를 표로 만드는 절차를 보내 스킬 생성을 요청하고 내용을 확인한 뒤 저장해요.'},
     'IMG-S3': {src:'skill-check.svg',title:'스킬이 켜져 있는지·설명이 있는지 확인',note:'설명 그림 · 스킬 사용 상태와 설명을 확인해요. ChatGPT에서 @로 직접 골라 보내야 할 수 있어요. 도구별 실제 호출 방식은 확인 중이에요.'},
     'IMG-C1': {src:'../chatgpt/codex-compare-result.webp',title:'ChatGPT · Codex로 원본 대조',note:'ChatGPT 앱 실제 화면 · Codex가 실습 폴더의 거래 내역(CSV)에서 합계를 다시 계산하고, 보고서 초안과 다른 곳을 거래ID·행 번호로 알려 준 결과 예시예요. 같은 요청이어도 문장과 표 모양은 조금씩 달라요.'},
     'IMG-M1': {src:'claude-config.png',title:'Claude · MCP 구성 편집',note:'Mac 실제 화면 · 설치 설정으로 들어가는 구성 편집 버튼이에요. 연결 성공 화면은 아니에요. 연결 후 새 대화의 목록에 atlassian이 보이는지는 별도로 확인해요. 개인 도구 목록은 잘라 냈어요.',box:[0,69,18,28]},
