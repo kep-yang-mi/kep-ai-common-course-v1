@@ -28,8 +28,10 @@ assert.deepEqual(people, ['라이언', '어피치', '춘식이', '프로도'].so
 assert.equal((src.match(/춘식/g) || []).length, 1, 'mission ② appears only as its title');
 // PM 12/8: the 30-second check in 04's guide keeps items 1~5 only; no skill name is asserted (practice side marks it 「확인 필요」)
 assert.equal((html.match(/<summary>시작 전 30초 동안 점검하기<\/summary><div class="fold-body"><ol>([\s\S]*?)<\/ol>/) || [, ''])[1].match(/<li>/g).length, 5, '30-second check has 5 items');
-assert.ok(!/kep-ai-tools-skill/.test(src), 'no asserted skill name');
-assert.ok(/확인 필요 <span aria-hidden="true">·<\/span> 실제 스킬 표시 이름/.test(html), 'skill name stays 「확인 필요」');
+// Lead 12/8: the 03 Claude steps name the skill directly — type kep-ai-tools-skill (no /kep, no separate pick step)
+assert.ok(!/\/kep|실제 스킬 표시 이름/.test(src), 'no /kep and no 「확인 필요」 skill-name step');
+assert.equal((html.match(/<code>kep-ai-tools-skill<\/code>/g) || []).length, 3, 'skill name in step 2 and two troubleshooting lines');
+assert.ok(html.includes('<li>입력창에 <code>kep-ai-tools-skill</code>을 입력해요.</li>\n<li>아래 「질문 1」을 복사해요.'), 'step 3 removed, next step follows');
 const pendingSrc = (html.match(/class="pending"/g) || []).length;
 
 const server = http.createServer((req, res) => {
@@ -134,7 +136,7 @@ const server = http.createServer((req, res) => {
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
   assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc);
-  assert.equal(pendingSrc, 8, '「확인 필요」 8 (quiz 2 and tool-policy 4 removed)');
+  assert.equal(pendingSrc, 7, '「확인 필요」 7 (quiz 2, tool-policy 4, skill name 1 removed)');
   // 6) copy = screen (Claude)
   const nClaude = await copyAll('Claude');
   // 7) switch to ChatGPT with the top 「바꾸기」
