@@ -2,7 +2,7 @@
 // Checks: the 10 main questions only (no sudden-death), answers O7 / X3 (X = 1·7·10), nothing shown before submit,
 // submit disabled with the remaining numbers until all 10 are picked, the result shows score + my answer / answer /
 // right-wrong + explanation, 'why intuition fails' (Q5–Q10) and sources (outside links open in a new tab),
-// retry starts over, keyboard picking works, no hero picture until the lead picks one (no ryan-official.png), console clean (no 404),
+// retry starts over, keyboard picking works, the checklist hero picture is static, small, beside the title (above on mobile; no ryan-official.png), console clean (no 404),
 // public-safety and event-only wording scan, no horizontal overflow at 1280/390/320.
 // Optional: SHOT_DIR=<dir> saves captures (question · before submit · result × 1280·390).
 const fs = require('fs'), path = require('path'), http = require('http'), assert = require('node:assert/strict');
@@ -22,6 +22,7 @@ for (const [re, what] of [
   [/[\w.+-]+@[\w-]+\.[\w.]+/g, 'email'],
   [/사회자|생존|경품|선물|기립|착석|왼손|오른손|서든데스|SD[123]|검산|운영 팁|난이도|장표|각주/g, 'event-only wording (lead 12/9: not on the page)'],
   [/ryan-official/g, 'old Ryan picture'],
+  [/USB-C|단자/g, 'Q10 metaphor removed (lead 12/9)'],
 ]) assert.deepEqual(src.match(re) || [], [], what);
 const outside = [...js.matchAll(/u: '([^']+)'|const ABA = '([^']+)'/g)].map(m => m[1] || m[2]);
 for (const u of outside) assert.ok(/^https:\/\/(www\.americanbar\.org|learn\.microsoft\.com|news\.bloomberglaw\.com|genai\.owasp\.org|arxiv\.org|www\.anthropic\.com)\//.test(u), 'public source only: ' + u);
@@ -52,7 +53,9 @@ const server = http.createServer((req, res) => {
       const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
       assert.ok(await noOverflow(), `${w}: no horizontal overflow`);
       assert.equal(await page.$$eval('.question', l => l.length), 10);
-      assert.equal(await page.$$eval('.hero img', l => l.length), 0, 'no hero picture until the lead picks one');
+      assert.deepEqual(await page.$$eval('.hero img', l => l.map(i => [i.getAttribute('src'), i.alt, i.complete && i.naturalWidth])), [['hero.webp', '체크리스트 판을 들고 엄지를 세운 라이언', 600]], 'lead 12/9: checklist picture, static, with alt');
+      const pic = await page.$eval('.hero img', i => { const b = i.getBoundingClientRect(), h = document.querySelector('.hero h1').getBoundingClientRect(); return { w: b.width, above: b.bottom <= h.top + 1, beside: b.left >= h.right - 1 }; });
+      assert.ok(w > 640 ? pic.beside && pic.w <= 280 : pic.above && pic.w <= 160, `${w}: picture small, beside the title (above on mobile)`);
       assert.equal(await page.$('#submit-btn[disabled]') !== null, true, 'submit disabled at start');
       assert.equal(await page.$eval('#remaining', p => p.textContent.trim()), '0/10 골랐어요 · 남은 문항 1번 2번 3번 4번 5번 6번 7번 8번 9번 10번');
       if (shots && w !== 320) await page.screenshot({ path: path.join(shots, `quizshow-question-${w}.png`) });

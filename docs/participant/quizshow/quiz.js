@@ -35,7 +35,7 @@ const QUESTIONS = [
     why: '«컴퓨터니까 같은 질문엔 같은 답»이 함정. AI는 생성형이라 매번 조금씩 다를 수 있습니다.',
     sources: [{ t: 'Non-Determinism of Deterministic LLM Settings, arXiv 2408.04667', u: 'https://arxiv.org/pdf/2408.04667' }] },
   { q: 'MCP는 AI 모델을 더 똑똑하게(성능을 높게) 만들어 주는 기술이다.', a: 'X',
-    explain: '아니요. <b>MCP는 «연결 표준»</b>입니다 — AI를 사내 위키·DB·도구에 <b>꽂아주는 «USB-C 단자»</b> 같은 것. 모델 머리를 좋게 하는 게 아니라, AI가 <b>바깥 자료를 읽고 쓰게</b> 연결해 줍니다(우리 실습의 「MCP로 위키 연결」이 그 예).',
+    explain: '아니요. <b>MCP는 «연결 표준»</b>입니다. 모델 머리를 좋게 하는 게 아니라, AI가 <b>바깥 자료를 읽고 쓰게</b> 연결해 줍니다(우리 실습의 「MCP로 위키 연결」이 그 예).',
     why: '«새 AI 기술 = 더 똑똑한 모델»이라는 뭉뚱그림이 함정. 성능(모델)과 연결(MCP)은 다른 층입니다.',
     sources: [{ t: 'Anthropic — Introducing the Model Context Protocol', u: 'https://www.anthropic.com/news/model-context-protocol' }] },
 ];

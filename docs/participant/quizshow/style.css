@@ -1,6 +1,5 @@
 /* Quiz show — builds on ../onepage/style.css (same fonts, colours, blocks). */
 .back-link { display: inline-flex; align-items: center; text-decoration: none; }
-.hero.no-img { grid-template-columns: 1fr; }
 .hero .key-message { color: var(--ink); font-weight: 760; font-size: 18px; }
 .quiz-list .block-number, #result .block-number { background: var(--yellow); color: var(--ink); }
 .questions, .reviews { list-style: none; margin: 0; padding: 0; max-width: 810px; margin-left: 48px; }
@@ -66,3 +65,8 @@
 html { scroll-padding-bottom: 96px; }
 .hero { margin-bottom: 19px; }
 @media (max-width: 640px) { .hero { margin-bottom: 13px; } }
+.hero { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.hero .hero-pic { width: 260px; height: auto; object-fit: contain; margin: 20px 36px 20px 0; }
+@media (max-width: 640px) {
+  .hero .hero-pic { order: -1; width: 150px; height: auto; margin: 16px 0 0 15px; }
+}
