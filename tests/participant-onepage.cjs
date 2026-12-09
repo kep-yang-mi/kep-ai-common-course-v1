@@ -87,8 +87,11 @@ const server = http.createServer((req, res) => {
   const blocks = await page.$$eval('section.block', l => l.map(s => ({ id: s.id, n: s.querySelector('.block-number').textContent, title: s.querySelector('h2').textContent, next: s.querySelector(':scope > .block-body > nav.action-next a')?.textContent || '' })));
   assert.deepEqual(blocks.map(b => b.id), ['quiz', 'prompts', 'rules', 'verification', 'assignment', 'survey', 'takeout']);
   assert.deepEqual(blocks.map(b => b.n), ['1', '2', '3', '4', '5', '6', '7']);
-  blocks.slice(0, 6).forEach((b, i) => assert.equal(b.next, '다음 → 0' + (i + 2) + ' ' + blocks[i + 1].title, 'next link in block ' + (i + 1)));
-  assert.match(blocks[6].next, /맨 위로/);
+  // lead 12/9: the '다음 → 0N' buttons (01~06) are gone; only 07 keeps '맨 위로 ↑'
+  assert.deepEqual(blocks.map(b => b.next), ['', '', '', '', '', '', '맨 위로 ↑']);
+  assert.equal(await page.$$eval('nav.action-next', l => l.length), 1);
+  assert.equal(await page.$eval('#takeout nav.action-next a', a => a.getAttribute('href')), '#top');
+  assert.ok(!html.includes('다음 →'), "no '다음 →' text left");
   // 5·6·7 (lead 12/8): submit buttons read their links from page.js SUBMIT_LINKS; none given yet → disabled + 「확인 필요」 badge
   const subs = await page.$$eval('[data-submit]', l => l.map(b => [b.closest('section').id, b.dataset.submit, b.tagName, b.disabled, b.textContent, !!document.querySelector(`[data-submit-pending="${b.dataset.submit}"]`)]));
   assert.deepEqual(subs, [['assignment', 'practice', 'BUTTON', true, '① 실습 결과 제출', true], ['survey', 'survey', 'BUTTON', true, '만족도 설문', true], ['takeout', 'mission', 'BUTTON', true, '미션 제출', true]]);
@@ -115,18 +118,15 @@ const server = http.createServer((req, res) => {
   assert.equal(qa.pres.length, 2, 'two command blocks');
   assert.ok(qa.pres[0].startsWith('# 설치 (uv 사용, 한 번만)\nuv tool install \'markitdown[pdf]\'') && qa.pres[0].endsWith('wc -c 보고서.pdf 보고서.md'));
   assert.ok(qa.pres[1].startsWith('$ wc -c paper.pdf\n 2215244 paper.pdf') && qa.pres[1].endsWith('   40329 paper.md'));
-  assert.match(await page.$eval('#quiz nav.action-next a', a => a.getAttribute('href')), /^#prompts$/);
   // 02 prompts (lead 12/8): lead line → 붙여넣기 1·2 copy boxes → 결과 확인하기 with 예시 답 1·2; no numbered steps, no guide panel
   const pr = await page.$eval('#prompts', s => ({
     order: [...s.querySelector('.practice-panel').children].map(e => e.matches('.copy') ? 'copy:' + e.querySelector('strong').textContent : e.matches('figure') ? 'ex:' + e.querySelector('figcaption strong').textContent : e.tagName.toLowerCase() + ':' + e.textContent),
     guide: s.querySelectorAll('.guide-panel').length, steps: s.querySelectorAll('ol, .check').length,
-    notes: [...s.querySelectorAll('figure.answer-example figcaption span')].map(x => x.textContent),
-    next: s.querySelector('nav.action-next a').textContent }));
+    notes: [...s.querySelectorAll('figure.answer-example figcaption span')].map(x => x.textContent) }));
   assert.deepEqual(pr.order, ['p:실습', 'p:각각 새 대화에 붙여 넣고 보내 보세요.', 'copy:붙여넣기 1', 'copy:붙여넣기 2', 'h3:결과 확인하기', 'ex:붙여넣기 1 결과', 'ex:붙여넣기 2 결과'], '02 structure');
   assert.equal(pr.guide + pr.steps, 0, '02 has no guide panel or numbered steps');
   assert.deepEqual(await page.$$eval('figure.answer-example figcaption strong', l => l.filter(x => !x.closest('#prompts') && x.checkVisibility()).map(x => x.textContent)), ['예시 답', '예시 답'], "other blocks keep '예시 답'");
   assert.deepEqual(pr.notes, Array(2).fill('예시예요. 표현은 달라도 요지가 같으면 성공이에요.'));
-  assert.match(pr.next, /^다음 → 03 /);
   assert.ok((await page.$eval('#prompt-before-copy pre', p => p.textContent)).startsWith('아래 메모 요약해 줘.') && (await page.$eval('#prompt-copy pre', p => p.textContent)).startsWith('회의 전에 읽을 거야.'), '02 copy texts kept');
   // 03 ④ (lead 12/8): capture and submit are one step — text, shortcut fold inside, then the submit button
   const sub = await page.$$eval('#submit-check > ol > li', l => l.map(li => ({ text: li.childNodes[0].textContent.trim(), fold: !!li.querySelector(':scope > details > summary'), link: li.querySelector(':scope > a.submit-link')?.getAttribute('href') || '' })));
