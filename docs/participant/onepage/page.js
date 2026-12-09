@@ -119,7 +119,7 @@ focusDestination();
 
 // 제출 링크는 여기 한 곳에만 둔다(팀장이 나중에 줌). 값을 넣으면 그 버튼이 링크로 열리고 「확인 필요」 배지가 사라진다.
 const SUBMIT_LINKS = {
-  practice: '', // 5 실습 과제 제출하기 · ① 실습 결과 제출
+  practice: 'https://docs.google.com/forms/d/e/1FAIpQLSfHPrf3B1769ZXgyrkOJngTicUG-_tQHS4ojVtW1fNXz1UcJQ/viewform', // 5 실습 과제 제출하기 · ① 실습 결과 제출 (lead 12/9)
   survey: '',   // 6 공통과정 만족도 조사 설문하기 · 만족도 설문
   mission: 'https://docs.google.com/forms/d/e/1FAIpQLScEk4xYKVsTNf6PGjj32QM4MzmzKS_WFx1cTDqxpXeHQjuj1g/viewform', // 7 테이크아웃 미션 제출하기 · 미션 제출 (lead 12/9)
 };

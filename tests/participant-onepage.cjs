@@ -25,7 +25,10 @@ assert.equal(html.split(MISSION3_KEP).length - 1, 1, 'the mission ③ KEP senten
 // Lead 12/9: the mission submit form (page.js SUBMIT_LINKS.mission); only this form address, exactly once. Never opened or submitted by tests.
 const MISSION_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScEk4xYKVsTNf6PGjj32QM4MzmzKS_WFx1cTDqxpXeHQjuj1g/viewform';
 assert.equal(js.split(MISSION_FORM).length - 1, 1, 'the approved mission form link appears once');
-const src = html.split(RULES_LINK).join('').split(SURVEY_LOGIN).join('').split(GLOSSARY_LINK).join('').split(MISSION3_KEP).join('') + '\n' + js.split(MISSION_FORM).join('');
+// Lead 12/9: the practice-result form (page.js SUBMIT_LINKS.practice; the destination of the lead's short link, no ?usp). Only this address, once. Never opened or submitted by tests.
+const PRACTICE_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfHPrf3B1769ZXgyrkOJngTicUG-_tQHS4ojVtW1fNXz1UcJQ/viewform';
+assert.equal(js.split(PRACTICE_FORM).length - 1, 1, 'the approved practice form link appears once');
+const src = html.split(RULES_LINK).join('').split(SURVEY_LOGIN).join('').split(GLOSSARY_LINK).join('').split(MISSION3_KEP).join('') + '\n' + js.split(MISSION_FORM).join('').split(PRACTICE_FORM).join('');
 const SAFETY = [
   [/카카오엔터프라이즈|kakao|KEP(?![a-z-])|kep-ai-rules/g, 'company name'],
   [/agit|아지트|kakaocorp|kakaoenterprise|\.kep\.|intra|사내망/gi, 'internal address'],
@@ -104,11 +107,15 @@ const server = http.createServer((req, res) => {
   assert.equal(await vis('[data-branch="ChatGPT"]'), 0, 'ChatGPT steps hidden on first open');
   assert.ok(await vis('[data-branch="Claude"]') >= 3, 'Claude steps shown');
   // 2) every fold open by default
-  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent).sort()), ['quiz-answer', ...Array(1).fill('선택 · 내 프로젝트에도 넣어 보기'), ...Array(1).fill('스킬도 만들었다면 결과 확인하기(자세한 버전)'), ...Array(3).fill('가이드'), '검증 체크리스트 Rules.md 참고'].sort(), 'all folds open except the three closed by the lead (12/8) and the 3 guide panels (12/9)');
+  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent).sort()), ['quiz-answer', ...Array(1).fill('선택 · 내 프로젝트에도 넣어 보기'), ...Array(1).fill('스킬도 만들었다면 결과 확인하기(자세한 버전)'), ...Array(2).fill('가이드'), '검증 체크리스트 Rules.md 참고'].sort(), 'all folds open except the three closed by the lead (12/8) and the 2 guide panels (12/9; 04 guide removed)');
   // lead 12/9: every guide panel is a fold that starts closed; clicking '가이드' opens it and shows its content
-  assert.deepEqual(await page.$$eval('.guide-panel', l => l.map(g => [g.tagName, g.open, g.querySelector(':scope > summary').textContent, g.closest('section.block').id])), [['DETAILS', false, '가이드', 'rules'], ['DETAILS', false, '가이드', 'verification'], ['DETAILS', false, '가이드', 'takeout']]);
+  assert.deepEqual(await page.$$eval('.guide-panel', l => l.map(g => [g.tagName, g.open, g.querySelector(':scope > summary').textContent, g.closest('section.block').id])), [['DETAILS', false, '가이드', 'rules'], ['DETAILS', false, '가이드', 'takeout']]);
+  // Lead 12/9: the 04 guide (verification principles) is removed entirely; the practice panel stays
+  assert.equal(await page.$$eval('#verification .guide-panel', l => l.length), 0, '04 has no guide');
+  assert.equal(await page.$$eval('#verification .practice-panel', l => l.length), 1, '04 practice panel kept');
+  for (const gone of ['검증 원칙 다섯 가지', 'AI 결과를 그대로 믿지 않고', '자주 쓰는 프로젝트의 지침에 붙여 두면', '3번 항목']) assert.ok(!html.includes(gone), '04 guide text gone: ' + gone);
   assert.equal(await page.$$eval('.practice-panel', l => l.filter(x => x.tagName !== 'DIV').length), 0, 'practice panels unchanged');
-  for (const id of ['rules', 'verification', 'takeout']) {
+  for (const id of ['rules', 'takeout']) {
     const g = `#${id} .guide-panel`;
     assert.equal(await page.$eval(g + ' .guide-body', b => b.checkVisibility()), false, id + ' guide body hidden while closed');
     await page.click(g + ' > summary');
@@ -126,10 +133,11 @@ const server = http.createServer((req, res) => {
   assert.ok(!html.includes('다음 →'), "no '다음 →' text left");
   // 5·6·7 (lead 12/8): submit buttons read their links from page.js SUBMIT_LINKS; none given yet → disabled + 「확인 필요」 badge
   const subs = await page.$$eval('[data-submit]', l => l.map(b => [b.closest('section').id, b.dataset.submit, b.tagName, b.disabled, b.textContent, !!document.querySelector(`[data-submit-pending="${b.dataset.submit}"]`)]));
-  assert.deepEqual(subs, [['assignment', 'practice', 'BUTTON', true, '① 실습 결과 제출', true], ['survey', 'survey', 'BUTTON', true, '만족도 설문', true], ['takeout', 'mission', 'A', undefined, '미션 제출', false]]);
+  assert.deepEqual(subs, [['assignment', 'practice', 'A', undefined, '① 실습 결과 제출', false], ['survey', 'survey', 'BUTTON', true, '만족도 설문', true], ['takeout', 'mission', 'A', undefined, '미션 제출', false]]);
   assert.deepEqual(await page.$eval('#takeout a[data-submit="mission"]', a => [a.getAttribute('href'), a.target, a.rel, a.className]), [MISSION_FORM, '_blank', 'noopener', 'submit-link submit-btn'], '7: mission submit is a link to the form (href only, not opened)');
-  assert.deepEqual(await page.$$eval('[data-submit-pending]', l => l.map(x => x.textContent)), ['확인 필요 · 실습 제출 링크', '확인 필요 · 설문 링크']);
-  assert.ok(/const SUBMIT_LINKS = \{\n  practice: '',[^\n]*\n  survey: '',[^\n]*\n  mission: '[^']+',/.test(js), 'links kept in one place; practice and survey still empty');
+  assert.deepEqual(await page.$eval('#assignment a[data-submit="practice"]', a => [a.getAttribute('href'), a.target, a.rel, a.className]), [PRACTICE_FORM, '_blank', 'noopener', 'submit-link submit-btn'], '5: practice submit is a link to the form (href only, not opened)');
+  assert.deepEqual(await page.$$eval('[data-submit-pending]', l => l.map(x => x.textContent)), ['확인 필요 · 설문 링크']);
+  assert.ok(/const SUBMIT_LINKS = \{\n  practice: '[^']+',[^\n]*\n  survey: '',[^\n]*\n  mission: '[^']+',/.test(js), 'links kept in one place; survey still empty');
   const asg = await page.$eval('#assignment', s => ({ guide: s.querySelectorAll('.guide-panel').length, text: s.querySelector('.practice-panel').innerText }));
   assert.equal(asg.guide, 0);
   for (const gone of ['미션', '설문', '확인 문항 3개는 선택']) assert.ok(!asg.text.includes(gone), '5 has no ' + gone);
@@ -209,7 +217,7 @@ const server = http.createServer((req, res) => {
   // 4) example answers present in each practice block that asks for a comparison
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
-  assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc - 1, 'the mission-link pending badge is removed once the link is set');
+  assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc - 2, 'the practice- and mission-link pending badges are removed once the links are set');
   assert.equal(pendingSrc, 4, '「확인 필요」 4 in the source (lead 12/9: 07 제출한 항목 확인 방법 replaced by a sentence)');
   // lead 12/9: 04 copy box names the downloaded files; checklist fold renamed and closed; 04 source fold removed
   assert.ok(vpre.includes('[가상 초안] 파일 내용\n') && vpre.includes('[가상 원본 표] 파일 내용\n'), '04 copy box labels');
