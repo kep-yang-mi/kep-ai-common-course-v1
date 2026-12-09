@@ -42,8 +42,19 @@ const SAFETY = [
   [/[\w.+-]+@[\w-]+\.[\w.]+/g, 'email'],
 ];
 for (const [re, what] of SAFETY) assert.deepEqual(src.match(re) || [], [], what);
-const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('#') && h !== 'data:,' && !/\.css$/.test(h) && !h.startsWith('../practice/') && h !== '../quizshow/' && h !== RULES_LINK && h !== GLOSSARY_LINK);
+const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('#') && !/^\.\.\/assets\/favicon-(32|180)\.png$/.test(h) && !/\.css$/.test(h) && !h.startsWith('../practice/') && h !== '../quizshow/' && h !== RULES_LINK && h !== GLOSSARY_LINK);
 assert.deepEqual(links, [], 'no outside links');
+// Lead 12/9: Ryan-face favicon (32px tab icon + 180px apple-touch-icon) on every participant page, no empty data: icon
+for (const [f, pre] of [['onepage/index.html', '../assets/'], ['quizshow/index.html', '../assets/'], ['simple/index.html', '../assets/'], ['index.html', 'assets/']]) {
+  const h = fs.readFileSync(path.join(docs, 'participant', f), 'utf8');
+  assert.ok(!h.includes('href="data:,"'), f + ': no empty icon');
+  assert.ok(h.includes(`<link rel="icon" type="image/png" sizes="32x32" href="${pre}favicon-32.png"><link rel="apple-touch-icon" href="${pre}favicon-180.png">`), f + ': favicon links');
+}
+for (const [n, px, max] of [['favicon-32.png', 32, 8000], ['favicon-180.png', 180, 60000]]) {
+  const b = fs.readFileSync(path.join(docs, 'participant/assets', n));
+  assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [px, px], n + ' is square ' + px);
+  assert.ok(b.length < max, n + ' stays small: ' + b.length);
+}
 // people in the page are only the practice characters
 const people = [...new Set(src.match(/라이언|어피치|프로도|춘식이?/g))].sort();
 assert.deepEqual(people, ['라이언', '어피치', '프로도'].sort(), 'only practice characters');
