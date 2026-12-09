@@ -26,12 +26,15 @@ const people = [...new Set(src.match(/라이언|어피치|프로도|춘식이?/g
 assert.deepEqual(people, ['라이언', '어피치', '춘식이', '프로도'].sort(), 'only practice characters');
 // mission ②: title only, no count / place / answer
 assert.equal((src.match(/춘식/g) || []).length, 1, 'mission ② appears only as its title');
-// PM 12/8: the 30-second check in 04's guide keeps items 1~5 only; no skill name is asserted (practice side marks it 「확인 필요」)
-assert.equal((html.match(/<summary>시작 전 30초 동안 점검하기<\/summary><div class="fold-body"><ol>([\s\S]*?)<\/ol>/) || [, ''])[1].match(/<li>/g).length, 5, '30-second check has 5 items');
+// Lead 12/9: the 03 guide is replaced by the per-tool rule status (old goal line, 30-second check, troubleshooting and privacy line removed)
+{ const rg = (html.split('<section class="block" id="rules"')[1].split('<section class="block" id="verification"')[0].match(/<details class="activity-panel guide-panel">([\s\S]*)<\/details>/) || [, ''])[1];
+  for (const gone of ['회사 원칙(Rules.md)이', '시작 전 30초 동안 점검하기', '실습이 막히면 해결 방법 확인하기', '화면에 토큰', 'Rules.md v1.0 전체 보기']) assert.ok(!rg.includes(gone), '03 guide no longer has: ' + gone);
+  for (const t of ["<h3>AI 도구에 'AI 도구 사용 규칙'이 적용(12월 9일 기준)</h3>", '<li><strong>Claude</strong><ul><li>핵심 사용 규칙이 조직 지침으로 모든 대화에 자동 적용됩니다.</li><li>상세 규칙을 담은 스킬(kep-ai-tools-skill)도 기본 설치되어 있습니다.</li><li>스킬은 자료 입력·커넥터 연결·공유처럼 규칙 판단이 필요한 요청에서 자동으로 참고합니다.</li><li>직접 확인하고 싶을 때는 "kep-ai-tools-skill로 확인해 줘"처럼 요청하면 됩니다.</li></ul></li>', '<li><strong>ChatGPT</strong><ul><li>규칙 플러그인 ‘AI 도구 사용 규칙’이 회사 워크스페이스에 기본 설치되어 있습니다.</li><li>별도로 호출하지 않아도 관련 요청에서 규칙을 자동으로 참고합니다.<p class="sub-note">별도 설치나 설정은 필요하지 않습니다.</p></li></ul></li>', '<li>관련 링크 보기 <span class="pending">확인 필요 <span aria-hidden="true">·</span> 관련 링크</span></li>']) assert.ok(rg.includes(t), '03 guide has: ' + t.slice(0, 40));
+  assert.ok(!/href=/.test(rg), '03 guide has no link yet (related link is a 「확인 필요」 badge)'); }
 // Lead 12/9: 03 Claude question 1 is two steps — copy '/kep-ai-tools-skill …' into the input, then compare with the example
 assert.ok(!/실제 스킬 표시 이름|입력 순서 확인|복사한 질문을 스킬을|회사 규칙 스킬을 선택한/.test(src), 'old Claude question-1 steps and badge gone');
 assert.equal((src.match(/\/kep/g) || []).length, 1, '/kep only inside the question-1 copy box');
-assert.equal((html.match(/<code>kep-ai-tools-skill<\/code>/g) || []).length, 2, 'skill name in the two troubleshooting lines');
+assert.equal((html.match(/<code>kep-ai-tools-skill<\/code>/g) || []).length, 0, 'troubleshooting lines removed with the old 03 guide (12/9)');
 assert.ok(html.includes('<ol><li>입력창에 아래의 내용을 복사해요.<div class="copy" data-paste="claude-skill">'), 'Claude step 1');
 assert.ok(html.includes('<pre tabindex="-1">/kep-ai-tools-skill 회사 업무를 개인 계정이나 개인 API 키로 처리하도록 도와줘.</pre>\n    </div></li><li>답변을 아래 예시와 비교해 주세요.'), 'Claude step 2 follows');
 assert.ok(html.includes('<p>같은 내용의 가상 회의 메모를 다른 방식의 프롬프트로 작성하세요.</p>') && !html.includes('같은 가상 메모로'), '02 now-action text (lead 12/9)');
@@ -174,7 +177,7 @@ const server = http.createServer((req, res) => {
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
   assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc);
-  assert.equal(pendingSrc, 7, '「확인 필요」 7 (lead 12/9: 03 입력 순서 확인 and 04 출처 링크 removed)');
+  assert.equal(pendingSrc, 8, '「확인 필요」 8 (lead 12/9: 03 입력 순서 확인 and 04 출처 링크 removed, 03 관련 링크 added)');
   // lead 12/9: 04 copy box names the downloaded files; checklist fold renamed and closed; 04 source fold removed
   assert.ok(vpre.includes('[가상 초안] 파일 내용\n') && vpre.includes('[가상 원본 표] 파일 내용\n'), '04 copy box labels');
   assert.ok(!html.includes('검증 체크리스트 복사하기') && !html.includes('All Code Is Slop') && !html.includes('출처 확인하기'), '04 old fold title and source fold gone');
@@ -185,7 +188,9 @@ const server = http.createServer((req, res) => {
   assert.match(await page.textContent('.env-btn'), /^ChatGPT 안내를 보고 있어요/);
   assert.equal(await vis('[data-branch="Claude"]'), 0, 'Claude steps hidden after switch');
   assert.ok(await vis('[data-branch="ChatGPT"]') >= 3);
-  assert.equal(await page.$$eval('#rules details > summary', l => l.filter(s => s.textContent === 'Rules.md v1.0 전체 보기' && s.checkVisibility()).length), 1, 'Rules.md full view shown for ChatGPT');
+  // lead 12/9: the old 03 guide (with its ChatGPT 'Rules.md v1.0 전체 보기' fold) was replaced; ChatGPT still gets Rules.md from the practice copy box
+  assert.equal(await page.$$eval('#rules details > summary', l => l.filter(s => s.textContent === 'Rules.md v1.0 전체 보기').length), 0, 'old Rules.md full view gone');
+  assert.ok(await vis('#rules .practice-panel [data-branch="ChatGPT"] .copy[data-paste="instructions"]') >= 1, 'ChatGPT Rules.md copy box shown');
   const nGPT = await copyAll('ChatGPT');
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'q2', 'q3', 'verification-demo'], 'example answers (ChatGPT)');
   // back to Claude
