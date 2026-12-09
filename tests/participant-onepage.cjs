@@ -28,7 +28,12 @@ assert.equal(js.split(MISSION_FORM).length - 1, 1, 'the approved mission form li
 // Lead 12/9: the practice-result form (page.js SUBMIT_LINKS.practice; the destination of the lead's short link, no ?usp). Only this address, once. Never opened or submitted by tests.
 const PRACTICE_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfHPrf3B1769ZXgyrkOJngTicUG-_tQHS4ojVtW1fNXz1UcJQ/viewform';
 assert.equal(js.split(PRACTICE_FORM).length - 1, 1, 'the approved practice form link appears once');
-const src = html.split(RULES_LINK).join('').split(SURVEY_LOGIN).join('').split(GLOSSARY_LINK).join('').split(MISSION3_KEP).join('') + '\n' + js.split(MISSION_FORM).join('').split(PRACTICE_FORM).join('');
+// Lead 12/9: the survey form (page.js SUBMIT_LINKS.survey; destination of the lead's short link, no ?usp). Only this address, once. Never opened or submitted by tests.
+const SURVEY_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSeDeZBOUn5xxiHpyeBOnNkCnZyzuy-6N65Fs0EPh2eB94LX6A/viewform';
+assert.equal(js.split(SURVEY_FORM).length - 1, 1, 'the approved survey form link appears once');
+const src = html.split(RULES_LINK).join('').split(SURVEY_LOGIN).join('').split(GLOSSARY_LINK).join('').split(MISSION3_KEP).join('') + '\n' + js.split(MISSION_FORM).join('').split(PRACTICE_FORM).join('').split(SURVEY_FORM).join('');
+// Lead 12/9: the survey is now 'AI 활용 현황 및 교육 니즈 설문'; no '만족도' left on the page
+assert.ok(!/만족도/.test(html + js), "no '만족도' left");
 const SAFETY = [
   [/카카오엔터프라이즈|kakao|KEP(?![a-z-])|kep-ai-rules/g, 'company name'],
   [/agit|아지트|kakaocorp|kakaoenterprise|\.kep\.|intra|사내망/gi, 'internal address'],
@@ -133,11 +138,13 @@ const server = http.createServer((req, res) => {
   assert.ok(!html.includes('다음 →'), "no '다음 →' text left");
   // 5·6·7 (lead 12/8): submit buttons read their links from page.js SUBMIT_LINKS; none given yet → disabled + 「확인 필요」 badge
   const subs = await page.$$eval('[data-submit]', l => l.map(b => [b.closest('section').id, b.dataset.submit, b.tagName, b.disabled, b.textContent, !!document.querySelector(`[data-submit-pending="${b.dataset.submit}"]`)]));
-  assert.deepEqual(subs, [['assignment', 'practice', 'A', undefined, '① 실습 결과 제출', false], ['survey', 'survey', 'BUTTON', true, '만족도 설문', true], ['takeout', 'mission', 'A', undefined, '미션 제출', false]]);
+  assert.deepEqual(subs, [['assignment', 'practice', 'A', undefined, '① 실습 결과 제출', false], ['survey', 'survey', 'A', undefined, 'AI 활용 현황 및 교육 니즈 설문', false], ['takeout', 'mission', 'A', undefined, '미션 제출', false]]);
   assert.deepEqual(await page.$eval('#takeout a[data-submit="mission"]', a => [a.getAttribute('href'), a.target, a.rel, a.className]), [MISSION_FORM, '_blank', 'noopener', 'submit-link submit-btn'], '7: mission submit is a link to the form (href only, not opened)');
   assert.deepEqual(await page.$eval('#assignment a[data-submit="practice"]', a => [a.getAttribute('href'), a.target, a.rel, a.className]), [PRACTICE_FORM, '_blank', 'noopener', 'submit-link submit-btn'], '5: practice submit is a link to the form (href only, not opened)');
-  assert.deepEqual(await page.$$eval('[data-submit-pending]', l => l.map(x => x.textContent)), ['확인 필요 · 설문 링크']);
-  assert.ok(/const SUBMIT_LINKS = \{\n  practice: '[^']+',[^\n]*\n  survey: '',[^\n]*\n  mission: '[^']+',/.test(js), 'links kept in one place; survey still empty');
+  assert.deepEqual(await page.$eval('#survey a[data-submit="survey"]', a => [a.getAttribute('href'), a.target, a.rel, a.className]), [SURVEY_FORM, '_blank', 'noopener', 'submit-link submit-btn'], '6: survey is a link to the form (href only, not opened)');
+  assert.deepEqual(await page.$$eval('[data-submit-pending]', l => l.map(x => x.textContent)), [], 'all three submit links set; no submit-link pending badge left');
+  assert.equal(await page.$eval('#survey .now-action p', p => p.textContent), 'AI 활용 현황 및 교육 니즈 설문에 응답하세요.');
+  assert.ok(/const SUBMIT_LINKS = \{\n  practice: '[^']+',[^\n]*\n  survey: '[^']+',[^\n]*\n  mission: '[^']+',/.test(js), 'links kept in one place, all three set');
   const asg = await page.$eval('#assignment', s => ({ guide: s.querySelectorAll('.guide-panel').length, text: s.querySelector('.practice-panel').innerText }));
   assert.equal(asg.guide, 0);
   for (const gone of ['미션', '설문', '확인 문항 3개는 선택']) assert.ok(!asg.text.includes(gone), '5 has no ' + gone);
@@ -217,7 +224,7 @@ const server = http.createServer((req, res) => {
   // 4) example answers present in each practice block that asks for a comparison
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
-  assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc - 2, 'the practice- and mission-link pending badges are removed once the links are set');
+  assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc - 3, 'the three submit-link pending badges are removed once the links are set');
   assert.equal(pendingSrc, 4, '「확인 필요」 4 in the source (lead 12/9: 07 제출한 항목 확인 방법 replaced by a sentence)');
   // lead 12/9: 04 copy box names the downloaded files; checklist fold renamed and closed; 04 source fold removed
   assert.ok(vpre.includes('[가상 초안] 파일 내용\n') && vpre.includes('[가상 원본 표] 파일 내용\n'), '04 copy box labels');
@@ -259,14 +266,14 @@ const server = http.createServer((req, res) => {
     }
     assert.equal(await page.$eval('.chips a', a => getComputedStyle(a).cursor), 'pointer');
   }
-  // lead 12/8: the 7 chips sit on one row at 1280 and 1600 (labels OX퀴즈 · 만족도조사 설문하기; section titles unchanged)
+  // lead 12/8: the 7 chips sit on one row at 1280 and 1600 (labels OX퀴즈 · AI 활용 현황 및 교육 니즈 설문 — '하기' dropped so the row still fits, lead 12/9)
   for (const w of [1280, 1600]) {
     await page.setViewportSize({ width: w, height: 800 }); await page.goto(url);
     const tops = await page.$$eval('.chips a', l => [...new Set(l.map(a => Math.round(a.getBoundingClientRect().top)))]);
     assert.equal(tops.length, 1, `chips on one row at ${w}`);
   }
-  assert.deepEqual(await page.$$eval('.chips a', l => [l[0].textContent, l[5].textContent]), ['1OX퀴즈', '6만족도조사 설문하기']);
-  assert.deepEqual(await page.$$eval('#quiz h2, #survey h2', l => l.map(h => h.textContent)), ['OX 퀴즈 풀기', '공통과정 만족도 조사 설문하기']);
+  assert.deepEqual(await page.$$eval('.chips a', l => [l[0].textContent, l[5].textContent]), ['1OX퀴즈', '6AI 활용 현황 및 교육 니즈 설문']);
+  assert.deepEqual(await page.$$eval('#quiz h2, #survey h2', l => l.map(h => h.textContent)), ['OX 퀴즈 풀기', 'AI 활용 현황 및 교육 니즈 설문하기']);
 
   // 8) no horizontal overflow
   const layouts = [];
