@@ -128,10 +128,6 @@ code { font: inherit; font-weight: 700; }
 .phase { border-top: 1px solid var(--line); padding: 14px 0 9px; }
 .phase h3 { display: flex; gap: 8px; align-items: baseline; margin: 0 0 7px; }
 .phase-number { color: var(--sage-ink); }
-.env-options > div { padding: 0 0 5px 15px; }
-.env-options.has-choice > summary { display: none; }
-.env-options.has-choice > div { padding-left: 0; }
-.env-options.has-choice > div > b { display: none; }
 .block-body .check { margin: 8px 0 10px; padding: 8px 10px; background: var(--sage); border-radius: 8px; font-size: 14px; }
 .check b { color: var(--sage-ink); margin-right: 5px; }
 .cl-box { margin: 10px 0 8px; border: 1px solid #a6b7a1; border-radius: 10px; overflow: hidden; }

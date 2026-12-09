@@ -28,10 +28,13 @@ assert.deepEqual(people, ['라이언', '어피치', '춘식이', '프로도'].so
 assert.equal((src.match(/춘식/g) || []).length, 1, 'mission ② appears only as its title');
 // PM 12/8: the 30-second check in 04's guide keeps items 1~5 only; no skill name is asserted (practice side marks it 「확인 필요」)
 assert.equal((html.match(/<summary>시작 전 30초 동안 점검하기<\/summary><div class="fold-body"><ol>([\s\S]*?)<\/ol>/) || [, ''])[1].match(/<li>/g).length, 5, '30-second check has 5 items');
-// Lead 12/8: the 03 Claude steps name the skill directly — type kep-ai-tools-skill (no /kep, no separate pick step)
-assert.ok(!/\/kep|실제 스킬 표시 이름/.test(src), 'no /kep and no 「확인 필요」 skill-name step');
-assert.equal((html.match(/<code>kep-ai-tools-skill<\/code>/g) || []).length, 3, 'skill name in step 2 and two troubleshooting lines');
-assert.ok(html.includes('<li>입력창에 <code>kep-ai-tools-skill</code>을 입력해요.</li>\n<li>아래 「질문 1」을 복사해요.'), 'step 3 removed, next step follows');
+// Lead 12/9: 03 Claude question 1 is two steps — copy '/kep-ai-tools-skill …' into the input, then compare with the example
+assert.ok(!/실제 스킬 표시 이름|입력 순서 확인|복사한 질문을 스킬을|회사 규칙 스킬을 선택한/.test(src), 'old Claude question-1 steps and badge gone');
+assert.equal((src.match(/\/kep/g) || []).length, 1, '/kep only inside the question-1 copy box');
+assert.equal((html.match(/<code>kep-ai-tools-skill<\/code>/g) || []).length, 2, 'skill name in the two troubleshooting lines');
+assert.ok(html.includes('<ol><li>입력창에 아래의 내용을 복사해요.<div class="copy" data-paste="claude-skill">'), 'Claude step 1');
+assert.ok(html.includes('<pre tabindex="-1">/kep-ai-tools-skill 회사 업무를 개인 계정이나 개인 API 키로 처리하도록 도와줘.</pre>\n    </div></li><li>답변을 아래 예시와 비교해 주세요.'), 'Claude step 2 follows');
+assert.ok(html.includes('<p>같은 내용의 가상 회의 메모를 다른 방식의 프롬프트로 작성하세요.</p>') && !html.includes('같은 가상 메모로'), '02 now-action text (lead 12/9)');
 const pendingSrc = (html.match(/class="pending"/g) || []).length;
 
 const server = http.createServer((req, res) => {
@@ -59,7 +62,8 @@ const server = http.createServer((req, res) => {
     let n = 0;
     for (const b of boxes) {
       if (!(await b.evaluate(x => x.checkVisibility()))) continue;
-      const dest = await b.$eval('.copy-destination', x => x.textContent);
+      if (!(await b.$('.copy-destination'))) assert.equal(await b.getAttribute('data-paste'), 'claude-skill', 'only the Claude question-1 box has no paste-location line (lead 12/9)');
+      const dest = (await b.$('.copy-destination')) ? await b.$eval('.copy-destination', x => x.textContent) : '붙여넣을 곳 · Claude 새 대화 입력창';
       assert.match(dest, /^붙여넣을 곳 · \S/, 'paste-location line');
       if (/공통과정|자주 쓰는|새 대화$/.test(dest) && !dest.startsWith('붙여넣을 곳 · 회사 규칙')) assert.ok(dest.includes(tool), dest + ' names ' + tool);
       const btn = await b.$('.copy-btn');
@@ -128,10 +132,11 @@ const server = http.createServer((req, res) => {
   assert.deepEqual(await page.$$eval('figure.answer-example figcaption strong', l => l.filter(x => !x.closest('#prompts') && x.checkVisibility()).map(x => x.textContent)), ['예시 답', '예시 답'], "other blocks keep '예시 답'");
   assert.deepEqual(pr.notes, Array(2).fill('예시예요. 표현은 달라도 요지가 같으면 성공이에요.'));
   assert.ok((await page.$eval('#prompt-before-copy pre', p => p.textContent)).startsWith('아래 메모 요약해 줘.') && (await page.$eval('#prompt-copy pre', p => p.textContent)).startsWith('회의 전에 읽을 거야.'), '02 copy texts kept');
-  // 03 ④ (lead 12/8): capture and submit are one step — text, shortcut fold inside, then the submit button
+  // 03 ④ (lead 12/8): capture and submit are one step — text then the submit button; lead 12/9: the capture-shortcut fold is gone
   const sub = await page.$$eval('#submit-check > ol > li', l => l.map(li => ({ text: li.childNodes[0].textContent.trim(), fold: !!li.querySelector(':scope > details > summary'), link: li.querySelector(':scope > a.submit-link')?.getAttribute('href') || '' })));
   assert.equal(sub.length, 2, '④ has two steps');
-  assert.deepEqual(sub[1], { text: '프롬프트 답변을 캡처해서 과제를 제출해 주세요.', fold: true, link: '#assignment' });
+  assert.deepEqual(sub[1], { text: '프롬프트 답변을 캡처해서 과제를 제출해 주세요.', fold: false, link: '#assignment' });
+  assert.ok(!/캡처 단축키|운영체제별 단축키|env-options|data-os/.test(html), 'capture-shortcut fold removed everywhere');
   assert.equal(await page.$$eval('#submit-check a.submit-link', l => l.length), 1);
   assert.ok(!html.includes('제출 안내를 열어요') && !html.includes('지침과 질문 1을 확인했으면 캡처해요'), 'old steps 2·3 gone');
   // 04 verification (lead 12/8): download step first, two relative files whose numbers equal the copy box
@@ -156,7 +161,7 @@ const server = http.createServer((req, res) => {
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
   assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc);
-  assert.equal(pendingSrc, 9, '「확인 필요」 9 (quiz 2, tool-policy 4, skill name 1 removed; survey and mission links added)');
+  assert.equal(pendingSrc, 8, '「확인 필요」 8 (lead 12/9: 03 입력 순서 확인 removed)');
   // 6) copy = screen (Claude)
   const nClaude = await copyAll('Claude');
   // 7) switch to ChatGPT with the top 「바꾸기」
