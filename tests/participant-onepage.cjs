@@ -268,6 +268,13 @@ const server = http.createServer((req, res) => {
     const tops = await page.$$eval('.chips a', l => [...new Set(l.map(a => Math.round(a.getBoundingClientRect().top)))]);
     assert.equal(tops.length, 1, `chips on one row at ${w}`);
   }
+  // Lead 12/9: the '과제 제출로 →' button in 03 ④ keeps a gap from the sentence (same line on desktop, own line on mobile)
+  for (const w of [1280, 390]) {
+    await page.setViewportSize({ width: w, height: 800 }); await page.goto(url);
+    const g = await page.$eval('#submit-check > ol > li > a.submit-link', a => { const li = a.parentElement, r = document.createRange(); r.selectNodeContents(li.firstChild); const t = [...r.getClientRects()].pop(), b = a.getBoundingClientRect(), first = r.getClientRects()[0]; return { gap: b.left - t.right, below: b.top - t.bottom, sameLine: Math.abs(b.top - t.top) < 20, leftAligned: Math.abs(b.left - first.left) < 2 }; });
+    if (w === 1280) assert.ok(g.sameLine && g.gap >= 10, `03 ④ submit button gap on desktop: ${Math.round(g.gap)}px`);
+    else assert.ok(!g.sameLine && g.below >= 6 && g.leftAligned, `03 ④ submit button on its own line on mobile: ${JSON.stringify(g)}`);
+  }
   assert.deepEqual(await page.$$eval('.chips a', l => [l[0].textContent, l[5].textContent]), ['1OX퀴즈', '6AI 활용 현황 및 교육 니즈 설문']);
   assert.deepEqual(await page.$$eval('#quiz h2, #survey h2', l => l.map(h => h.textContent)), ['OX 퀴즈 풀기', 'AI 활용 현황 및 교육 니즈 설문하기']);
 
