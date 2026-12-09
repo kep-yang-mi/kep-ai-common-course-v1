@@ -104,11 +104,15 @@ const server = http.createServer((req, res) => {
   assert.equal(await vis('[data-branch="ChatGPT"]'), 0, 'ChatGPT steps hidden on first open');
   assert.ok(await vis('[data-branch="Claude"]') >= 3, 'Claude steps shown');
   // 2) every fold open by default
-  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent).sort()), ['quiz-answer', ...Array(1).fill('선택 · 내 프로젝트에도 넣어 보기'), ...Array(1).fill('스킬도 만들었다면 결과 확인하기(자세한 버전)'), ...Array(3).fill('가이드'), '검증 체크리스트 Rules.md 참고'].sort(), 'all folds open except the three closed by the lead (12/8) and the 3 guide panels (12/9)');
+  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent).sort()), ['quiz-answer', ...Array(1).fill('선택 · 내 프로젝트에도 넣어 보기'), ...Array(1).fill('스킬도 만들었다면 결과 확인하기(자세한 버전)'), ...Array(2).fill('가이드'), '검증 체크리스트 Rules.md 참고'].sort(), 'all folds open except the three closed by the lead (12/8) and the 2 guide panels (12/9; 04 guide removed)');
   // lead 12/9: every guide panel is a fold that starts closed; clicking '가이드' opens it and shows its content
-  assert.deepEqual(await page.$$eval('.guide-panel', l => l.map(g => [g.tagName, g.open, g.querySelector(':scope > summary').textContent, g.closest('section.block').id])), [['DETAILS', false, '가이드', 'rules'], ['DETAILS', false, '가이드', 'verification'], ['DETAILS', false, '가이드', 'takeout']]);
+  assert.deepEqual(await page.$$eval('.guide-panel', l => l.map(g => [g.tagName, g.open, g.querySelector(':scope > summary').textContent, g.closest('section.block').id])), [['DETAILS', false, '가이드', 'rules'], ['DETAILS', false, '가이드', 'takeout']]);
+  // Lead 12/9: the 04 guide (verification principles) is removed entirely; the practice panel stays
+  assert.equal(await page.$$eval('#verification .guide-panel', l => l.length), 0, '04 has no guide');
+  assert.equal(await page.$$eval('#verification .practice-panel', l => l.length), 1, '04 practice panel kept');
+  for (const gone of ['검증 원칙 다섯 가지', 'AI 결과를 그대로 믿지 않고', '자주 쓰는 프로젝트의 지침에 붙여 두면', '3번 항목']) assert.ok(!html.includes(gone), '04 guide text gone: ' + gone);
   assert.equal(await page.$$eval('.practice-panel', l => l.filter(x => x.tagName !== 'DIV').length), 0, 'practice panels unchanged');
-  for (const id of ['rules', 'verification', 'takeout']) {
+  for (const id of ['rules', 'takeout']) {
     const g = `#${id} .guide-panel`;
     assert.equal(await page.$eval(g + ' .guide-body', b => b.checkVisibility()), false, id + ' guide body hidden while closed');
     await page.click(g + ' > summary');
