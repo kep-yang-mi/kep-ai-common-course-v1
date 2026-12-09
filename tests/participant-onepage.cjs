@@ -153,6 +153,8 @@ const server = http.createServer((req, res) => {
   const dl = await page.$$eval('#verification ol.practice-actions > li:first-child a.dl-btn', l => l.map(a => [a.getAttribute('href'), a.getAttribute('download')]));
   assert.deepEqual(dl, [['../practice/verify-source-table.csv', '가상 원본 표.csv'], ['../practice/verify-draft.txt', '가상 초안.txt']]);
   assert.match(await page.$eval('#verification ol.practice-actions > li:first-child', li => li.textContent), /^가상 자료 다운로드 받기/);
+  // lead 12/9: steps 4 (paste) and 5 (send) removed — four steps remain
+  assert.deepEqual(await page.$$eval('#verification ol.practice-actions > li', l => l.map(li => li.childNodes[0].textContent.trim())), ['가상 자료 다운로드 받기', '초안을 만든 대화와 다른 새 대화를 열어요.', '가상 초안과 원본 표가 든 「검증 요청문」을 복사해요.', '원본으로 다시 계산한 결과를 대조해요.']);
   assert.equal(await page.$eval('#verification .copy', c => c.previousElementSibling.textContent), '받은 파일을 첨부해도 되고, 아래 요청문만 붙여 넣어도 돼요.');
   const vpre = await page.$eval('#verification .copy pre', p => p.textContent);
   const csvRes = await page.request.get(new URL(dl[0][0], page.url()).href), txtRes = await page.request.get(new URL(dl[1][0], page.url()).href);
