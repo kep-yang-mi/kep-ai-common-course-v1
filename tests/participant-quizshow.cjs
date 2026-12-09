@@ -2,7 +2,7 @@
 // Checks: the 10 main questions only (no sudden-death), answers O7 / X3 (X = 1·7·10), nothing shown before submit,
 // submit disabled with the remaining numbers until all 10 are picked, the result shows score + my answer / answer /
 // right-wrong + explanation, 'why intuition fails' (Q5–Q10) and sources (outside links open in a new tab),
-// retry starts over, keyboard picking works, the hero picture slot stays empty (no ryan-official.png),
+// retry starts over, keyboard picking works, no hero picture until the lead picks one (no ryan-official.png), console clean (no 404),
 // public-safety and event-only wording scan, no horizontal overflow at 1280/390/320.
 // Optional: SHOT_DIR=<dir> saves captures (question · before submit · result × 1280·390).
 const fs = require('fs'), path = require('path'), http = require('http'), assert = require('node:assert/strict');
@@ -46,11 +46,13 @@ const server = http.createServer((req, res) => {
   try {
     for (const [w, h] of [[1280, 900], [390, 844], [320, 640]]) {
       const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: shots ? 2 : 1 });
+      const errors = []; page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); page.on('pageerror', e => errors.push(String(e)));
+      page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
       await page.goto(url); await page.waitForLoadState('networkidle');
       const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
       assert.ok(await noOverflow(), `${w}: no horizontal overflow`);
       assert.equal(await page.$$eval('.question', l => l.length), 10);
-      assert.equal(await page.$eval('.hero-img', i => i.hidden), true, 'hero slot empty until hero.webp exists');
+      assert.equal(await page.$$eval('.hero img', l => l.length), 0, 'no hero picture until the lead picks one');
       assert.equal(await page.$('#submit-btn[disabled]') !== null, true, 'submit disabled at start');
       assert.equal(await page.$eval('#remaining', p => p.textContent.trim()), '0/10 골랐어요 · 남은 문항 1번 2번 3번 4번 5번 6번 7번 8번 9번 10번');
       if (shots && w !== 320) await page.screenshot({ path: path.join(shots, `quizshow-question-${w}.png`) });
@@ -97,6 +99,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.$$eval('input:checked', l => l.length), 0, 'retry clears every answer');
       assert.ok(await page.$('#submit-btn[disabled]'));
       await page.reload(); assert.equal(await page.$$eval('input:checked', l => l.length), 0, 'reload starts over');
+      assert.deepEqual(errors, [], `${w}: console has no errors and no failed requests`);
       await page.close();
     }
   } finally { await browser.close(); server.close(); }

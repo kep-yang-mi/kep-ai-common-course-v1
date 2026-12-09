@@ -103,12 +103,4 @@ document.querySelector('#retry-btn').addEventListener('click', () => {
   document.querySelector('#quiz-title').focus();
 });
 
-// Hero picture: shown only once the file exists (the Designer delivers it later).
-const hero = document.querySelector('.hero-img');
-if (hero) {
-  const probe = new Image();
-  probe.onload = () => { hero.src = probe.src; hero.hidden = false; hero.closest('.hero').classList.remove('no-img'); };
-  probe.src = hero.dataset.src;
-}
-
 update();
