@@ -336,3 +336,9 @@ dialog select { width: 100%; min-height: 44px; margin: 5px 0 12px; padding-inlin
 .rule-status > li + li { margin-top: 8px; }
 .rule-status ul { margin: 4px 0 0; }
 .rule-status .sub-note { margin: 3px 0 0 1em; color: var(--muted); font-size: 14px; }
+.quizshow-link { margin: 14px 0 0; }
+.quizshow-link a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 9px;
+  background: var(--yellow); color: var(--ink); font-weight: 780; text-decoration: none;
+}
+.quizshow-link a:hover { background: #ffe57f; }
