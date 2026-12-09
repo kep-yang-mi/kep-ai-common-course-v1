@@ -86,7 +86,17 @@ const server = http.createServer((req, res) => {
   assert.equal(await vis('[data-branch="ChatGPT"]'), 0, 'ChatGPT steps hidden on first open');
   assert.ok(await vis('[data-branch="Claude"]') >= 3, 'Claude steps shown');
   // 2) every fold open by default
-  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent).sort()), ['quiz-answer', ...Array(1).fill('선택 · 내 프로젝트에도 넣어 보기'), ...Array(1).fill('스킬도 만들었다면 결과 확인하기(자세한 버전)')].sort(), 'all folds open except the three closed by the lead (12/8)');
+  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent).sort()), ['quiz-answer', ...Array(1).fill('선택 · 내 프로젝트에도 넣어 보기'), ...Array(1).fill('스킬도 만들었다면 결과 확인하기(자세한 버전)'), ...Array(3).fill('가이드'), '검증 체크리스트 Rules.md 참고'].sort(), 'all folds open except the three closed by the lead (12/8) and the 3 guide panels (12/9)');
+  // lead 12/9: every guide panel is a fold that starts closed; clicking '가이드' opens it and shows its content
+  assert.deepEqual(await page.$$eval('.guide-panel', l => l.map(g => [g.tagName, g.open, g.querySelector(':scope > summary').textContent, g.closest('section.block').id])), [['DETAILS', false, '가이드', 'rules'], ['DETAILS', false, '가이드', 'verification'], ['DETAILS', false, '가이드', 'takeout']]);
+  assert.equal(await page.$$eval('.practice-panel', l => l.filter(x => x.tagName !== 'DIV').length), 0, 'practice panels unchanged');
+  for (const id of ['rules', 'verification', 'takeout']) {
+    const g = `#${id} .guide-panel`;
+    assert.equal(await page.$eval(g + ' .guide-body', b => b.checkVisibility()), false, id + ' guide body hidden while closed');
+    await page.click(g + ' > summary');
+    assert.ok(await page.$eval(g + ' .guide-body', b => b.checkVisibility() && b.innerText.length > 20), id + ' guide body visible after click');
+    await page.click(g + ' > summary');
+  }
   // 3) five blocks (lead 12/8: 02 tool-policy guide removed, replaced by the deck), numbered 1~5 in chips, headings and '다음 →'
   const blocks = await page.$$eval('section.block', l => l.map(s => ({ id: s.id, n: s.querySelector('.block-number').textContent, title: s.querySelector('h2').textContent, next: s.querySelector(':scope > .block-body > nav.action-next a')?.textContent || '' })));
   assert.deepEqual(blocks.map(b => b.id), ['quiz', 'prompts', 'rules', 'verification', 'assignment', 'survey', 'takeout']);
@@ -104,7 +114,7 @@ const server = http.createServer((req, res) => {
   const asg = await page.$eval('#assignment', s => ({ guide: s.querySelectorAll('.guide-panel').length, text: s.querySelector('.practice-panel').innerText }));
   assert.equal(asg.guide, 0);
   for (const gone of ['미션', '설문', '확인 문항 3개는 선택']) assert.ok(!asg.text.includes(gone), '5 has no ' + gone);
-  const tk = await page.$eval('#takeout', s => ({ items: [...s.querySelectorAll('.practice-panel ul > li')].map(li => li.textContent), guide: s.querySelector('.guide-panel')?.innerText || '' }));
+  const tk = await page.$eval('#takeout', s => ({ items: [...s.querySelectorAll('.practice-panel ul > li')].map(li => li.textContent), guide: s.querySelector('.guide-panel')?.textContent || '' }));
   assert.deepEqual(tk.items, ['① 나만의 스킬 만들기', '② 문서 속 춘식이를 찾아라', '③ 개념 쉽게 풀어 줘']);
   for (const g of ['12월 30일(수)까지 두 가지를 내면 수료예요.', '출석도 확인해요', '녹화본 찾아보기', '제출한 항목 확인 방법']) assert.ok(tk.guide.includes(g), '7 guide: ' + g);
   assert.equal(await page.$eval('#survey .practice-panel', p => p.querySelector('p:not(.panel-label)').textContent), '1~2분 걸리고 이름이나 이메일을 받지 않아요.');
@@ -127,7 +137,7 @@ const server = http.createServer((req, res) => {
     order: [...s.querySelector('.practice-panel').children].map(e => e.matches('.copy') ? 'copy:' + e.querySelector('strong').textContent : e.matches('figure') ? 'ex:' + e.querySelector('figcaption strong').textContent : e.tagName.toLowerCase() + ':' + e.textContent),
     guide: s.querySelectorAll('.guide-panel').length, steps: s.querySelectorAll('ol, .check').length,
     notes: [...s.querySelectorAll('figure.answer-example figcaption span')].map(x => x.textContent) }));
-  assert.deepEqual(pr.order, ['p:실습', 'p:각각 새 대화에 붙여 넣고 보내 보세요.', 'copy:붙여넣기 1', 'copy:붙여넣기 2', 'h3:결과 확인하기', 'ex:붙여넣기 1 결과', 'ex:붙여넣기 2 결과'], '02 structure');
+  assert.deepEqual(pr.order, ['p:실습', 'p:각각 새로운 입력창에서 붙여넣기를 해보세요.', 'copy:붙여넣기 1', 'copy:붙여넣기 2', 'h3:결과 확인하기', 'ex:붙여넣기 1 결과', 'ex:붙여넣기 2 결과'], '02 structure');
   assert.equal(pr.guide + pr.steps, 0, '02 has no guide panel or numbered steps');
   assert.deepEqual(await page.$$eval('figure.answer-example figcaption strong', l => l.filter(x => !x.closest('#prompts') && x.checkVisibility()).map(x => x.textContent)), ['예시 답', '예시 답'], "other blocks keep '예시 답'");
   assert.deepEqual(pr.notes, Array(2).fill('예시예요. 표현은 달라도 요지가 같으면 성공이에요.'));
@@ -143,6 +153,9 @@ const server = http.createServer((req, res) => {
   const dl = await page.$$eval('#verification ol.practice-actions > li:first-child a.dl-btn', l => l.map(a => [a.getAttribute('href'), a.getAttribute('download')]));
   assert.deepEqual(dl, [['../practice/verify-source-table.csv', '가상 원본 표.csv'], ['../practice/verify-draft.txt', '가상 초안.txt']]);
   assert.match(await page.$eval('#verification ol.practice-actions > li:first-child', li => li.textContent), /^가상 자료 다운로드 받기/);
+  // lead 12/9: steps 4 (paste) and 5 (send) removed, then 2 (new chat) and 3 (copy) merged — three steps remain
+  assert.deepEqual(await page.$$eval('#verification ol.practice-actions > li', l => l.map(li => li.childNodes[0].textContent.trim())), ['가상 자료 다운로드 받기', '아래의 내용을 새로운 입력창에 붙여넣기 하세요.', '원본으로 다시 계산한 결과를 대조해요.']);
+  assert.ok(await page.$eval('#verification ol.practice-actions > li:nth-child(2)', li => li.textContent.includes('받은 파일을 첨부해도 되고, 아래 요청문만 붙여 넣어도 돼요.') && !!li.querySelector('.copy')), '04 step 2 keeps the helper line and copy box');
   assert.equal(await page.$eval('#verification .copy', c => c.previousElementSibling.textContent), '받은 파일을 첨부해도 되고, 아래 요청문만 붙여 넣어도 돼요.');
   const vpre = await page.$eval('#verification .copy pre', p => p.textContent);
   const csvRes = await page.request.get(new URL(dl[0][0], page.url()).href), txtRes = await page.request.get(new URL(dl[1][0], page.url()).href);
@@ -151,17 +164,20 @@ const server = http.createServer((req, res) => {
   assert.deepEqual([...csvBuf.subarray(0, 3)], [0xEF, 0xBB, 0xBF], 'CSV has UTF-8 BOM');
   const rows = csvBuf.subarray(3).toString('utf8').trim().split('\n').map(r => r.split(','));
   assert.deepEqual(rows, [['문의 유형', '지난달', '이번 달'], ['설치', '20', '18'], ['사용법', '10', '9']]);
-  const tableRows = vpre.split('[가상 원본 표]')[1].trim().split('\n').map(r => r.split('|').map(c => c.trim()).filter(Boolean)).filter(r => r[0] !== '---');
+  const tableRows = vpre.split('[가상 원본 표] 파일 내용\n')[1].trim().split('\n').map(r => r.split('|').map(c => c.trim()).filter(Boolean)).filter(r => r[0] !== '---');
   assert.deepEqual(rows, tableRows, 'CSV = table in the copy box');
   const draft = txt.trim().split('\n');
   assert.equal(draft[0], '[가상 초안 · 실제 회사 정보 없음]');
-  assert.deepEqual(draft.slice(1), vpre.split('[가상 초안]')[1].split('[가상 원본 표]')[0].trim().split('\n'), 'draft file = draft in the copy box');
+  assert.deepEqual(draft.slice(1), vpre.split('[가상 초안] 파일 내용\n')[1].split('[가상 원본 표] 파일 내용')[0].trim().split('\n'), 'draft file = draft in the copy box');
   for (const h of await page.$$eval('a[href^="#"]', l => l.map(a => a.getAttribute('href')).filter(h => h.length > 1))) assert.ok(await page.$(h), 'in-page link target exists: ' + h);
   // 4) example answers present in each practice block that asks for a comparison
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
   assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc);
-  assert.equal(pendingSrc, 8, '「확인 필요」 8 (lead 12/9: 03 입력 순서 확인 removed)');
+  assert.equal(pendingSrc, 7, '「확인 필요」 7 (lead 12/9: 03 입력 순서 확인 and 04 출처 링크 removed)');
+  // lead 12/9: 04 copy box names the downloaded files; checklist fold renamed and closed; 04 source fold removed
+  assert.ok(vpre.includes('[가상 초안] 파일 내용\n') && vpre.includes('[가상 원본 표] 파일 내용\n'), '04 copy box labels');
+  assert.ok(!html.includes('검증 체크리스트 복사하기') && !html.includes('All Code Is Slop') && !html.includes('출처 확인하기'), '04 old fold title and source fold gone');
   // 6) copy = screen (Claude)
   const nClaude = await copyAll('Claude');
   // 7) switch to ChatGPT with the top 「바꾸기」
@@ -187,10 +203,11 @@ const server = http.createServer((req, res) => {
       if (round === 1) await page.click(`.chips a:nth-child(${i + 1})`);
       else await page.evaluate(href => document.querySelector(`.chips a[href="${href}"]`).click(), href);
       // smooth scroll: wait until the title settles inside the top third of the screen (or give up after 4 s and report where it is)
-      await page.waitForFunction(href => { const b = document.querySelector(href + ' h2').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight && b.top < innerHeight / 3; }, href, { timeout: 4000 }).catch(() => {});
+      await page.waitForFunction(href => { const b = document.querySelector(href + ' h2').getBoundingClientRect(); const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2; return b.top >= 0 && b.bottom <= innerHeight && (b.top < innerHeight / 3 || end); }, href, { timeout: 4000 }).catch(() => {});
       await page.waitForTimeout(150);
-      const pos = await page.$eval(href + ' h2', e => { const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, h: innerHeight }; });
-      assert.ok(pos.top >= 0 && pos.bottom <= pos.h && pos.top < pos.h / 3, `${w} chip ${href} round ${round}: title at ${Math.round(pos.top)}px`);
+      const pos = await page.$eval(href + ' h2', e => { const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, h: innerHeight, end: scrollY + innerHeight >= document.documentElement.scrollHeight - 2 }; });
+      // the last section can sit lower when the page simply ends (guides closed, 12/9): then it must be scrolled to the very bottom
+      assert.ok(pos.top >= 0 && pos.bottom <= pos.h && (pos.top < pos.h / 3 || (i === chips.length - 1 && pos.end)), `${w} chip ${href} round ${round}: title at ${Math.round(pos.top)}px`);
       assert.equal(new URL(page.url()).hash, href);
       assert.equal(await page.$eval(`.chips a[href="${href}"]`, a => a.getAttribute('aria-current')), 'location');
     }
