@@ -10,7 +10,10 @@ const docs = path.resolve(__dirname, '../docs'), dir = path.join(docs, 'particip
 const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), js = fs.readFileSync(path.join(dir, 'page.js'), 'utf8');
 
 // --- static public-safety scan (raw source, so hidden folds and the Rules.md full view are included)
-const src = html + '\n' + js;
+// lead 12/9 (room, approved as a one-off): the 03 guide's '관련 링크 보기' points to one internal post; only this exact address is allowed
+const RULES_LINK = 'https://kakaoenterprise.agit.in/g/300104048/wall/478800288';
+assert.equal(html.split(RULES_LINK).length - 1, 1, 'the approved internal link appears once');
+const src = html.split(RULES_LINK).join('') + '\n' + js;
 const SAFETY = [
   [/카카오엔터프라이즈|kakao|KEP(?![a-z-])|kep-ai-rules/g, 'company name'],
   [/agit|아지트|kakaocorp|kakaoenterprise|\.kep\.|intra|사내망/gi, 'internal address'],
@@ -19,7 +22,7 @@ const SAFETY = [
   [/[\w.+-]+@[\w-]+\.[\w.]+/g, 'email'],
 ];
 for (const [re, what] of SAFETY) assert.deepEqual(src.match(re) || [], [], what);
-const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('#') && h !== 'data:,' && !/\.css$/.test(h) && !h.startsWith('../practice/'));
+const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('#') && h !== 'data:,' && !/\.css$/.test(h) && !h.startsWith('../practice/') && h !== RULES_LINK);
 assert.deepEqual(links, [], 'no outside links');
 // people in the page are only the practice characters
 const people = [...new Set(src.match(/라이언|어피치|프로도|춘식이?/g))].sort();
@@ -29,8 +32,8 @@ assert.equal((src.match(/춘식/g) || []).length, 1, 'mission ② appears only a
 // Lead 12/9: the 03 guide is replaced by the per-tool rule status (old goal line, 30-second check, troubleshooting and privacy line removed)
 { const rg = (html.split('<section class="block" id="rules"')[1].split('<section class="block" id="verification"')[0].match(/<details class="activity-panel guide-panel">([\s\S]*)<\/details>/) || [, ''])[1];
   for (const gone of ['회사 원칙(Rules.md)이', '시작 전 30초 동안 점검하기', '실습이 막히면 해결 방법 확인하기', '화면에 토큰', 'Rules.md v1.0 전체 보기']) assert.ok(!rg.includes(gone), '03 guide no longer has: ' + gone);
-  for (const t of ["<h3>AI 도구에 'AI 도구 사용 규칙'이 적용(12월 9일 기준)</h3>", '<li><strong>Claude</strong><ul><li>핵심 사용 규칙이 조직 지침으로 모든 대화에 자동 적용됩니다.</li><li>상세 규칙을 담은 스킬(kep-ai-tools-skill)도 기본 설치되어 있습니다.</li><li>스킬은 자료 입력·커넥터 연결·공유처럼 규칙 판단이 필요한 요청에서 자동으로 참고합니다.</li><li>직접 확인하고 싶을 때는 "kep-ai-tools-skill로 확인해 줘"처럼 요청하면 됩니다.</li></ul></li>', '<li><strong>ChatGPT</strong><ul><li>규칙 플러그인 ‘AI 도구 사용 규칙’이 회사 워크스페이스에 기본 설치되어 있습니다.</li><li>별도로 호출하지 않아도 관련 요청에서 규칙을 자동으로 참고합니다.<p class="sub-note">별도 설치나 설정은 필요하지 않습니다.</p></li></ul></li>', '<li>관련 링크 보기 <span class="pending">확인 필요 <span aria-hidden="true">·</span> 관련 링크</span></li>']) assert.ok(rg.includes(t), '03 guide has: ' + t.slice(0, 40));
-  assert.ok(!/href=/.test(rg), '03 guide has no link yet (related link is a 「확인 필요」 badge)'); }
+  for (const t of ["<h3>AI 도구에 'AI 도구 사용 규칙'이 적용(12월 9일 기준)</h3>", '<li><strong>Claude</strong><ul><li>핵심 사용 규칙이 조직 지침으로 모든 대화에 자동 적용됩니다.</li><li>상세 규칙을 담은 스킬(kep-ai-tools-skill)도 기본 설치되어 있습니다.</li><li>스킬은 자료 입력·커넥터 연결·공유처럼 규칙 판단이 필요한 요청에서 자동으로 참고합니다.</li><li>직접 확인하고 싶을 때는 "kep-ai-tools-skill로 확인해 줘"처럼 요청하면 됩니다.</li></ul></li>', '<li><strong>ChatGPT</strong><ul><li>규칙 플러그인 ‘AI 도구 사용 규칙’이 회사 워크스페이스에 기본 설치되어 있습니다.</li><li>별도로 호출하지 않아도 관련 요청에서 규칙을 자동으로 참고합니다.<p class="sub-note">별도 설치나 설정은 필요하지 않습니다.</p></li></ul></li>', '<li><a href="' + RULES_LINK + '" target="_blank" rel="noopener">관련 링크 보기</a></li>']) assert.ok(rg.includes(t), '03 guide has: ' + t.slice(0, 40));
+  assert.deepEqual([...rg.matchAll(/href="([^"]+)"/g)].map(m => m[1]), [RULES_LINK], '03 guide has only the approved link, no tracking parameters'); }
 // Lead 12/9: 03 Claude question 1 is two steps — copy '/kep-ai-tools-skill …' into the input, then compare with the example
 assert.ok(!/실제 스킬 표시 이름|입력 순서 확인|복사한 질문을 스킬을|회사 규칙 스킬을 선택한/.test(src), 'old Claude question-1 steps and badge gone');
 assert.equal((src.match(/\/kep/g) || []).length, 1, '/kep only inside the question-1 copy box');
@@ -177,7 +180,7 @@ const server = http.createServer((req, res) => {
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
   assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc);
-  assert.equal(pendingSrc, 8, '「확인 필요」 8 (lead 12/9: 03 입력 순서 확인 and 04 출처 링크 removed, 03 관련 링크 added)');
+  assert.equal(pendingSrc, 7, '「확인 필요」 7 (lead 12/9: 03 입력 순서 확인 and 04 출처 링크 removed; 03 관련 링크 is a real link)');
   // lead 12/9: 04 copy box names the downloaded files; checklist fold renamed and closed; 04 source fold removed
   assert.ok(vpre.includes('[가상 초안] 파일 내용\n') && vpre.includes('[가상 원본 표] 파일 내용\n'), '04 copy box labels');
   assert.ok(!html.includes('검증 체크리스트 복사하기') && !html.includes('All Code Is Slop') && !html.includes('출처 확인하기'), '04 old fold title and source fold gone');
