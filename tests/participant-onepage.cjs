@@ -86,7 +86,17 @@ const server = http.createServer((req, res) => {
   assert.equal(await vis('[data-branch="ChatGPT"]'), 0, 'ChatGPT steps hidden on first open');
   assert.ok(await vis('[data-branch="Claude"]') >= 3, 'Claude steps shown');
   // 2) every fold open by default
-  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent).sort()), ['quiz-answer', ...Array(1).fill('선택 · 내 프로젝트에도 넣어 보기'), ...Array(1).fill('스킬도 만들었다면 결과 확인하기(자세한 버전)')].sort(), 'all folds open except the three closed by the lead (12/8)');
+  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent).sort()), ['quiz-answer', ...Array(1).fill('선택 · 내 프로젝트에도 넣어 보기'), ...Array(1).fill('스킬도 만들었다면 결과 확인하기(자세한 버전)'), ...Array(3).fill('가이드')].sort(), 'all folds open except the three closed by the lead (12/8) and the 3 guide panels (12/9)');
+  // lead 12/9: every guide panel is a fold that starts closed; clicking '가이드' opens it and shows its content
+  assert.deepEqual(await page.$$eval('.guide-panel', l => l.map(g => [g.tagName, g.open, g.querySelector(':scope > summary').textContent, g.closest('section.block').id])), [['DETAILS', false, '가이드', 'rules'], ['DETAILS', false, '가이드', 'verification'], ['DETAILS', false, '가이드', 'takeout']]);
+  assert.equal(await page.$$eval('.practice-panel', l => l.filter(x => x.tagName !== 'DIV').length), 0, 'practice panels unchanged');
+  for (const id of ['rules', 'verification', 'takeout']) {
+    const g = `#${id} .guide-panel`;
+    assert.equal(await page.$eval(g + ' .guide-body', b => b.checkVisibility()), false, id + ' guide body hidden while closed');
+    await page.click(g + ' > summary');
+    assert.ok(await page.$eval(g + ' .guide-body', b => b.checkVisibility() && b.innerText.length > 20), id + ' guide body visible after click');
+    await page.click(g + ' > summary');
+  }
   // 3) five blocks (lead 12/8: 02 tool-policy guide removed, replaced by the deck), numbered 1~5 in chips, headings and '다음 →'
   const blocks = await page.$$eval('section.block', l => l.map(s => ({ id: s.id, n: s.querySelector('.block-number').textContent, title: s.querySelector('h2').textContent, next: s.querySelector(':scope > .block-body > nav.action-next a')?.textContent || '' })));
   assert.deepEqual(blocks.map(b => b.id), ['quiz', 'prompts', 'rules', 'verification', 'assignment', 'survey', 'takeout']);
@@ -104,7 +114,7 @@ const server = http.createServer((req, res) => {
   const asg = await page.$eval('#assignment', s => ({ guide: s.querySelectorAll('.guide-panel').length, text: s.querySelector('.practice-panel').innerText }));
   assert.equal(asg.guide, 0);
   for (const gone of ['미션', '설문', '확인 문항 3개는 선택']) assert.ok(!asg.text.includes(gone), '5 has no ' + gone);
-  const tk = await page.$eval('#takeout', s => ({ items: [...s.querySelectorAll('.practice-panel ul > li')].map(li => li.textContent), guide: s.querySelector('.guide-panel')?.innerText || '' }));
+  const tk = await page.$eval('#takeout', s => ({ items: [...s.querySelectorAll('.practice-panel ul > li')].map(li => li.textContent), guide: s.querySelector('.guide-panel')?.textContent || '' }));
   assert.deepEqual(tk.items, ['① 나만의 스킬 만들기', '② 문서 속 춘식이를 찾아라', '③ 개념 쉽게 풀어 줘']);
   for (const g of ['12월 30일(수)까지 두 가지를 내면 수료예요.', '출석도 확인해요', '녹화본 찾아보기', '제출한 항목 확인 방법']) assert.ok(tk.guide.includes(g), '7 guide: ' + g);
   assert.equal(await page.$eval('#survey .practice-panel', p => p.querySelector('p:not(.panel-label)').textContent), '1~2분 걸리고 이름이나 이메일을 받지 않아요.');
@@ -187,10 +197,11 @@ const server = http.createServer((req, res) => {
       if (round === 1) await page.click(`.chips a:nth-child(${i + 1})`);
       else await page.evaluate(href => document.querySelector(`.chips a[href="${href}"]`).click(), href);
       // smooth scroll: wait until the title settles inside the top third of the screen (or give up after 4 s and report where it is)
-      await page.waitForFunction(href => { const b = document.querySelector(href + ' h2').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight && b.top < innerHeight / 3; }, href, { timeout: 4000 }).catch(() => {});
+      await page.waitForFunction(href => { const b = document.querySelector(href + ' h2').getBoundingClientRect(); const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2; return b.top >= 0 && b.bottom <= innerHeight && (b.top < innerHeight / 3 || end); }, href, { timeout: 4000 }).catch(() => {});
       await page.waitForTimeout(150);
-      const pos = await page.$eval(href + ' h2', e => { const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, h: innerHeight }; });
-      assert.ok(pos.top >= 0 && pos.bottom <= pos.h && pos.top < pos.h / 3, `${w} chip ${href} round ${round}: title at ${Math.round(pos.top)}px`);
+      const pos = await page.$eval(href + ' h2', e => { const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, h: innerHeight, end: scrollY + innerHeight >= document.documentElement.scrollHeight - 2 }; });
+      // the last section can sit lower when the page simply ends (guides closed, 12/9): then it must be scrolled to the very bottom
+      assert.ok(pos.top >= 0 && pos.bottom <= pos.h && (pos.top < pos.h / 3 || (i === chips.length - 1 && pos.end)), `${w} chip ${href} round ${round}: title at ${Math.round(pos.top)}px`);
       assert.equal(new URL(page.url()).hash, href);
       assert.equal(await page.$eval(`.chips a[href="${href}"]`, a => a.getAttribute('aria-current')), 'location');
     }
