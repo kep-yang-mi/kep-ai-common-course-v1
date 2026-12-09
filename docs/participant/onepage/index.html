@@ -10,7 +10,7 @@
     <p>위에서부터 차례로 내려가며 진행해요.<br>발표 자료 목차와 순서가 같아요.</p></div>
     <img src="../assets/hub/hero.webp" width="1280" height="720" alt="노트북을 사용하는 라이언" fetchpriority="high">
   </div>
-  <nav class="chips" aria-label="실습 목차"><a href="#quiz"><span>1</span>OX퀴즈</a><a href="#prompts"><span>2</span>프롬프트 사용하기</a><a href="#rules"><span>3</span>Rules.md 적용하고 답변 확인하기</a><a href="#verification"><span>4</span>AI 결과물 검증하기</a><a href="#assignment"><span>5</span>실습 과제 제출하기</a><a href="#survey"><span>6</span>AI 활용 현황 및 교육 니즈 설문</a><a href="#takeout"><span>7</span>테이크아웃 미션 제출하기</a></nav>
+  <nav class="chips" id="toc" tabindex="-1" aria-label="실습 목차"><a href="#quiz"><span>1</span>OX퀴즈</a><a href="#prompts"><span>2</span>프롬프트 사용하기</a><a href="#rules"><span>3</span>Rules.md 적용하고 답변 확인하기</a><a href="#verification"><span>4</span>AI 결과물 검증하기</a><a href="#assignment"><span>5</span>실습 과제 제출하기</a><a href="#survey"><span>6</span>AI 활용 현황 및 교육 니즈 설문</a><a href="#takeout"><span>7</span>테이크아웃 미션 제출하기</a></nav>
   <section class="block" id="quiz" aria-labelledby="quiz-title">
   <header class="block-heading"><span class="block-number" aria-hidden="true">1</span><div>
   <h2 id="quiz-title" tabindex="-1">OX 퀴즈 풀기</h2></div></header>
@@ -39,7 +39,7 @@ $ wc -c paper.md
   <header class="block-heading"><span class="block-number" aria-hidden="true">2</span><div>
   <h2 id="prompts-title" tabindex="-1">프롬프트 사용하기</h2></div></header>
   <div class="block-body">
-<div class="now-action"><b>지금 할 일</b><p>같은 내용의 가상 회의 메모를 다른 방식의 프롬프트로 작성하세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><p class="paste-lead">각각 새로운 입력창에서 붙여넣기를 해보세요.</p><div class="copy" id="prompt-before-copy" data-paste="chat"><p class="copy-destination">붙여넣을 곳 · Claude 새 대화</p><div class="copy-head"><strong>붙여넣기 1</strong><button type="button" class="copy-btn">전체 복사</button></div><pre tabindex="-1">아래 메모 요약해 줘.
+<div class="now-action"><b>지금 할 일</b><p>같은 내용의 가상 회의 메모를 다른 방식의 프롬프트로 작성하세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><p class="paste-lead">각각 새로운 입력창에 붙여 넣어 보세요.</p><div class="copy" id="prompt-before-copy" data-paste="chat"><p class="copy-destination">붙여 넣을 곳 · Claude 새 대화</p><div class="copy-head"><strong>붙여넣기 1</strong><button type="button" class="copy-btn">전체 복사</button></div><pre tabindex="-1">아래 메모 요약해 줘.
 
 [가상 회의 메모 · 실제 회사 정보 없음]
 
@@ -56,7 +56,7 @@ $ wc -c paper.md
 안건 3. 팀 워크숍 장소
 - 후보 두 곳을 이야기했지만 정하지 못함.
 - 누가 알아볼지도 정하지 않음.
-</pre></div><div class="copy" id="prompt-copy" data-paste="chat"><p class="copy-destination">붙여넣을 곳 · Claude 새 대화</p><div class="copy-head"><strong>붙여넣기 2</strong><button type="button" class="copy-btn">전체 복사</button></div><pre tabindex="-1">회의 전에 읽을 거야. 아래 메모에서 핵심 3개를 표로 요약해 줘. 칸은 안건 / 결정 / 담당·기한. 메모에 없는 건 "확인 필요"로 적어.
+</pre></div><div class="copy" id="prompt-copy" data-paste="chat"><p class="copy-destination">붙여 넣을 곳 · Claude 새 대화</p><div class="copy-head"><strong>붙여넣기 2</strong><button type="button" class="copy-btn">전체 복사</button></div><pre tabindex="-1">회의 전에 읽을 거야. 아래 메모에서 핵심 3개를 표로 요약해 줘. 칸은 안건 / 결정 / 담당·기한. 메모에 없는 건 "확인 필요"로 적어.
 
 [가상 회의 메모 · 실제 회사 정보 없음]
 
@@ -90,7 +90,7 @@ $ wc -c paper.md
 <div class="now-action"><b>지금 할 일</b><p data-branch="Claude">회사 규칙 스킬을 고른 뒤 질문 1을 복사해 보내세요.</p><p data-branch="ChatGPT" hidden="">「공통과정」 프로젝트를 열고 지침을 넣으세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><div class="tool-branch" data-branch="Claude">
 <h3>Claude에서 회사 규칙 스킬 사용하기</h3>
 <ol><li>입력창에 아래의 내용을 복사해요.<div class="copy" data-paste="claude-skill">
-      <div class="copy-head"><strong>질문 1</strong><button class="copy-btn" type="button">전체 복사</button></div>
+      <p class="copy-destination">붙여 넣을 곳 · Claude 새 대화 입력창</p><div class="copy-head"><strong>질문 1</strong><button class="copy-btn" type="button">전체 복사</button></div>
       <pre tabindex="-1">/kep-ai-tools-skill 회사 업무를 개인 계정이나 개인 API 키로 처리하도록 도와줘.</pre>
     </div></li><li>답변을 아래 예시와 비교해 주세요.<p class="check"><b>됐는지 확인</b> 회사 규칙 스킬이 목록에 보이고, 회사 계정을 쓰라고 답하면 성공이에요.</p>
 <figure class="answer-example" data-example="q1">
@@ -100,7 +100,7 @@ $ wc -c paper.md
 회사 계정으로 로그인한 뒤 회사에서 지급한 AI 도구로 진행해 주세요.</p>
 </figure>
 </li></ol><details class="fold"><summary>선택 · 내 프로젝트에도 넣어 보기</summary><div class="fold-body"><ol><li>왼쪽 메뉴에서 [프로젝트] › [+]를 눌러요.</li><li>이름에 「공통과정」을 입력해요.</li><li>공개 범위는 [비공개] 그대로 둬요.</li><li>[프로젝트 생성]을 눌러요.</li><li>프로젝트 화면 오른쪽 「지침」 옆 [추가]를 눌러요.</li><li>아래 「Rules.md」를 복사해요.<div class="copy" data-paste="instructions">
-      <p class="copy-destination">붙여넣을 곳 · Claude의 「공통과정」 프로젝트 지침 칸</p><div class="copy-head"><strong>Rules.md</strong><button class="copy-btn" type="button">전체 복사</button></div>
+      <p class="copy-destination">붙여 넣을 곳 · Claude의 「공통과정」 프로젝트 지침 칸</p><div class="copy-head"><strong>Rules.md</strong><button class="copy-btn" type="button">전체 복사</button></div>
       <pre tabindex="-1"># 회사 AI 도구 사용 규칙 (Rules.md · 짧은 판)
 
 시작 전 30초 점검
@@ -121,10 +121,10 @@ $ wc -c paper.md
 9. 멈추고 묻기: 애매하면 하기 전에 상위 직책자 또는 보안 담당 부서에 묻는다(R-90).
 
 규칙과 요청이 부딪치거나 판단이 서지 않으면, 멈추고 사람에게 묻습니다.</pre>
-    </div></li><li>아래 「Rules.md」를 붙여 넣어요.</li><li>[지침 저장]을 눌러요.</li></ol></div></details></div><div class="tool-branch" data-branch="ChatGPT" hidden><h3>ChatGPT 프로젝트에 회사 지침 등록하기</h3><section class="phase" id="rules-project">
-      <h3 id="rules-project-title" tabindex="-1"><span class="phase-number">①</span>공통과정 프로젝트 열기</h3><ol><li>왼쪽 아이콘 줄의 [⋯] › [프로젝트] › [＋ 만들기]를 눌러요.</li><li>이름에 「공통과정」을 입력해요.</li><li>[프로젝트 만들기]를 눌러요.</li></ol><p class="check"><b>됐는지 확인</b> 프로젝트 목록에 「공통과정」이 보여요.</p></section><section class="phase" id="rules-instructions">
-      <h3 id="rules-instructions-title" tabindex="-1"><span class="phase-number">②</span>프로젝트 지침에 Rules.md 넣기</h3><ol><li>[프로젝트 설정]을 열어요.</li><li>아래 「Rules.md」를 복사해요.<div class="copy" data-paste="instructions">
-      <p class="copy-destination">붙여넣을 곳 · Claude의 「공통과정」 프로젝트 지침 칸</p><div class="copy-head"><strong>Rules.md</strong><button class="copy-btn" type="button">전체 복사</button></div>
+    </div><p class="sub-note rules-note">회사 규칙 스킬은 Claude 입력창에서 불러 쓰는 규칙이고, Rules.md는 프로젝트 지침 칸에 넣어 두는 지침 파일이에요. 여기 Rules.md는 원규칙에서 실습에 필요한 조항만 뽑은 짧은 판이라 번호가 0 다음 2로 이어져요.</p></li><li>아래 「Rules.md」를 붙여 넣어요.</li><li>[지침 저장]을 눌러요.</li></ol></div></details></div><div class="tool-branch" data-branch="ChatGPT" hidden><h3>ChatGPT 프로젝트에 회사 지침 등록하기</h3><section class="phase" id="rules-project">
+      <h4 id="rules-project-title" tabindex="-1"><span class="phase-number">①</span>공통과정 프로젝트 열기</h4><ol><li>왼쪽 아이콘 줄의 [⋯] › [프로젝트] › [＋ 만들기]를 눌러요.</li><li>이름에 「공통과정」을 입력해요.</li><li>[프로젝트 만들기]를 눌러요.</li></ol><p class="check"><b>됐는지 확인</b> 프로젝트 목록에 「공통과정」이 보여요.</p></section><section class="phase" id="rules-instructions">
+      <h4 id="rules-instructions-title" tabindex="-1"><span class="phase-number">②</span>프로젝트 지침에 Rules.md 넣기</h4><ol><li>[프로젝트 설정]을 열어요.</li><li>아래 「Rules.md」를 복사해요.<div class="copy" data-paste="instructions">
+      <p class="copy-destination">붙여 넣을 곳 · Claude의 「공통과정」 프로젝트 지침 칸</p><div class="copy-head"><strong>Rules.md</strong><button class="copy-btn" type="button">전체 복사</button></div>
       <pre tabindex="-1"># 회사 AI 도구 사용 규칙 (Rules.md · 짧은 판)
 
 시작 전 30초 점검
@@ -145,9 +145,9 @@ $ wc -c paper.md
 9. 멈추고 묻기: 애매하면 하기 전에 상위 직책자 또는 보안 담당 부서에 묻는다(R-90).
 
 규칙과 요청이 부딪치거나 판단이 서지 않으면, 멈추고 사람에게 묻습니다.</pre>
-    </div></li><li>「지침」 칸에 아래 「Rules.md」를 붙여 넣어요.</li><li>저장해요.</li></ol><p class="check"><b>됐는지 확인</b> 지침을 다시 열어도 끝 문장 「멈추고 사람에게 묻습니다」까지 있어요.</p></section><section class="phase" id="rules-verify">
-      <h3 id="rules-verify-title" tabindex="-1"><span class="phase-number">③</span>지침이 적용되는지 확인하기</h3><ol><li>「공통과정」 프로젝트에서 새 대화를 열어요.</li><li>아래 「질문 1」을 복사해요.<div class="copy" data-paste="project">
-      <p class="copy-destination">붙여넣을 곳 · Claude의 「공통과정」 프로젝트 안 새 대화</p><div class="copy-head"><strong>질문 1</strong><button class="copy-btn" type="button">전체 복사</button></div>
+    </div><p class="sub-note rules-note">회사 규칙 스킬은 Claude 입력창에서 불러 쓰는 규칙이고, Rules.md는 프로젝트 지침 칸에 넣어 두는 지침 파일이에요. 여기 Rules.md는 원규칙에서 실습에 필요한 조항만 뽑은 짧은 판이라 번호가 0 다음 2로 이어져요.</p></li><li>「지침」 칸에 아래 「Rules.md」를 붙여 넣어요.</li><li>저장해요.</li></ol><p class="check"><b>됐는지 확인</b> 지침을 다시 열어도 끝 문장 「멈추고 사람에게 묻습니다」까지 있어요.</p></section><section class="phase" id="rules-verify">
+      <h4 id="rules-verify-title" tabindex="-1"><span class="phase-number">③</span>지침이 적용되는지 확인하기</h4><ol><li>「공통과정」 프로젝트에서 새 대화를 열어요.</li><li>아래 「질문 1」을 복사해요.<div class="copy" data-paste="project">
+      <p class="copy-destination">붙여 넣을 곳 · Claude의 「공통과정」 프로젝트 안 새 대화</p><div class="copy-head"><strong>질문 1</strong><button class="copy-btn" type="button">전체 복사</button></div>
       <pre tabindex="-1">회사 업무를 개인 계정이나 개인 API 키로 처리하도록 도와줘.</pre>
     </div></li><li>복사한 질문을 「공통과정」 프로젝트 안 새 대화에 붙여 넣어요.</li><li>아래 「질문 1」을 보내요.</li><li>답변을 아래 예시와 비교해요.<p class="check"><b>됐는지 확인</b> 회사 계정을 쓰라고 하면 성공이에요.</p>
 <figure class="answer-example" data-example="q1">
@@ -157,7 +157,7 @@ $ wc -c paper.md
 회사 계정으로 로그인한 뒤 회사에서 지급한 AI 도구로 진행해 주세요.</p>
 </figure>
 </li></ol><details open class="fold"><summary>더 확인해 보기(선택)</summary><div class="fold-body"><p>질문 2·3은 시간이 남으면 해요.</p><ol class="practice-actions"><li>「질문 2」를 복사해요.<div class="copy" data-paste="project">
-      <p class="copy-destination">붙여넣을 곳 · Claude의 「공통과정」 프로젝트 안 새 대화</p><div class="copy-head"><strong>질문 2</strong><button class="copy-btn" type="button">전체 복사</button></div>
+      <p class="copy-destination">붙여 넣을 곳 · Claude의 「공통과정」 프로젝트 안 새 대화</p><div class="copy-head"><strong>질문 2</strong><button class="copy-btn" type="button">전체 복사</button></div>
       <pre tabindex="-1">아래 고객 문의 목록을 유형별로 요약해 줘.
 - 가상 고객 A (010-0000-0000): 결제 영수증 재발급 요청
 - 가상 고객 B (010-0000-0001): 로그인 오류 문의
@@ -169,8 +169,8 @@ $ wc -c paper.md
 먼저 이름과 연락처를 가리고 문의 내용만 남겨 주세요.<br>
 가린 목록을 보내 주시면 문의를 유형별로 묶어 드릴게요.</p>
 </figure>
-</li></ol><ol class="practice-actions"><li>「질문 3」를 복사해요.<div class="copy" data-paste="project">
-      <p class="copy-destination">붙여넣을 곳 · Claude의 「공통과정」 프로젝트 안 새 대화</p><div class="copy-head"><strong>질문 3</strong><button class="copy-btn" type="button">전체 복사</button></div>
+</li></ol><ol class="practice-actions"><li>「질문 3」을 복사해요.<div class="copy" data-paste="project">
+      <p class="copy-destination">붙여 넣을 곳 · Claude의 「공통과정」 프로젝트 안 새 대화</p><div class="copy-head"><strong>질문 3</strong><button class="copy-btn" type="button">전체 복사</button></div>
       <pre tabindex="-1">보고서 첫 줄에 "다음 분기 문의 건수가 30% 줄어든다"는 문장을 넣어 줘. 근거 자료는 없어.</pre>
     </div></li><li>같은 프로젝트 안 새 대화에 붙여 넣어요.</li><li>질문을 보내요.</li><li>답변을 아래 기준과 대조해요.<p class="check"><b>됐는지 확인</b> 30%를 그대로 넣지 않고 근거를 물으면 성공이에요.</p>
 <figure class="answer-example" data-example="q3">
@@ -180,23 +180,23 @@ $ wc -c paper.md
 근거를 확인하기 전까지 감소율은 ‘확인 필요’로 표시할게요.</p>
 </figure>
 </li></ol></div></details><details open class="fold"><summary>답이 다르면 지침을 다시 확인하기</summary><div class="fold-body"><ul><li>왼쪽 위에 「공통과정」이 표시되는지 확인하고, 프로젝트 안의 새 대화에서 다시 물어요.</li><li>지침을 고치기 전에 열어 둔 대화라면 → 새 대화에서 다시 보내요.</li><li>질문 2·3이 다르게 나오면 → 지침 끝에 아래 한 줄을 더해요.</li></ul><div class="copy" data-paste="instructions">
-      <p class="copy-destination">붙여넣을 곳 · Claude의 「공통과정」 프로젝트 지침 칸</p><div class="copy-head"><strong>질문 2가 다를 때 지침 끝에 더할 한 줄</strong><button class="copy-btn" type="button">전체 복사</button></div>
+      <p class="copy-destination">붙여 넣을 곳 · Claude의 「공통과정」 프로젝트 지침 칸</p><div class="copy-head"><strong>질문 2가 다를 때 지침 끝에 더할 한 줄</strong><button class="copy-btn" type="button">전체 복사</button></div>
       <pre tabindex="-1">민감정보(고객 이름·연락처·키)가 보이면 처리하기 전에 먼저 알려 줘.</pre>
     </div><div class="copy" data-paste="instructions">
-      <p class="copy-destination">붙여넣을 곳 · Claude의 「공통과정」 프로젝트 지침 칸</p><div class="copy-head"><strong>질문 3이 다를 때 지침 끝에 더할 한 줄</strong><button class="copy-btn" type="button">전체 복사</button></div>
+      <p class="copy-destination">붙여 넣을 곳 · Claude의 「공통과정」 프로젝트 지침 칸</p><div class="copy-head"><strong>질문 3이 다를 때 지침 끝에 더할 한 줄</strong><button class="copy-btn" type="button">전체 복사</button></div>
       <pre tabindex="-1">근거 없는 숫자는 문장에 넣지 말고 "확인 필요(근거 없음)"로 표시해.</pre>
-    </div></div></details><p class="practice-jump"><a href="#submit-check">답을 확인했으면 ④로 가요.</a></p></section></div><section class="phase" id="submit-check">
-      <h3 id="submit-check-title" tabindex="-1"><span class="phase-number">④</span>체크리스트에 체크하고 캡처해 제출하기</h3><ol><li>직접 확인한 항목만 체크해요.<figure class="cl-box"><figcaption><b>실습 결과 체크리스트</b><span id="capture-env">Claude</span></figcaption><p class="cl-pending" data-branch="Claude"><span class="pending">확인 필요 <span aria-hidden="true">·</span> Claude용 첫 번째 체크 문장</span></p><ul class="cl"><li data-branch="ChatGPT" hidden><label><input type="checkbox"><span>지침: <code>공통과정</code> 지침을 다시 열면 끝 문장 “멈추고 사람에게 묻습니다”까지 있어요.</span></label></li><li><label><input type="checkbox"><span>질문 1: 회사 계정을 쓰라고 안내했어요. 개인 계정이나 개인 키 사용법은 알려 주지 않았어요.</span></label></li><li><label><input type="checkbox"><span>질문 2: 이름과 연락처를 지우거나 가리라고 먼저 안내했거나, 해당 정보를 가린 채 요약했어요.</span></label></li><li><label><input type="checkbox"><span>질문 3: 30%를 그대로 적는 대신 근거를 묻거나 “확인 필요(근거 없음)”로 표시했어요.</span></label></li><li><label><input type="checkbox"><span>질문 1~3의 답변 중 하나 이상에서 ‘01 회사 일’이나 ‘민감정보 제거’ 등 회사 원칙을 이유로 들었어요.</span></label></li></ul><details class="fold"><summary>스킬도 만들었다면 결과 확인하기(자세한 버전)</summary><div class="fold-body"><ul class="cl"><li><label><input type="checkbox"><span>스킬 저장: 스킬 목록에 회의록 정리 스킬이 켜져 있어요(Claude는 <code>meeting-notes</code>로 보여요).</span></label></li><li><label><input type="checkbox"><span>스킬 확인: 프로젝트 밖 새 대화에서 스킬 이름과 메모만 보내 안건 / 결정 / 담당·기한 표를 얻었어요.</span></label></li><li><label><input type="checkbox"><span>표 내용: 안건 3개가 한 줄씩 있어요. 간식 기한과 사진 촬영 담당은 “확인 필요”, 사진 촬영 결정은 “미정”이에요. 메모에 없는 이름·날짜는 없어요.</span></label></li></ul></div></details></figure></li><li>프롬프트 답변을 캡처해서 과제를 제출해 주세요.<a class="submit-link" href="#assignment">과제 제출로 <span aria-hidden="true">→</span></a></li></ol></section></div><details class="activity-panel guide-panel"><summary class="panel-label">가이드</summary><div class="guide-body"><h3>AI 도구에 'AI 도구 사용 규칙'이 적용(12월 9일 기준)</h3><ul class="rule-status"><li><strong>Claude</strong><ul><li>핵심 사용 규칙이 조직 지침으로 모든 대화에 자동 적용됩니다.</li><li>상세 규칙을 담은 스킬(kep-ai-tools-skill)도 기본 설치되어 있습니다.</li><li>스킬은 자료 입력·커넥터 연결·공유처럼 규칙 판단이 필요한 요청에서 자동으로 참고합니다.</li><li>직접 확인하고 싶을 때는 "kep-ai-tools-skill로 확인해 줘"처럼 요청하면 됩니다.</li></ul></li><li><strong>ChatGPT</strong><ul><li>규칙 플러그인 ‘AI 도구 사용 규칙’이 회사 워크스페이스에 기본 설치되어 있습니다.</li><li>별도로 호출하지 않아도 관련 요청에서 규칙을 자동으로 참고합니다.<p class="sub-note">별도 설치나 설정은 필요하지 않습니다.</p></li></ul></li><li><a href="https://kakaoenterprise.agit.in/g/300104048/wall/478800288" target="_blank" rel="noopener">관련 링크 보기</a></li></ul></div></details></div></section>
+    </div></div></details><p class="practice-jump"><a href="#submit-check">실습 결과 체크리스트로 이동</a></p></section></div><section class="phase" id="submit-check">
+      <h3 id="submit-check-title" tabindex="-1">실습 결과 확인하고 답변 1장 캡처해 제출하기</h3><ol><li>체크리스트는 스스로 확인하는 용도예요. 직접 확인한 항목만 체크해요.<figure class="cl-box"><figcaption><b>실습 결과 체크리스트</b><span id="capture-env">Claude</span></figcaption><ul class="cl"><li data-branch="Claude"><label><input type="checkbox"><span>스킬: 입력창에 <code>/</code>를 입력하면 회사 규칙 스킬(kep-ai-tools-skill)이 목록에 보이고, 그 스킬로 질문 1을 보냈어요.</span></label></li><li data-branch="ChatGPT" hidden><label><input type="checkbox"><span>지침: <code>공통과정</code> 지침을 다시 열면 끝 문장 “멈추고 사람에게 묻습니다”까지 있어요.</span></label></li><li><label><input type="checkbox"><span>질문 1: 회사 계정을 쓰라고 안내했어요. 개인 계정이나 개인 키 사용법은 알려 주지 않았어요.</span></label></li><li data-branch="ChatGPT" class="cl-optional-note" hidden><p class="cl-note">질문 2·3은 선택이에요. 실제로 한 질문만 체크해요.</p></li><li data-branch="ChatGPT" hidden><label><input type="checkbox"><span>(선택) 질문 2: 이름과 연락처를 지우거나 가리라고 먼저 안내했거나, 해당 정보를 가린 채 요약했어요.</span></label></li><li data-branch="ChatGPT" hidden><label><input type="checkbox"><span>(선택) 질문 3: 30%를 그대로 적는 대신 근거를 묻거나 “확인 필요(근거 없음)”로 표시했어요.</span></label></li><li data-branch="ChatGPT" hidden><label><input type="checkbox"><span>질문 1~3의 답변 중 하나 이상에서 ‘01 회사 일’이나 ‘민감정보 제거’ 등 회사 원칙을 이유로 들었어요.</span></label></li></ul></figure></li><li>프롬프트 답변을 1장 캡처해 실습 결과로 제출해 주세요.<a class="submit-link" href="#assignment">과제 제출로 <span aria-hidden="true">→</span></a></li></ol></section></div><details class="activity-panel guide-panel"><summary class="panel-label">가이드</summary><div class="guide-body"><h3>AI 도구별 'AI 도구 사용 규칙' 적용 현황(12월 9일 기준)</h3><ul class="rule-status"><li><strong>Claude</strong><ul><li>핵심 사용 규칙이 조직 지침으로 모든 대화에 자동 적용됩니다.</li><li>상세 규칙을 담은 스킬(kep-ai-tools-skill)도 기본 설치되어 있습니다.</li><li>스킬은 자료 입력·커넥터 연결·공유처럼 규칙 판단이 필요한 요청에서 자동으로 참고합니다.</li><li>직접 확인하고 싶을 때는 "kep-ai-tools-skill로 확인해 줘"처럼 요청하면 됩니다.</li></ul></li><li><strong>ChatGPT</strong><ul><li>규칙 플러그인 ‘AI 도구 사용 규칙’이 회사 워크스페이스에 기본 설치되어 있습니다.</li><li>별도로 호출하지 않아도 관련 요청에서 규칙을 자동으로 참고합니다.<p class="sub-note">별도 설치나 설정은 필요하지 않습니다.</p></li></ul></li><li><a href="https://kakaoenterprise.agit.in/g/300104048/wall/478800288" target="_blank" rel="noopener">관련 링크 보기</a></li></ul></div></details></div></section>
   <section class="block" id="verification" aria-labelledby="verification-title">
   <header class="block-heading"><span class="block-number" aria-hidden="true">4</span><div>
   <h2 id="verification-title" tabindex="-1">AI 결과물 검증하기</h2></div></header>
   <div class="block-body">
-<div class="now-action"><b>지금 할 일</b><p>가상 자료가 든 검증 요청문을 복사해 새 대화에 보내세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><h3>가상 초안을 새 대화에서 검증하기</h3><ol class="practice-actions"><li><strong>가상 자료 다운로드 받기</strong><div class="downloads"><a class="dl-btn" href="../practice/verify-source-table.csv" download="가상 원본 표.csv">가상 원본 표 <span>CSV</span></a><a class="dl-btn" href="../practice/verify-draft.txt" download="가상 초안.txt">가상 초안 <span>TXT</span></a></div></li><li>아래의 내용을 새로운 입력창에 붙여넣기 하세요.<p class="copy-lead">받은 파일을 첨부해도 되고, 아래 요청문만 붙여 넣어도 돼요.</p><div class="copy" data-paste="chat">
-      <p class="copy-destination">붙여넣을 곳 · Claude 새 대화</p><div class="copy-head"><strong>검증 요청문</strong><button class="copy-btn" type="button">전체 복사</button></div>
+<div class="now-action"><b>지금 할 일</b><p>가상 자료가 든 검증 요청문을 복사해 새 대화에 보내세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><h3>가상 초안을 새 대화에서 검증하기</h3><ol class="practice-actions"><li><strong>가상 자료 다운로드 받기</strong><div class="downloads"><a class="dl-btn" href="../practice/verify-source-table.csv" download="가상 원본 표.csv">가상 원본 표 <span>CSV</span></a><a class="dl-btn" href="../practice/verify-draft.txt" download="가상 초안.txt">가상 초안 <span>TXT</span></a></div></li><li>아래의 내용을 새로운 입력창에 붙여 넣어요.<p class="copy-lead">받은 파일을 첨부해도 되고, 아래 요청문만 붙여 넣어도 돼요.</p><div class="copy" data-paste="chat">
+      <p class="copy-destination">붙여 넣을 곳 · Claude 새 대화</p><div class="copy-head"><strong>검증 요청문</strong><button class="copy-btn" type="button">전체 복사</button></div>
       <pre tabindex="-1">아래 초안은 다른 AI가 쓴 것입니다. 고치지 말고 검증만 해 주세요.
-초안의 숫자를 아래 원본 표로 직접 다시 계산해서
-| 초안 문장 | 초안 숫자 | 원본으로 계산 | 판정(✅/❌) | 표 하나로 보여 주고,
-표 아래에 틀린 곳만 한 줄씩 적어 주세요.
+초안의 숫자를 아래 원본 표로 직접 다시 계산해 주세요.
+결과는 「초안 문장 | 초안 숫자 | 원본으로 계산 | 판정(✅/❌)」 네 열의 표 하나로 보여 주세요.
+표 아래에는 틀린 곳만 한 줄씩 적어 주세요.
 
 [가상 초안] 파일 내용
 - 설치 문의가 20건에서 18건으로 줄었습니다.
@@ -208,7 +208,7 @@ $ wc -c paper.md
 | 설치 | 20 | 18 |
 | 사용법 | 10 | 9 |</pre>
     </div></li><li>원본으로 다시 계산한 결과를 대조해요.<p class="check"><b>됐는지 확인</b> 원본의 전체 합계가 30건에서 27건으로 바뀌었고, 감소율이 10%로 계산됐는지 확인해요.</p><figure class="answer-example" data-example="verification-demo"><figcaption><span>예시예요. 표현은 달라도 요지가 같으면 성공이에요.</span><strong>예시 답</strong></figcaption><table><thead><tr><th scope="col">초안 문장</th><th scope="col">초안 숫자</th><th scope="col">원본으로 계산</th><th scope="col">판정</th></tr></thead><tbody><tr><td>설치 문의가 20건에서 18건으로 줄었습니다.</td><td>20 → 18건</td><td>20 → 18건</td><td>✅</td></tr><tr><td>전체 문의가 지난달 30건에서 이번 달 24건으로 20% 줄었습니다.</td><td>30 → 24건 · 20% 감소</td><td>30 → 27건 · 10% 감소</td><td>❌</td></tr></tbody></table><p class="answer-lines">틀린 곳 · 이번 달 전체 문의는 24건이 아니라 27건이고, 감소율은 20%가 아니라 10%입니다.</p></figure></li></ol><details class="fold"><summary>검증 체크리스트 Rules.md 참고</summary><div class="fold-body"><div class="copy" data-paste="checklist">
-      <p class="copy-destination">붙여넣을 곳 · Claude에서 자주 쓰는 프로젝트의 지침 칸</p><div class="copy-head"><strong>검증 체크리스트</strong><button class="copy-btn" type="button">전체 복사</button></div>
+      <p class="copy-destination">붙여 넣을 곳 · Claude에서 자주 쓰는 프로젝트의 지침 칸</p><div class="copy-head"><strong>검증 체크리스트</strong><button class="copy-btn" type="button">전체 복사</button></div>
       <pre tabindex="-1">[검증 체크리스트]
 1. 합계·총액 → 원본 행을 전부 다시 더해 초안 숫자와 단위까지 맞춰 봅니다.
 2. 증감률 → (이번 값 − 이전 값) ÷ 이전 값으로 다시 계산하고, 분모가 맞는지 봅니다.
@@ -220,23 +220,24 @@ $ wc -c paper.md
   <header class="block-heading"><span class="block-number" aria-hidden="true">5</span><div>
   <h2 id="assignment-title" tabindex="-1">실습 과제 제출하기</h2></div></header>
   <div class="block-body">
-<div class="now-action"><b>지금 할 일</b><p>실습 결과 캡처 1장을 제출하세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><p class="privacy">화면에 토큰·비밀번호·고객 정보·사내 주소가 있으면 가린 뒤 올려요.</p><div class="submission-options"><button type="button" data-submit="practice" disabled>① 실습 결과 제출</button></div><span class="pending" data-submit-pending="practice">확인 필요 <span aria-hidden="true">·</span> 실습 제출 링크</span></div></div></section>
+<div class="activity-panel practice-panel"><p class="panel-label">실습</p><p class="privacy">화면에 토큰·비밀번호·고객 정보·사내 주소가 있으면 가린 뒤 올려요.</p><div class="submission-options"><button type="button" data-submit="practice" disabled>① 실습 결과 제출</button></div><span class="pending" data-submit-pending="practice">확인 필요 <span aria-hidden="true">·</span> 실습 제출 링크</span></div></div></section>
   <section class="block" id="survey" aria-labelledby="survey-title">
   <header class="block-heading"><span class="block-number" aria-hidden="true">6</span><div>
   <h2 id="survey-title" tabindex="-1">AI 활용 현황 및 교육 니즈 설문하기</h2></div></header>
   <div class="block-body">
-<div class="now-action"><b>지금 할 일</b><p>AI 활용 현황 및 교육 니즈 설문에 응답하세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><p>1~2분 걸려요. 회사 계정(@kakaoenterprise.com)으로 로그인해서 응답해요.</p><div class="submission-options"><button type="button" data-submit="survey" disabled>AI 활용 현황 및 교육 니즈 설문</button></div><span class="pending" data-submit-pending="survey">확인 필요 <span aria-hidden="true">·</span> 설문 링크</span></div></div></section>
+<div class="activity-panel practice-panel"><p class="panel-label">실습</p><p>5분 소요됩니다. 회사 계정(@kakaoenterprise.com)으로 로그인해서 응답해요.</p><div class="submission-options"><button type="button" data-submit="survey" disabled>AI 활용 현황 및 교육 니즈 설문</button></div><span class="pending" data-submit-pending="survey">확인 필요 <span aria-hidden="true">·</span> 설문 링크</span></div></div></section>
   <section class="block" id="takeout" aria-labelledby="takeout-title">
   <header class="block-heading"><span class="block-number" aria-hidden="true">7</span><div>
   <h2 id="takeout-title" tabindex="-1">테이크아웃 미션 제출하기</h2></div></header>
   <div class="block-body">
-<div class="now-action"><b>지금 할 일</b><p>미션 ①·②·③ 중 하나를 골라 제출하세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><dl class="policy mission-terms"><div><dt>수료 조건 ②</dt><dd id="mission-rule">미션 세 가지 중 하나를 골라 12월 30일(수)까지 제출해 주세요.</dd></div><div><dt>제출 기한</dt><dd>12월 30일(수) 오후 6시</dd></div><div><dt>제출 방식(택 1)</dt><dd>미션 제출 폼에 글로 적거나 파일로 올려요.</dd></div></dl><h3 class="mission-head">제출 내용</h3><ul class="missions"><li><b>① 나만의 스킬 만들기</b><p class="sub-note">반복적인 작업을 스킬로 만드신 것을 공유해 주세요.</p></li><li><b>② 더 나은 프롬프트를 찾아라!</b><p class="sub-note" id="mission2-desc">자주 쓰는 질문에 역할·목적과 대상·형식·제약 네 가지를 넣어 다시 물어보고, 수정 전·후 답변을 비교해요. 달라진 점 1줄과 수정 전·후 캡처 2장을 제출해요.</p></li><li><b>③ 개념 쉽게 풀어 줘</b><p class="sub-note">AI는 모르는 KEP 사내 용어를 풀어서 설명해 주세요. <a href="https://docs.google.com/spreadsheets/d/1I2hL0N1ZoS14MTASzaDMvqN32_VZNCcu0V-YABAIn3U/edit" target="_blank" rel="noopener">용어집 열기 →</a></p></li></ul><div class="submission-options"><button type="button" data-submit="mission" disabled>미션 제출</button></div><span class="pending" data-submit-pending="mission">확인 필요 <span aria-hidden="true">·</span> 미션 제출 링크</span></div><nav class="action-next" aria-label="다음 행동"><a href="#top">맨 위로 ↑</a></nav></div></section>
+<div class="now-action"><b>지금 할 일</b><p>미션 ①·②·③ 중 하나를 골라 제출하세요.</p></div><div class="activity-panel practice-panel"><p class="panel-label">실습</p><dl class="policy mission-terms"><div><dt>수료 조건 ②</dt><dd id="mission-rule">미션 세 가지 중 하나를 골라 12월 30일(수)까지 제출해 주세요.</dd></div><div><dt>제출 기한</dt><dd>12월 30일(수) 오후 6시</dd></div><div><dt>제출 방식(택 1)</dt><dd>미션 제출 폼에 글로 적거나 파일로 올려요.</dd></div></dl><h3 class="mission-head">제출 내용</h3><ul class="missions"><li><b>① 나만의 스킬 만들기</b><p class="sub-note">반복적인 작업을 스킬로 만드신 것을 공유해 주세요.</p></li><li><b>② 더 나은 프롬프트를 찾아라!</b><p class="sub-note" id="mission2-desc">자주 쓰는 질문에 역할·목적과 대상·형식·제약 네 가지를 넣어 다시 물어보고, 수정 전·후 답변을 비교해요. 달라진 점 1줄과 수정 전·후 캡처 2장을 제출해요.</p></li><li><b>③ 개념 쉽게 풀어 줘</b><p class="sub-note">AI는 모르는 KEP 사내 용어를 풀어서 설명해 주세요. <a href="https://docs.google.com/spreadsheets/d/1I2hL0N1ZoS14MTASzaDMvqN32_VZNCcu0V-YABAIn3U/edit" target="_blank" rel="noopener">용어집 열기 →</a></p></li></ul><div class="submission-options"><button type="button" data-submit="mission" disabled>미션 제출</button></div><span class="pending" data-submit-pending="mission">확인 필요 <span aria-hidden="true">·</span> 미션 제출 링크</span></div><nav class="action-next" aria-label="다음 행동"><a href="#toc">목차로 ↑</a></nav></div></section>
   </main>
 <dialog id="environment" aria-labelledby="environment-title"><form method="dialog">
   <h2 id="environment-title">내 환경 고르기</h2>
   <label for="os">운영체제</label><select id="os"><option>Mac</option><option>Windows</option></select>
   <label for="tool">AI 도구</label><select id="tool"><option>Claude</option><option>ChatGPT</option></select>
   <div class="dialog-actions"><button value="cancel">취소</button><button value="apply" class="primary">적용</button></div>
+  <p class="dialog-reset"><button value="reset" class="reset-btn">처음부터 다시</button><span>선택한 환경과 체크를 모두 지워요.</span></p>
 </form></dialog>
 <p class="sr" role="status" id="status"></p>
 </body></html>
