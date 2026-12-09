@@ -121,14 +121,14 @@ focusDestination();
 const SUBMIT_LINKS = {
   practice: '', // 5 실습 과제 제출하기 · ① 실습 결과 제출
   survey: '',   // 6 공통과정 만족도 조사 설문하기 · 만족도 설문
-  mission: '',  // 7 테이크아웃 미션 제출하기 · 미션 제출
+  mission: 'https://docs.google.com/forms/d/e/1FAIpQLScEk4xYKVsTNf6PGjj32QM4MzmzKS_WFx1cTDqxpXeHQjuj1g/viewform', // 7 테이크아웃 미션 제출하기 · 미션 제출 (lead 12/9)
 };
 Object.entries(SUBMIT_LINKS).forEach(([key, href]) => {
   if (!href) return;
   const button = document.querySelector(`[data-submit="${key}"]`);
   if (!button) return;
   const link = document.createElement('a');
-  link.className = 'submit-btn';
+  link.className = 'submit-link submit-btn';
   link.href = href;
   link.target = '_blank';
   link.rel = 'noopener';

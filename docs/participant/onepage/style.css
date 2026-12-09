@@ -343,3 +343,5 @@ dialog select { width: 100%; min-height: 44px; margin: 5px 0 12px; padding-inlin
 }
 .quizshow-link a:hover { background: #ffe57f; }
 #takeout .sub-note { margin: 2px 0 4px; color: var(--muted); font-size: 14px; }
+#takeout .mission-head { margin: 14px 0 4px; font-size: 16px; }
+#takeout .missions li + li { margin-top: 8px; }

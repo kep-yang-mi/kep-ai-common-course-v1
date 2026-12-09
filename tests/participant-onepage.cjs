@@ -19,7 +19,13 @@ assert.equal(html.split(SURVEY_LOGIN).length - 1, 1, 'the survey login phrase ap
 // Lead 12/9 (1:1 msg 71126): mission ③ links the glossary sheet; only this address, exactly once (other sheet addresses stay blocked).
 const GLOSSARY_LINK = 'https://docs.google.com/spreadsheets/d/1I2hL0N1ZoS14MTASzaDMvqN32_VZNCcu0V-YABAIn3U/edit';
 assert.equal(html.split(GLOSSARY_LINK).length - 1, 1, 'the approved glossary sheet link appears once');
-const src = html.split(RULES_LINK).join('').split(SURVEY_LOGIN).join('').split(GLOSSARY_LINK).join('') + '\n' + js;
+// Lead 12/9 (lead's own mission ③ text): 'KEP' is allowed only inside this exact sentence, once.
+const MISSION3_KEP = 'AI는 모르는 KEP 사내 용어를 풀어서 설명해 주세요.';
+assert.equal(html.split(MISSION3_KEP).length - 1, 1, 'the mission ③ KEP sentence appears once');
+// Lead 12/9: the mission submit form (page.js SUBMIT_LINKS.mission); only this form address, exactly once. Never opened or submitted by tests.
+const MISSION_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScEk4xYKVsTNf6PGjj32QM4MzmzKS_WFx1cTDqxpXeHQjuj1g/viewform';
+assert.equal(js.split(MISSION_FORM).length - 1, 1, 'the approved mission form link appears once');
+const src = html.split(RULES_LINK).join('').split(SURVEY_LOGIN).join('').split(GLOSSARY_LINK).join('').split(MISSION3_KEP).join('') + '\n' + js.split(MISSION_FORM).join('');
 const SAFETY = [
   [/카카오엔터프라이즈|kakao|KEP(?![a-z-])|kep-ai-rules/g, 'company name'],
   [/agit|아지트|kakaocorp|kakaoenterprise|\.kep\.|intra|사내망/gi, 'internal address'],
@@ -33,8 +39,8 @@ assert.deepEqual(links, [], 'no outside links');
 // people in the page are only the practice characters
 const people = [...new Set(src.match(/라이언|어피치|프로도|춘식이?/g))].sort();
 assert.deepEqual(people, ['라이언', '어피치', '춘식이', '프로도'].sort(), 'only practice characters');
-// mission ②: title only, no count / place / answer
-assert.equal((src.match(/춘식/g) || []).length, 1, 'mission ② appears only as its title');
+// mission ②: title + the lead's one-line description (12/9); still no count / place / answer
+assert.deepEqual(src.match(/[^<>]*춘식[^<>]*/g), ['② 문서 속 춘식이를 찾아라', '문서에 숨겨 놓은 춘식이를 찾아서 위치를 알려 주세요.'], 'mission ② gives no count, place or answer');
 // Lead 12/9: the 03 guide is replaced by the per-tool rule status (old goal line, 30-second check, troubleshooting and privacy line removed)
 { const rg = (html.split('<section class="block" id="rules"')[1].split('<section class="block" id="verification"')[0].match(/<details class="activity-panel guide-panel">([\s\S]*)<\/details>/) || [, ''])[1];
   for (const gone of ['회사 원칙(Rules.md)이', '시작 전 30초 동안 점검하기', '실습이 막히면 해결 방법 확인하기', '화면에 토큰', 'Rules.md v1.0 전체 보기']) assert.ok(!rg.includes(gone), '03 guide no longer has: ' + gone);
@@ -120,20 +126,23 @@ const server = http.createServer((req, res) => {
   assert.ok(!html.includes('다음 →'), "no '다음 →' text left");
   // 5·6·7 (lead 12/8): submit buttons read their links from page.js SUBMIT_LINKS; none given yet → disabled + 「확인 필요」 badge
   const subs = await page.$$eval('[data-submit]', l => l.map(b => [b.closest('section').id, b.dataset.submit, b.tagName, b.disabled, b.textContent, !!document.querySelector(`[data-submit-pending="${b.dataset.submit}"]`)]));
-  assert.deepEqual(subs, [['assignment', 'practice', 'BUTTON', true, '① 실습 결과 제출', true], ['survey', 'survey', 'BUTTON', true, '만족도 설문', true], ['takeout', 'mission', 'BUTTON', true, '미션 제출', true]]);
-  assert.deepEqual(await page.$$eval('[data-submit-pending]', l => l.map(x => x.textContent)), ['확인 필요 · 실습 제출 링크', '확인 필요 · 설문 링크', '확인 필요 · 미션 제출 링크']);
-  assert.ok(/const SUBMIT_LINKS = \{\n  practice: '',[^\n]*\n  survey: '',[^\n]*\n  mission: '',/.test(js), 'links kept in one place, empty for now');
+  assert.deepEqual(subs, [['assignment', 'practice', 'BUTTON', true, '① 실습 결과 제출', true], ['survey', 'survey', 'BUTTON', true, '만족도 설문', true], ['takeout', 'mission', 'A', undefined, '미션 제출', false]]);
+  assert.deepEqual(await page.$eval('#takeout a[data-submit="mission"]', a => [a.getAttribute('href'), a.target, a.rel, a.className]), [MISSION_FORM, '_blank', 'noopener', 'submit-link submit-btn'], '7: mission submit is a link to the form (href only, not opened)');
+  assert.deepEqual(await page.$$eval('[data-submit-pending]', l => l.map(x => x.textContent)), ['확인 필요 · 실습 제출 링크', '확인 필요 · 설문 링크']);
+  assert.ok(/const SUBMIT_LINKS = \{\n  practice: '',[^\n]*\n  survey: '',[^\n]*\n  mission: '[^']+',/.test(js), 'links kept in one place; practice and survey still empty');
   const asg = await page.$eval('#assignment', s => ({ guide: s.querySelectorAll('.guide-panel').length, text: s.querySelector('.practice-panel').innerText }));
   assert.equal(asg.guide, 0);
   for (const gone of ['미션', '설문', '확인 문항 3개는 선택']) assert.ok(!asg.text.includes(gone), '5 has no ' + gone);
-  const tk = await page.$eval('#takeout', s => ({ items: [...s.querySelectorAll('.practice-panel ul > li')].map(li => li.childNodes[0].textContent), sub: s.querySelector('.practice-panel ul > li:nth-child(3) .sub-note')?.textContent, panel: s.querySelector('.practice-panel').textContent, guide: s.querySelector('.guide-panel')?.textContent || '', folds: s.querySelectorAll('.guide-panel details').length }));
-  assert.deepEqual(tk.items, ['① 나만의 스킬 만들기', '② 문서 속 춘식이를 찾아라', '③ 개념 쉽게 풀어 줘']);
-  // Lead 12/9: mission ③ is on, with a one-line description (no company name) and the approved glossary link
-  assert.equal(tk.sub, '사내 용어집(glossary)에서 AI가 모르는 내부 개념 3개를 골라 설명을 작성해요. 용어집 열기 →');
+  const tk = await page.$eval('#takeout', s => ({ now: s.querySelector('.now-action p').textContent, terms: [...s.querySelectorAll('.practice-panel dl.mission-terms > div')].map(d => d.querySelector('dt').textContent + ' | ' + d.querySelector('dd').textContent), items: [...s.querySelectorAll('.practice-panel ul.missions > li')].map(li => li.querySelector('b').textContent + ' | ' + li.querySelector('.sub-note').textContent), panel: s.querySelector('.practice-panel').textContent, guide: s.querySelector('.guide-panel')?.textContent || '', folds: s.querySelectorAll('.guide-panel details').length }));
+  // Lead 12/9 (lead's text, duplicates tidied): completion rule, deadline, how to submit, what to submit
+  assert.equal(tk.now, '미션 ①·②·③ 중 하나를 골라 제출하세요.');
+  assert.deepEqual(tk.terms, ['수료 조건 ② | 미션 세 가지 중 하나를 골라 12월 30일(수)까지 제출해 주세요.', '제출 기한 | 12월 30일(수) 오후 6시', '제출 방식(택 1) | 미션 제출 폼에 글로 적거나 파일로 올려요.']);
+  assert.equal((html.match(/미션 세 가지 중 하나를 골라/g) || []).length, 1, 'the mission-count wording lives in one place (#mission-rule)');
+  assert.deepEqual(tk.items, ['① 나만의 스킬 만들기 | 반복적인 작업을 스킬로 만드신 것을 공유해 주세요.', '② 문서 속 춘식이를 찾아라 | 문서에 숨겨 놓은 춘식이를 찾아서 위치를 알려 주세요.', '③ 개념 쉽게 풀어 줘 | ' + MISSION3_KEP + ' 용어집 열기 →']);
   assert.deepEqual(await page.$$eval('#takeout .sub-note a', l => l.map(a => [a.getAttribute('href'), a.target, a.rel, a.textContent])), [[GLOSSARY_LINK, '_blank', 'noopener', '용어집 열기 →']], '7 ③: glossary link, new tab, no gid tail');
   assert.ok(!tk.panel.includes('미션 ③ 진행 여부'), '7: mission ③ pending removed');
   // Lead 12/9: no recording fold or recording mention; the deadline names what to submit
-  for (const g of ['12월 30일(수)까지 실습 결과(5번)와 테이크아웃 미션(7번)을 내면 수료예요.', '현장·온라인 수강은 출석도 확인해요.', '제출한 항목 확인 방법']) assert.ok(tk.guide.includes(g), '7 guide: ' + g);
+  for (const g of ['12월 30일(수) 오후 6시까지 실습 결과(5번)와 테이크아웃 미션(7번)을 내면 수료예요.', '현장·온라인 수강은 출석도 확인해요.', '제출한 항목 확인 방법']) assert.ok(tk.guide.includes(g), '7 guide: ' + g);
   for (const g of ['녹화', '두 가지를 내면']) assert.ok(!tk.guide.includes(g), '7 guide has no ' + g);
   assert.equal(tk.folds, 0, '7 guide: recording fold removed');
   assert.equal(await page.$eval('#survey .practice-panel', p => p.querySelector('p:not(.panel-label)').textContent), '1~2분 걸려요. ' + SURVEY_LOGIN);
@@ -192,7 +201,7 @@ const server = http.createServer((req, res) => {
   // 4) example answers present in each practice block that asks for a comparison
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
-  assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc);
+  assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc - 1, 'the mission-link pending badge is removed once the link is set');
   assert.equal(pendingSrc, 5, '「확인 필요」 5 (lead 12/9: 07 미션 ③ 진행 여부 and 녹화본 위치·기한 removed too)');
   // lead 12/9: 04 copy box names the downloaded files; checklist fold renamed and closed; 04 source fold removed
   assert.ok(vpre.includes('[가상 초안] 파일 내용\n') && vpre.includes('[가상 원본 표] 파일 내용\n'), '04 copy box labels');
