@@ -16,7 +16,10 @@ assert.equal(html.split(RULES_LINK).length - 1, 1, 'the approved internal link a
 // Lead 12/9: the survey is answered with the company account; only this one phrase in 06 may name the company domain.
 const SURVEY_LOGIN = '회사 계정(@kakaoenterprise.com)으로 로그인해서 응답해요.';
 assert.equal(html.split(SURVEY_LOGIN).length - 1, 1, 'the survey login phrase appears once');
-const src = html.split(RULES_LINK).join('').split(SURVEY_LOGIN).join('') + '\n' + js;
+// Lead 12/9 (1:1 msg 71126): mission ③ links the glossary sheet; only this address, exactly once (other sheet addresses stay blocked).
+const GLOSSARY_LINK = 'https://docs.google.com/spreadsheets/d/1I2hL0N1ZoS14MTASzaDMvqN32_VZNCcu0V-YABAIn3U/edit';
+assert.equal(html.split(GLOSSARY_LINK).length - 1, 1, 'the approved glossary sheet link appears once');
+const src = html.split(RULES_LINK).join('').split(SURVEY_LOGIN).join('').split(GLOSSARY_LINK).join('') + '\n' + js;
 const SAFETY = [
   [/카카오엔터프라이즈|kakao|KEP(?![a-z-])|kep-ai-rules/g, 'company name'],
   [/agit|아지트|kakaocorp|kakaoenterprise|\.kep\.|intra|사내망/gi, 'internal address'],
@@ -25,7 +28,7 @@ const SAFETY = [
   [/[\w.+-]+@[\w-]+\.[\w.]+/g, 'email'],
 ];
 for (const [re, what] of SAFETY) assert.deepEqual(src.match(re) || [], [], what);
-const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('#') && h !== 'data:,' && !/\.css$/.test(h) && !h.startsWith('../practice/') && h !== '../quizshow/' && h !== RULES_LINK);
+const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('#') && h !== 'data:,' && !/\.css$/.test(h) && !h.startsWith('../practice/') && h !== '../quizshow/' && h !== RULES_LINK && h !== GLOSSARY_LINK);
 assert.deepEqual(links, [], 'no outside links');
 // people in the page are only the practice characters
 const people = [...new Set(src.match(/라이언|어피치|프로도|춘식이?/g))].sort();
@@ -123,9 +126,16 @@ const server = http.createServer((req, res) => {
   const asg = await page.$eval('#assignment', s => ({ guide: s.querySelectorAll('.guide-panel').length, text: s.querySelector('.practice-panel').innerText }));
   assert.equal(asg.guide, 0);
   for (const gone of ['미션', '설문', '확인 문항 3개는 선택']) assert.ok(!asg.text.includes(gone), '5 has no ' + gone);
-  const tk = await page.$eval('#takeout', s => ({ items: [...s.querySelectorAll('.practice-panel ul > li')].map(li => li.textContent), guide: s.querySelector('.guide-panel')?.textContent || '' }));
+  const tk = await page.$eval('#takeout', s => ({ items: [...s.querySelectorAll('.practice-panel ul > li')].map(li => li.childNodes[0].textContent), sub: s.querySelector('.practice-panel ul > li:nth-child(3) .sub-note')?.textContent, panel: s.querySelector('.practice-panel').textContent, guide: s.querySelector('.guide-panel')?.textContent || '', folds: s.querySelectorAll('.guide-panel details').length }));
   assert.deepEqual(tk.items, ['① 나만의 스킬 만들기', '② 문서 속 춘식이를 찾아라', '③ 개념 쉽게 풀어 줘']);
-  for (const g of ['12월 30일(수)까지 두 가지를 내면 수료예요.', '출석도 확인해요', '녹화본 찾아보기', '제출한 항목 확인 방법']) assert.ok(tk.guide.includes(g), '7 guide: ' + g);
+  // Lead 12/9: mission ③ is on, with a one-line description (no company name) and the approved glossary link
+  assert.equal(tk.sub, '사내 용어집(glossary)에서 AI가 모르는 내부 개념 3개를 골라 설명을 작성해요. 용어집 열기 →');
+  assert.deepEqual(await page.$$eval('#takeout .sub-note a', l => l.map(a => [a.getAttribute('href'), a.target, a.rel, a.textContent])), [[GLOSSARY_LINK, '_blank', 'noopener', '용어집 열기 →']], '7 ③: glossary link, new tab, no gid tail');
+  assert.ok(!tk.panel.includes('미션 ③ 진행 여부'), '7: mission ③ pending removed');
+  // Lead 12/9: no recording fold or recording mention; the deadline names what to submit
+  for (const g of ['12월 30일(수)까지 실습 결과(5번)와 테이크아웃 미션(7번)을 내면 수료예요.', '현장·온라인 수강은 출석도 확인해요.', '제출한 항목 확인 방법']) assert.ok(tk.guide.includes(g), '7 guide: ' + g);
+  for (const g of ['녹화', '두 가지를 내면']) assert.ok(!tk.guide.includes(g), '7 guide has no ' + g);
+  assert.equal(tk.folds, 0, '7 guide: recording fold removed');
   assert.equal(await page.$eval('#survey .practice-panel', p => p.querySelector('p:not(.panel-label)').textContent), '1~2분 걸려요. ' + SURVEY_LOGIN);
   assert.deepEqual(await page.$$eval('.chips a', l => l.map(a => a.getAttribute('href') + ' ' + a.querySelector('span').textContent)), blocks.map(b => '#' + b.id + ' ' + b.n), 'chips match blocks (short labels allowed)');
   assert.equal(await page.$$eval('a[href="#tools"], #tools', l => l.length), 0, 'no #tools');
@@ -183,7 +193,7 @@ const server = http.createServer((req, res) => {
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
   assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc);
-  assert.equal(pendingSrc, 7, '「확인 필요」 7 (lead 12/9: 03 입력 순서 확인 and 04 출처 링크 removed; 03 관련 링크 is a real link)');
+  assert.equal(pendingSrc, 5, '「확인 필요」 5 (lead 12/9: 07 미션 ③ 진행 여부 and 녹화본 위치·기한 removed too)');
   // lead 12/9: 04 copy box names the downloaded files; checklist fold renamed and closed; 04 source fold removed
   assert.ok(vpre.includes('[가상 초안] 파일 내용\n') && vpre.includes('[가상 원본 표] 파일 내용\n'), '04 copy box labels');
   assert.ok(!html.includes('검증 체크리스트 복사하기') && !html.includes('All Code Is Slop') && !html.includes('출처 확인하기'), '04 old fold title and source fold gone');
