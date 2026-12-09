@@ -86,7 +86,7 @@ const server = http.createServer((req, res) => {
   assert.equal(await vis('[data-branch="ChatGPT"]'), 0, 'ChatGPT steps hidden on first open');
   assert.ok(await vis('[data-branch="Claude"]') >= 3, 'Claude steps shown');
   // 2) every fold open by default
-  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent).sort()), ['quiz-answer', ...Array(1).fill('선택 · 내 프로젝트에도 넣어 보기'), ...Array(1).fill('스킬도 만들었다면 결과 확인하기(자세한 버전)'), ...Array(3).fill('가이드')].sort(), 'all folds open except the three closed by the lead (12/8) and the 3 guide panels (12/9)');
+  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent).sort()), ['quiz-answer', ...Array(1).fill('선택 · 내 프로젝트에도 넣어 보기'), ...Array(1).fill('스킬도 만들었다면 결과 확인하기(자세한 버전)'), ...Array(3).fill('가이드'), '검증 체크리스트 Rules.md 참고'].sort(), 'all folds open except the three closed by the lead (12/8) and the 3 guide panels (12/9)');
   // lead 12/9: every guide panel is a fold that starts closed; clicking '가이드' opens it and shows its content
   assert.deepEqual(await page.$$eval('.guide-panel', l => l.map(g => [g.tagName, g.open, g.querySelector(':scope > summary').textContent, g.closest('section.block').id])), [['DETAILS', false, '가이드', 'rules'], ['DETAILS', false, '가이드', 'verification'], ['DETAILS', false, '가이드', 'takeout']]);
   assert.equal(await page.$$eval('.practice-panel', l => l.filter(x => x.tagName !== 'DIV').length), 0, 'practice panels unchanged');
@@ -161,17 +161,20 @@ const server = http.createServer((req, res) => {
   assert.deepEqual([...csvBuf.subarray(0, 3)], [0xEF, 0xBB, 0xBF], 'CSV has UTF-8 BOM');
   const rows = csvBuf.subarray(3).toString('utf8').trim().split('\n').map(r => r.split(','));
   assert.deepEqual(rows, [['문의 유형', '지난달', '이번 달'], ['설치', '20', '18'], ['사용법', '10', '9']]);
-  const tableRows = vpre.split('[가상 원본 표]')[1].trim().split('\n').map(r => r.split('|').map(c => c.trim()).filter(Boolean)).filter(r => r[0] !== '---');
+  const tableRows = vpre.split('[가상 원본 표] 파일 내용\n')[1].trim().split('\n').map(r => r.split('|').map(c => c.trim()).filter(Boolean)).filter(r => r[0] !== '---');
   assert.deepEqual(rows, tableRows, 'CSV = table in the copy box');
   const draft = txt.trim().split('\n');
   assert.equal(draft[0], '[가상 초안 · 실제 회사 정보 없음]');
-  assert.deepEqual(draft.slice(1), vpre.split('[가상 초안]')[1].split('[가상 원본 표]')[0].trim().split('\n'), 'draft file = draft in the copy box');
+  assert.deepEqual(draft.slice(1), vpre.split('[가상 초안] 파일 내용\n')[1].split('[가상 원본 표] 파일 내용')[0].trim().split('\n'), 'draft file = draft in the copy box');
   for (const h of await page.$$eval('a[href^="#"]', l => l.map(a => a.getAttribute('href')).filter(h => h.length > 1))) assert.ok(await page.$(h), 'in-page link target exists: ' + h);
   // 4) example answers present in each practice block that asks for a comparison
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
   assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc);
-  assert.equal(pendingSrc, 8, '「확인 필요」 8 (lead 12/9: 03 입력 순서 확인 removed)');
+  assert.equal(pendingSrc, 7, '「확인 필요」 7 (lead 12/9: 03 입력 순서 확인 and 04 출처 링크 removed)');
+  // lead 12/9: 04 copy box names the downloaded files; checklist fold renamed and closed; 04 source fold removed
+  assert.ok(vpre.includes('[가상 초안] 파일 내용\n') && vpre.includes('[가상 원본 표] 파일 내용\n'), '04 copy box labels');
+  assert.ok(!html.includes('검증 체크리스트 복사하기') && !html.includes('All Code Is Slop') && !html.includes('출처 확인하기'), '04 old fold title and source fold gone');
   // 6) copy = screen (Claude)
   const nClaude = await copyAll('Claude');
   // 7) switch to ChatGPT with the top 「바꾸기」
