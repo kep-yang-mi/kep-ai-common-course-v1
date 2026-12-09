@@ -1,0 +1,72 @@
+/* Quiz show — builds on ../onepage/style.css (same fonts, colours, blocks). */
+.back-link { display: inline-flex; align-items: center; text-decoration: none; }
+.hero .key-message { color: var(--ink); font-weight: 760; font-size: 18px; }
+.quiz-list .block-number, #result .block-number { background: var(--yellow); color: var(--ink); }
+.questions, .reviews { list-style: none; margin: 0; padding: 0; max-width: 810px; margin-left: 48px; }
+.question { border-top: 1px solid var(--line); }
+.question:first-child { border-top: 0; }
+.question fieldset { margin: 0; padding: 14px 0; border: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 0; }
+.question legend { float: left; display: flex; gap: 10px; align-items: baseline; padding: 0; font-size: 17px; font-weight: 720; line-height: 1.5; flex: 1; }
+.q-number { flex: none; display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 6px; background: var(--sage); color: var(--sage-ink); font-size: 14px; font-weight: 780; font-variant-numeric: tabular-nums; }
+.question.done .q-number { background: var(--yellow); color: var(--ink); }
+.ox { display: flex; gap: 6px; flex: none; }
+.ox label { position: relative; }
+.ox input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.ox span {
+  display: grid; place-items: center; min-width: 52px; min-height: 44px; background: var(--surface);
+  border: 1px solid #b9c4b4; border-radius: 8px; font-weight: 830; font-size: 18px;
+}
+@media (hover: hover) { .ox label:hover span { border-color: #8f9a8b; background: var(--canvas); } }
+.ox input:checked + span { background: #fff1a9; border-color: #c19e25; }
+.ox input:checked + span { box-shadow: inset 0 0 0 1px #c19e25; }
+.ox input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 3px; }
+.submit-bar {
+  position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 10px -35px -30px; padding: 12px 35px; background: var(--surface); border-top: 1px solid var(--line); border-radius: 0 0 16px 16px;
+}
+.submit-bar p { margin: 0; font-size: 15px; color: var(--muted); }
+.submit-bar a { color: var(--ink); font-weight: 720; margin-left: 2px; }
+.primary-btn {
+  min-height: 48px; min-width: 120px; padding-inline: 20px; border: 0; border-radius: 9px;
+  background: var(--dark); color: #fff; font-weight: 780; font-size: 16px; flex: none;
+}
+.primary-btn:disabled { background: #c9cbc2; color: #5a6159; }
+.review { border-top: 1px solid var(--line); padding: 14px 0; }
+.review:first-child { border-top: 0; }
+.review p { margin: 0 0 7px; }
+.review-head { display: flex; gap: 8px; align-items: center; }
+.mark { padding: 1px 9px; border-radius: 6px; font-size: 14px; font-weight: 780; }
+.right .mark { background: var(--sage); color: var(--sage-ink); }
+.wrong .mark { background: var(--orange); color: var(--orange-ink); }
+.review .q-text { font-weight: 720; font-size: 17px; }
+.answer-line { display: flex; gap: 18px; margin: 0 0 8px; }
+.answer-line div { display: flex; gap: 6px; }
+.answer-line dt { color: var(--muted); font-weight: 650; }
+.answer-line dd { font-weight: 830; }
+.why { background: var(--sage); border-left: 3px solid #7c9076; padding: 8px 11px; border-radius: 0 8px 8px 0; }
+.why b, .source b { margin-right: 6px; }
+.source { font-size: 14px; color: var(--muted); }
+.result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0 48px; }
+.noscript { text-align: center; padding: 20px; }
+@media (max-width: 640px) {
+  .hero .key-message { font-size: 15px; }
+  .questions, .reviews { margin-left: 0; }
+  .question fieldset { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 0; }
+  .question legend { font-size: 15px; gap: 8px; }
+  .ox { gap: 8px; padding-left: 34px; }
+  .ox label { flex: 1; }
+  .ox span { min-width: 0; }
+  .submit-bar { margin: 8px -13px -14px; padding: 10px 13px; border-radius: 0 0 13px 13px; }
+  .submit-bar p { font-size: 13px; }
+  .primary-btn { min-width: 92px; }
+  .review .q-text { font-size: 15px; }
+  .result-actions { margin-left: 0; }
+}
+html { scroll-padding-bottom: 96px; }
+.hero { margin-bottom: 19px; }
+@media (max-width: 640px) { .hero { margin-bottom: 13px; } }
+.hero { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.hero .hero-pic { width: 260px; height: auto; object-fit: contain; margin: 20px 36px 20px 0; }
+@media (max-width: 640px) {
+  .hero .hero-pic { order: -1; width: 150px; height: auto; margin: 16px 0 0 15px; }
+}

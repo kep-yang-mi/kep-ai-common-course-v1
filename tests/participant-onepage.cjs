@@ -25,7 +25,7 @@ const SAFETY = [
   [/[\w.+-]+@[\w-]+\.[\w.]+/g, 'email'],
 ];
 for (const [re, what] of SAFETY) assert.deepEqual(src.match(re) || [], [], what);
-const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('#') && h !== 'data:,' && !/\.css$/.test(h) && !h.startsWith('../practice/') && h !== RULES_LINK);
+const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('#') && h !== 'data:,' && !/\.css$/.test(h) && !h.startsWith('../practice/') && h !== '../quizshow/' && h !== RULES_LINK);
 assert.deepEqual(links, [], 'no outside links');
 // people in the page are only the practice characters
 const people = [...new Set(src.match(/라이언|어피치|프로도|춘식이?/g))].sort();
