@@ -13,7 +13,10 @@ const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), js = fs.read
 // lead 12/9 (room, approved as a one-off): the 03 guide's '관련 링크 보기' points to one internal post; only this exact address is allowed
 const RULES_LINK = 'https://kakaoenterprise.agit.in/g/300104048/wall/478800288';
 assert.equal(html.split(RULES_LINK).length - 1, 1, 'the approved internal link appears once');
-const src = html.split(RULES_LINK).join('') + '\n' + js;
+// Lead 12/9: the survey is answered with the company account; only this one phrase in 06 may name the company domain.
+const SURVEY_LOGIN = '회사 계정(@kakaoenterprise.com)으로 로그인해서 응답해요.';
+assert.equal(html.split(SURVEY_LOGIN).length - 1, 1, 'the survey login phrase appears once');
+const src = html.split(RULES_LINK).join('').split(SURVEY_LOGIN).join('') + '\n' + js;
 const SAFETY = [
   [/카카오엔터프라이즈|kakao|KEP(?![a-z-])|kep-ai-rules/g, 'company name'],
   [/agit|아지트|kakaocorp|kakaoenterprise|\.kep\.|intra|사내망/gi, 'internal address'],
@@ -123,7 +126,7 @@ const server = http.createServer((req, res) => {
   const tk = await page.$eval('#takeout', s => ({ items: [...s.querySelectorAll('.practice-panel ul > li')].map(li => li.textContent), guide: s.querySelector('.guide-panel')?.textContent || '' }));
   assert.deepEqual(tk.items, ['① 나만의 스킬 만들기', '② 문서 속 춘식이를 찾아라', '③ 개념 쉽게 풀어 줘']);
   for (const g of ['12월 30일(수)까지 두 가지를 내면 수료예요.', '출석도 확인해요', '녹화본 찾아보기', '제출한 항목 확인 방법']) assert.ok(tk.guide.includes(g), '7 guide: ' + g);
-  assert.equal(await page.$eval('#survey .practice-panel', p => p.querySelector('p:not(.panel-label)').textContent), '1~2분 걸리고 이름이나 이메일을 받지 않아요.');
+  assert.equal(await page.$eval('#survey .practice-panel', p => p.querySelector('p:not(.panel-label)').textContent), '1~2분 걸려요. ' + SURVEY_LOGIN);
   assert.deepEqual(await page.$$eval('.chips a', l => l.map(a => a.getAttribute('href') + ' ' + a.querySelector('span').textContent)), blocks.map(b => '#' + b.id + ' ' + b.n), 'chips match blocks (short labels allowed)');
   assert.equal(await page.$$eval('a[href="#tools"], #tools', l => l.length), 0, 'no #tools');
   // 01 quiz (lead 12/8): answer only — no guide panel, answer text and two command blocks inside the open 정답 보기
