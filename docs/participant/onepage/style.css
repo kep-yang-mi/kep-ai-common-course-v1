@@ -347,3 +347,17 @@ dialog select { width: 100%; min-height: 44px; margin: 5px 0 12px; padding-inlin
 #takeout .missions li + li { margin-top: 8px; }
 #submit-check > ol > li > a.submit-link { margin: 6px 0 2px 12px; vertical-align: middle; }
 @media (max-width: 640px) { #submit-check > ol > li > a.submit-link { display: flex; width: fit-content; margin: 8px 0 2px; } }
+/* QA 3-접근성: ChatGPT 단계(①~③)는 도구 제목(h3) 아래 h4 — 모양은 예전 h3 그대로 */
+.activity-panel .phase h4 { display: flex; gap: 8px; align-items: baseline; margin: 11px 0 7px; font-size: 18px; line-height: 1.35; letter-spacing: -.025em; }
+/* QA 1-2: ChatGPT 질문 2·3은 선택 */
+.cl .cl-optional-note { list-style: none; }
+.cl-note { margin: 4px 0 2px; color: var(--muted, #5b6657); font-size: .94em; }
+/* QA 2-4: 환경 창 안의 초기화 버튼 1개 */
+.dialog-reset { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted, #5b6657); }
+.dialog-reset .reset-btn { min-height: 44px; padding: 0 14px; border: 1px solid #b9c4b4; border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+/* QA 3-모바일: 본문 속 작은 링크는 줄 높이는 그대로 두고 누르는 영역만 위아래로 넓힌다(체크박스는 그대로) */
+@media (max-width: 640px) {
+  .guide-body a, #takeout .sub-note a, .practice-jump a { padding-block: 14px; margin-block: -14px; }
+}
+/* QA 3-용어·3-번호: Rules.md 복사 상자 아래 짧은 설명 */
+.rules-note { margin: 6px 0 0; color: var(--muted); font-size: 14px; }

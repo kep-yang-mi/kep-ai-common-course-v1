@@ -5,6 +5,36 @@ const toolSelect = document.querySelector('#tool');
 const status = document.querySelector('#status');
 let selection = { os: '', tool: 'Claude' };
 
+// QA 1-4·2-4: 체크 상태는 도구별로 따로 두고(처음 고른 도구는 빈 상태), 선택 환경·도구·도구별 체크를 이 브라우저에 저장한다.
+const STORE_KEY = 'kep-onepage-progress-v1';
+const TOOLS = ['Claude', 'ChatGPT'];
+const checkboxes = [...document.querySelectorAll('#submit-check input[type="checkbox"]')];
+let checks = { Claude: [], ChatGPT: [] };
+
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (!saved) return;
+    if (TOOLS.includes(saved.tool)) selection = { os: ['Mac', 'Windows'].includes(saved.os) ? saved.os : '', tool: saved.tool };
+    TOOLS.forEach((tool) => { if (Array.isArray(saved.checks?.[tool])) checks[tool] = saved.checks[tool].map(Boolean); });
+  } catch { /* 저장소를 못 쓰면 저장 없이 동작 */ }
+}
+function saveProgress() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ os: selection.os, tool: selection.tool, checks })); } catch { /* 무시 */ }
+}
+function showChecks() {
+  const state = checks[selection.tool] || [];
+  checkboxes.forEach((box, i) => { box.checked = Boolean(state[i]); });
+}
+checkboxes.forEach((box, i) => box.addEventListener('change', () => {
+  const state = checks[selection.tool];
+  state.length = checkboxes.length;
+  for (let k = 0; k < checkboxes.length; k += 1) state[k] = Boolean(state[k]);
+  state[i] = box.checked;
+  saveProgress();
+}));
+loadProgress();
+
 function pasteLocation(destination, tool) {
   return {
     chat: `${tool} 새 대화`,
@@ -19,6 +49,7 @@ function applySelection() {
   const label = [selection.os, selection.tool].filter(Boolean).join(' · ');
   envButton.textContent = `${selection.tool} 안내를 보고 있어요 · 바꾸기`;
   document.querySelector('#capture-env').textContent = label;
+  showChecks();
   document.querySelectorAll('[data-branch]').forEach((node) => {
     node.hidden = node.dataset.branch !== selection.tool;
   });
@@ -34,7 +65,7 @@ function applySelection() {
   document.querySelectorAll('.copy[data-paste]').forEach((box) => {
     const location = pasteLocation(box.dataset.paste, selection.tool);
     const destination = box.querySelector('.copy-destination');
-    if (destination) destination.textContent = `붙여넣을 곳 · ${location}`;
+    if (destination) destination.textContent = `붙여 넣을 곳 · ${location}`;
     const button = box.querySelector('.copy-btn');
     clearTimeout(button.copyReset);
     button.textContent = '전체 복사';
@@ -51,6 +82,13 @@ environment.addEventListener('close', () => {
   if (environment.returnValue === 'apply') {
     selection = { os: osSelect.value, tool: toolSelect.value };
     status.textContent = `${applySelection()} 환경을 적용했어요.`;
+    saveProgress();
+  } else if (environment.returnValue === 'reset') {
+    selection = { os: '', tool: 'Claude' };
+    checks = { Claude: [], ChatGPT: [] };
+    try { localStorage.removeItem(STORE_KEY); } catch { /* 무시 */ }
+    applySelection();
+    status.textContent = '처음 상태로 돌렸어요. 선택한 환경과 체크를 모두 지웠어요.';
   }
   environment.returnValue = '';
   envButton.focus();
@@ -68,8 +106,8 @@ async function copyText(button) {
   const payload = box.querySelector('pre');
   try {
     await navigator.clipboard.writeText(payload.textContent);
-    button.textContent = `복사됨 · 이제 ${selection.tool}에 붙여넣으세요`;
-    status.textContent = `${box.querySelector('strong').textContent} 복사됨. ${pasteLocation(box.dataset.paste, selection.tool)}에 붙여넣으세요.`;
+    button.textContent = `복사됨 · 이제 ${selection.tool}에 붙여 넣으세요`;
+    status.textContent = `${box.querySelector('strong').textContent} 복사됨. ${pasteLocation(box.dataset.paste, selection.tool)}에 붙여 넣으세요.`;
     clearTimeout(button.copyReset);
     button.copyReset = setTimeout(() => { button.textContent = '전체 복사'; }, 3500);
   } catch {
