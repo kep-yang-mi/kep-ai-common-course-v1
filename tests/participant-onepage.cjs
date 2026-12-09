@@ -40,7 +40,7 @@ assert.deepEqual(links, [], 'no outside links');
 const people = [...new Set(src.match(/라이언|어피치|프로도|춘식이?/g))].sort();
 assert.deepEqual(people, ['라이언', '어피치', '춘식이', '프로도'].sort(), 'only practice characters');
 // mission ②: title + the lead's one-line description (12/9); still no count / place / answer
-assert.deepEqual(src.match(/[^<>]*춘식[^<>]*/g), ['② 문서 속 춘식이를 찾아라', '문서에 숨겨 놓은 춘식이를 찾아서 위치를 알려 주세요.'], 'mission ② gives no count, place or answer');
+assert.deepEqual(src.match(/[^<>]*춘식[^<>]*/g).map(x => x.trim()), ['② 문서 속 춘식이를 찾아라', '문서에 숨겨 놓은 춘식이를 찾아서 위치를 알려 주세요.'], 'mission ② gives no count, place or answer');
 // Lead 12/9: the 03 guide is replaced by the per-tool rule status (old goal line, 30-second check, troubleshooting and privacy line removed)
 { const rg = (html.split('<section class="block" id="rules"')[1].split('<section class="block" id="verification"')[0].match(/<details class="activity-panel guide-panel">([\s\S]*)<\/details>/) || [, ''])[1];
   for (const gone of ['회사 원칙(Rules.md)이', '시작 전 30초 동안 점검하기', '실습이 막히면 해결 방법 확인하기', '화면에 토큰', 'Rules.md v1.0 전체 보기']) assert.ok(!rg.includes(gone), '03 guide no longer has: ' + gone);
@@ -138,11 +138,19 @@ const server = http.createServer((req, res) => {
   assert.equal(tk.now, '미션 ①·②·③ 중 하나를 골라 제출하세요.');
   assert.deepEqual(tk.terms, ['수료 조건 ② | 미션 세 가지 중 하나를 골라 12월 30일(수)까지 제출해 주세요.', '제출 기한 | 12월 30일(수) 오후 6시', '제출 방식(택 1) | 미션 제출 폼에 글로 적거나 파일로 올려요.']);
   assert.equal((html.match(/미션 세 가지 중 하나를 골라/g) || []).length, 1, 'the mission-count wording lives in one place (#mission-rule)');
-  assert.deepEqual(tk.items, ['① 나만의 스킬 만들기 | 반복적인 작업을 스킬로 만드신 것을 공유해 주세요.', '② 문서 속 춘식이를 찾아라 | 문서에 숨겨 놓은 춘식이를 찾아서 위치를 알려 주세요.', '③ 개념 쉽게 풀어 줘 | ' + MISSION3_KEP + ' 용어집 열기 →']);
-  assert.deepEqual(await page.$$eval('#takeout .sub-note a', l => l.map(a => [a.getAttribute('href'), a.target, a.rel, a.textContent])), [[GLOSSARY_LINK, '_blank', 'noopener', '용어집 열기 →']], '7 ③: glossary link, new tab, no gid tail');
+  assert.deepEqual(tk.items, ['① 나만의 스킬 만들기 | 반복적인 작업을 스킬로 만드신 것을 공유해 주세요.', '② 문서 속 춘식이를 찾아라 | 문서에 숨겨 놓은 춘식이를 찾아서 위치를 알려 주세요. 문서 열기 →', '③ 개념 쉽게 풀어 줘 | ' + MISSION3_KEP + ' 용어집 열기 →']);
+  assert.deepEqual(await page.$$eval('#takeout .sub-note a', l => l.map(a => [a.getAttribute('href'), a.target, a.rel, a.textContent])), [['../practice/mission2-find-chunsik.txt', '_blank', 'noopener', '문서 열기 →'], [GLOSSARY_LINK, '_blank', 'noopener', '용어집 열기 →']], '7 ②: mission document link (same file as participant/index.html), ③: glossary link, new tab, no gid tail');
+  // Lead 12/9: the mission ② document opens (served with the site), and it is the same file the main participant page links
+  const m2 = await page.request.get(new URL('../practice/mission2-find-chunsik.txt', page.url()).href);
+  assert.equal(m2.status(), 200, '7 ②: mission document link returns 200');
+  assert.ok((await m2.text()).startsWith('[미션 ② 문서'), '7 ②: it is the mission ② document');
+  assert.ok(fs.readFileSync(path.join(docs, 'participant/index.html'), 'utf8').includes('"href":"practice/mission2-find-chunsik.txt"'), 'same file as participant/index.html');
   assert.ok(!tk.panel.includes('미션 ③ 진행 여부'), '7: mission ③ pending removed');
   // Lead 12/9: no recording fold or recording mention; the deadline names what to submit
-  for (const g of ['12월 30일(수) 오후 6시까지 실습 결과(5번)와 테이크아웃 미션(7번)을 내면 수료예요.', '현장·온라인 수강은 출석도 확인해요.', '제출한 항목 확인 방법']) assert.ok(tk.guide.includes(g), '7 guide: ' + g);
+  for (const g of ['12월 30일(수) 오후 6시까지 실습 결과(5번)와 테이크아웃 미션(7번)을 내면 수료예요.', '현장·온라인 수강은 출석도 확인해요.', '제출하면 나오는 화면의 「내 진행 보기」로 확인해요.']) assert.ok(tk.guide.includes(g), '7 guide: ' + g);
+  // Lead 12/9: how to check what you submitted is a sentence only — no link, and never the web-app address
+  assert.ok(!tk.guide.includes('제출한 항목 확인 방법'), '7 guide: pending badge replaced');
+  assert.equal(await page.$$eval('#takeout .guide-panel a', l => l.length), 0, '7 guide has no link');
   for (const g of ['녹화', '두 가지를 내면']) assert.ok(!tk.guide.includes(g), '7 guide has no ' + g);
   assert.equal(tk.folds, 0, '7 guide: recording fold removed');
   assert.equal(await page.$eval('#survey .practice-panel', p => p.querySelector('p:not(.panel-label)').textContent), '1~2분 걸려요. ' + SURVEY_LOGIN);
@@ -202,7 +210,7 @@ const server = http.createServer((req, res) => {
   assert.deepEqual(await page.$$eval('figure.answer-example', l => l.filter(x => x.checkVisibility()).map(x => x.dataset.example)), ['meeting-before', 'meeting', 'q1', 'verification-demo'], 'example answers (Claude)');
   // 5) 「확인 필요」 markers kept
   assert.equal(await page.$$eval('.pending', l => l.length), pendingSrc - 1, 'the mission-link pending badge is removed once the link is set');
-  assert.equal(pendingSrc, 5, '「확인 필요」 5 (lead 12/9: 07 미션 ③ 진행 여부 and 녹화본 위치·기한 removed too)');
+  assert.equal(pendingSrc, 4, '「확인 필요」 4 in the source (lead 12/9: 07 제출한 항목 확인 방법 replaced by a sentence)');
   // lead 12/9: 04 copy box names the downloaded files; checklist fold renamed and closed; 04 source fold removed
   assert.ok(vpre.includes('[가상 초안] 파일 내용\n') && vpre.includes('[가상 원본 표] 파일 내용\n'), '04 copy box labels');
   assert.ok(!html.includes('검증 체크리스트 복사하기') && !html.includes('All Code Is Slop') && !html.includes('출처 확인하기'), '04 old fold title and source fold gone');
