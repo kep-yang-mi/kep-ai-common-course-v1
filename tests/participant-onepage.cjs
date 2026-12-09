@@ -115,15 +115,19 @@ const server = http.createServer((req, res) => {
   assert.equal(await vis('[data-branch="ChatGPT"]'), 0, 'ChatGPT steps hidden on first open');
   assert.ok(await vis('[data-branch="Claude"]') >= 3, 'Claude steps shown');
   // 2) every fold open by default
-  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent).sort()), ['quiz-answer', ...Array(1).fill('선택 · 내 프로젝트에도 넣어 보기'), ...Array(1).fill('스킬도 만들었다면 결과 확인하기(자세한 버전)'), ...Array(2).fill('가이드'), '검증 체크리스트 Rules.md 참고'].sort(), 'all folds open except the three closed by the lead (12/8) and the 2 guide panels (12/9; 04 guide removed)');
+  assert.deepEqual(await page.$$eval('details', l => l.filter(d => !d.open).map(d => d.id || d.querySelector('summary').textContent).sort()), ['quiz-answer', ...Array(1).fill('선택 · 내 프로젝트에도 넣어 보기'), ...Array(1).fill('스킬도 만들었다면 결과 확인하기(자세한 버전)'), ...Array(1).fill('가이드'), '검증 체크리스트 Rules.md 참고'].sort(), 'all folds open except the three closed by the lead (12/8) and the 2 guide panels (12/9; 04 guide removed)');
   // lead 12/9: every guide panel is a fold that starts closed; clicking '가이드' opens it and shows its content
-  assert.deepEqual(await page.$$eval('.guide-panel', l => l.map(g => [g.tagName, g.open, g.querySelector(':scope > summary').textContent, g.closest('section.block').id])), [['DETAILS', false, '가이드', 'rules'], ['DETAILS', false, '가이드', 'takeout']]);
+  assert.deepEqual(await page.$$eval('.guide-panel', l => l.map(g => [g.tagName, g.open, g.querySelector(':scope > summary').textContent, g.closest('section.block').id])), [['DETAILS', false, '가이드', 'rules']]);
   // Lead 12/9: the 04 guide (verification principles) is removed entirely; the practice panel stays
   assert.equal(await page.$$eval('#verification .guide-panel', l => l.length), 0, '04 has no guide');
   assert.equal(await page.$$eval('#verification .practice-panel', l => l.length), 1, '04 practice panel kept');
   for (const gone of ['검증 원칙 다섯 가지', 'AI 결과를 그대로 믿지 않고', '자주 쓰는 프로젝트의 지침에 붙여 두면', '3번 항목']) assert.ok(!html.includes(gone), '04 guide text gone: ' + gone);
   assert.equal(await page.$$eval('.practice-panel', l => l.filter(x => x.tagName !== 'DIV').length), 0, 'practice panels unchanged');
-  for (const id of ['rules', 'takeout']) {
+  // Lead 12/9: the 07 guide is removed entirely too (same as 04); the 07 practice panel stays
+  assert.equal(await page.$$eval('#takeout .guide-panel', l => l.length), 0, '07 has no guide');
+  assert.equal(await page.$$eval('#takeout .practice-panel', l => l.length), 1, '07 practice panel kept');
+  for (const gone of ['을 내면 수료예요', '출석도 확인해요', '「내 진행 보기」로 확인해요']) assert.ok(!html.includes(gone), '07 guide text gone: ' + gone);
+  for (const id of ['rules']) {
     const g = `#${id} .guide-panel`;
     assert.equal(await page.$eval(g + ' .guide-body', b => b.checkVisibility()), false, id + ' guide body hidden while closed');
     await page.click(g + ' > summary');
@@ -151,7 +155,7 @@ const server = http.createServer((req, res) => {
   const asg = await page.$eval('#assignment', s => ({ guide: s.querySelectorAll('.guide-panel').length, text: s.querySelector('.practice-panel').innerText }));
   assert.equal(asg.guide, 0);
   for (const gone of ['미션', '설문', '확인 문항 3개는 선택']) assert.ok(!asg.text.includes(gone), '5 has no ' + gone);
-  const tk = await page.$eval('#takeout', s => ({ now: s.querySelector('.now-action p').textContent, terms: [...s.querySelectorAll('.practice-panel dl.mission-terms > div')].map(d => d.querySelector('dt').textContent + ' | ' + d.querySelector('dd').textContent), items: [...s.querySelectorAll('.practice-panel ul.missions > li')].map(li => li.querySelector('b').textContent + ' | ' + li.querySelector('.sub-note').textContent), panel: s.querySelector('.practice-panel').textContent, guide: s.querySelector('.guide-panel')?.textContent || '', folds: s.querySelectorAll('.guide-panel details').length }));
+  const tk = await page.$eval('#takeout', s => ({ now: s.querySelector('.now-action p').textContent, terms: [...s.querySelectorAll('.practice-panel dl.mission-terms > div')].map(d => d.querySelector('dt').textContent + ' | ' + d.querySelector('dd').textContent), items: [...s.querySelectorAll('.practice-panel ul.missions > li')].map(li => li.querySelector('b').textContent + ' | ' + li.querySelector('.sub-note').textContent), panel: s.querySelector('.practice-panel').textContent }));
   // Lead 12/9 (lead's text, duplicates tidied): completion rule, deadline, how to submit, what to submit
   assert.equal(tk.now, '미션 ①·②·③ 중 하나를 골라 제출하세요.');
   assert.deepEqual(tk.terms, ['수료 조건 ② | 미션 세 가지 중 하나를 골라 12월 30일(수)까지 제출해 주세요.', '제출 기한 | 12월 30일(수) 오후 6시', '제출 방식(택 1) | 미션 제출 폼에 글로 적거나 파일로 올려요.']);
@@ -160,13 +164,6 @@ const server = http.createServer((req, res) => {
   assert.deepEqual(await page.$$eval('#takeout .sub-note a', l => l.map(a => [a.getAttribute('href'), a.target, a.rel, a.textContent])), [[GLOSSARY_LINK, '_blank', 'noopener', '용어집 열기 →']], '7: only ③ has a link (glossary, new tab, no gid tail); ② has none');
   assert.equal((html.match(/수정 전·후 답변을 비교해요/g) || []).length, 1, 'mission ② description lives in one place (#mission2-desc)');
   assert.ok(!tk.panel.includes('미션 ③ 진행 여부'), '7: mission ③ pending removed');
-  // Lead 12/9: no recording fold or recording mention; the deadline names what to submit
-  for (const g of ['12월 30일(수) 오후 6시까지 실습 결과(5번)와 테이크아웃 미션(7번)을 내면 수료예요.', '현장·온라인 수강은 출석도 확인해요.', '제출하면 나오는 화면의 「내 진행 보기」로 확인해요.']) assert.ok(tk.guide.includes(g), '7 guide: ' + g);
-  // Lead 12/9: how to check what you submitted is a sentence only — no link, and never the web-app address
-  assert.ok(!tk.guide.includes('제출한 항목 확인 방법'), '7 guide: pending badge replaced');
-  assert.equal(await page.$$eval('#takeout .guide-panel a', l => l.length), 0, '7 guide has no link');
-  for (const g of ['녹화', '두 가지를 내면']) assert.ok(!tk.guide.includes(g), '7 guide has no ' + g);
-  assert.equal(tk.folds, 0, '7 guide: recording fold removed');
   assert.equal(await page.$eval('#survey .practice-panel', p => p.querySelector('p:not(.panel-label)').textContent), '1~2분 걸려요. ' + SURVEY_LOGIN);
   assert.deepEqual(await page.$$eval('.chips a', l => l.map(a => a.getAttribute('href') + ' ' + a.querySelector('span').textContent)), blocks.map(b => '#' + b.id + ' ' + b.n), 'chips match blocks (short labels allowed)');
   assert.equal(await page.$$eval('a[href="#tools"], #tools', l => l.length), 0, 'no #tools');
@@ -270,6 +267,13 @@ const server = http.createServer((req, res) => {
     await page.setViewportSize({ width: w, height: 800 }); await page.goto(url);
     const tops = await page.$$eval('.chips a', l => [...new Set(l.map(a => Math.round(a.getBoundingClientRect().top)))]);
     assert.equal(tops.length, 1, `chips on one row at ${w}`);
+  }
+  // Lead 12/9: the '과제 제출로 →' button in 03 ④ keeps a gap from the sentence (same line on desktop, own line on mobile)
+  for (const w of [1280, 390]) {
+    await page.setViewportSize({ width: w, height: 800 }); await page.goto(url);
+    const g = await page.$eval('#submit-check > ol > li > a.submit-link', a => { const li = a.parentElement, r = document.createRange(); r.selectNodeContents(li.firstChild); const t = [...r.getClientRects()].pop(), b = a.getBoundingClientRect(), first = r.getClientRects()[0]; return { gap: b.left - t.right, below: b.top - t.bottom, sameLine: Math.abs(b.top - t.top) < 20, leftAligned: Math.abs(b.left - first.left) < 2 }; });
+    if (w === 1280) assert.ok(g.sameLine && g.gap >= 10, `03 ④ submit button gap on desktop: ${Math.round(g.gap)}px`);
+    else assert.ok(!g.sameLine && g.below >= 6 && g.leftAligned, `03 ④ submit button on its own line on mobile: ${JSON.stringify(g)}`);
   }
   assert.deepEqual(await page.$$eval('.chips a', l => [l[0].textContent, l[5].textContent]), ['1OX퀴즈', '6AI 활용 현황 및 교육 니즈 설문']);
   assert.deepEqual(await page.$$eval('#quiz h2, #survey h2', l => l.map(h => h.textContent)), ['OX 퀴즈 풀기', 'AI 활용 현황 및 교육 니즈 설문하기']);

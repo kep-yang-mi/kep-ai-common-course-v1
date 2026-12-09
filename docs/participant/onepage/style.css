@@ -345,3 +345,5 @@ dialog select { width: 100%; min-height: 44px; margin: 5px 0 12px; padding-inlin
 #takeout .sub-note { margin: 2px 0 4px; color: var(--muted); font-size: 14px; }
 #takeout .mission-head { margin: 14px 0 4px; font-size: 16px; }
 #takeout .missions li + li { margin-top: 8px; }
+#submit-check > ol > li > a.submit-link { margin: 6px 0 2px 12px; vertical-align: middle; }
+@media (max-width: 640px) { #submit-check > ol > li > a.submit-link { display: flex; width: fit-content; margin: 8px 0 2px; } }
