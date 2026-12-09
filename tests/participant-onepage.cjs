@@ -46,9 +46,12 @@ const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !
 assert.deepEqual(links, [], 'no outside links');
 // people in the page are only the practice characters
 const people = [...new Set(src.match(/라이언|어피치|프로도|춘식이?/g))].sort();
-assert.deepEqual(people, ['라이언', '어피치', '춘식이', '프로도'].sort(), 'only practice characters');
+assert.deepEqual(people, ['라이언', '어피치', '프로도'].sort(), 'only practice characters');
 // mission ②: title + the lead's one-line description (12/9); still no count / place / answer
-assert.deepEqual(src.match(/[^<>]*춘식[^<>]*/g).map(x => x.trim()), ['② 문서 속 춘식이를 찾아라', '문서에 숨겨 놓은 춘식이를 찾아서 위치를 알려 주세요.'], 'mission ② gives no count, place or answer');
+// Lead 12/9: mission ② is now '더 나은 프롬프트를 찾아라!' — the find-the-character mission (and its keep-the-answer-hidden rule) is gone;
+// no '춘식' on the onepage or the quiz show. The mission document file stays in practice/ (the main participant page still links it).
+for (const f of ['onepage/index.html', 'onepage/page.js', 'quizshow/index.html', 'quizshow/quiz.js']) assert.ok(!fs.readFileSync(path.join(docs, 'participant', f), 'utf8').includes('춘식'), "no '춘식' in " + f);
+assert.ok(fs.existsSync(path.join(docs, 'participant/practice/mission2-find-chunsik.txt')), 'mission ② document file kept'); 
 // Lead 12/9: the 03 guide is replaced by the per-tool rule status (old goal line, 30-second check, troubleshooting and privacy line removed)
 { const rg = (html.split('<section class="block" id="rules"')[1].split('<section class="block" id="verification"')[0].match(/<details class="activity-panel guide-panel">([\s\S]*)<\/details>/) || [, ''])[1];
   for (const gone of ['회사 원칙(Rules.md)이', '시작 전 30초 동안 점검하기', '실습이 막히면 해결 방법 확인하기', '화면에 토큰', 'Rules.md v1.0 전체 보기']) assert.ok(!rg.includes(gone), '03 guide no longer has: ' + gone);
@@ -153,13 +156,9 @@ const server = http.createServer((req, res) => {
   assert.equal(tk.now, '미션 ①·②·③ 중 하나를 골라 제출하세요.');
   assert.deepEqual(tk.terms, ['수료 조건 ② | 미션 세 가지 중 하나를 골라 12월 30일(수)까지 제출해 주세요.', '제출 기한 | 12월 30일(수) 오후 6시', '제출 방식(택 1) | 미션 제출 폼에 글로 적거나 파일로 올려요.']);
   assert.equal((html.match(/미션 세 가지 중 하나를 골라/g) || []).length, 1, 'the mission-count wording lives in one place (#mission-rule)');
-  assert.deepEqual(tk.items, ['① 나만의 스킬 만들기 | 반복적인 작업을 스킬로 만드신 것을 공유해 주세요.', '② 문서 속 춘식이를 찾아라 | 문서에 숨겨 놓은 춘식이를 찾아서 위치를 알려 주세요. 문서 열기 →', '③ 개념 쉽게 풀어 줘 | ' + MISSION3_KEP + ' 용어집 열기 →']);
-  assert.deepEqual(await page.$$eval('#takeout .sub-note a', l => l.map(a => [a.getAttribute('href'), a.target, a.rel, a.textContent])), [['../practice/mission2-find-chunsik.txt', '_blank', 'noopener', '문서 열기 →'], [GLOSSARY_LINK, '_blank', 'noopener', '용어집 열기 →']], '7 ②: mission document link (same file as participant/index.html), ③: glossary link, new tab, no gid tail');
-  // Lead 12/9: the mission ② document opens (served with the site), and it is the same file the main participant page links
-  const m2 = await page.request.get(new URL('../practice/mission2-find-chunsik.txt', page.url()).href);
-  assert.equal(m2.status(), 200, '7 ②: mission document link returns 200');
-  assert.ok((await m2.text()).startsWith('[미션 ② 문서'), '7 ②: it is the mission ② document');
-  assert.ok(fs.readFileSync(path.join(docs, 'participant/index.html'), 'utf8').includes('"href":"practice/mission2-find-chunsik.txt"'), 'same file as participant/index.html');
+  assert.deepEqual(tk.items, ['① 나만의 스킬 만들기 | 반복적인 작업을 스킬로 만드신 것을 공유해 주세요.', '② 더 나은 프롬프트를 찾아라! | 자주 쓰는 질문에 역할·목적과 대상·형식·제약 네 가지를 넣어 다시 물어보고, 수정 전·후 답변을 비교해요. 달라진 점 1줄과 수정 전·후 캡처 2장을 제출해요.', '③ 개념 쉽게 풀어 줘 | ' + MISSION3_KEP + ' 용어집 열기 →']);
+  assert.deepEqual(await page.$$eval('#takeout .sub-note a', l => l.map(a => [a.getAttribute('href'), a.target, a.rel, a.textContent])), [[GLOSSARY_LINK, '_blank', 'noopener', '용어집 열기 →']], '7: only ③ has a link (glossary, new tab, no gid tail); ② has none');
+  assert.equal((html.match(/수정 전·후 답변을 비교해요/g) || []).length, 1, 'mission ② description lives in one place (#mission2-desc)');
   assert.ok(!tk.panel.includes('미션 ③ 진행 여부'), '7: mission ③ pending removed');
   // Lead 12/9: no recording fold or recording mention; the deadline names what to submit
   for (const g of ['12월 30일(수) 오후 6시까지 실습 결과(5번)와 테이크아웃 미션(7번)을 내면 수료예요.', '현장·온라인 수강은 출석도 확인해요.', '제출하면 나오는 화면의 「내 진행 보기」로 확인해요.']) assert.ok(tk.guide.includes(g), '7 guide: ' + g);
