@@ -9,7 +9,7 @@ function pasteLocation(destination, tool) {
   return {
     chat: `${tool} 새 대화`,
     project: `${tool}의 「공통과정」 프로젝트 안 새 대화`,
-    'claude-skill': '회사 규칙 스킬을 선택한 Claude 새 대화',
+    'claude-skill': 'Claude 새 대화 입력창',
     instructions: `${tool}의 「공통과정」 프로젝트 지침 칸`,
     checklist: `${tool}에서 자주 쓰는 프로젝트의 지침 칸`,
   }[destination];
@@ -33,7 +33,8 @@ function applySelection() {
   });
   document.querySelectorAll('.copy[data-paste]').forEach((box) => {
     const location = pasteLocation(box.dataset.paste, selection.tool);
-    box.querySelector('.copy-destination').textContent = `붙여넣을 곳 · ${location}`;
+    const destination = box.querySelector('.copy-destination');
+    if (destination) destination.textContent = `붙여넣을 곳 · ${location}`;
     const button = box.querySelector('.copy-btn');
     clearTimeout(button.copyReset);
     button.textContent = '전체 복사';
