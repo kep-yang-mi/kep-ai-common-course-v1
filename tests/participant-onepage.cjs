@@ -49,6 +49,10 @@ assert.deepEqual(links, [], 'no outside links');
 const nextSrc = fs.readFileSync(path.join(docs, 'participant/next-step/index.html'), 'utf8');
 for (const [re, what] of SAFETY.slice(0, 3)) assert.deepEqual(nextSrc.match(re) || [], [], 'next-step ' + what);
 assert.deepEqual([...nextSrc.replace(/https?:\/\/[^"'\s]+/g, '').matchAll(/[\w.+-]+@([\w-]+\.[\w.]+)/g)].map(m => m[1]).filter(d => !d.endsWith('.example')), [], 'next-step emails are *.example only');
+// Lead 12/10: the follow-up page (next-step) uses a Choonsik-face favicon, cut from the official character page image
+{ const n = fs.readFileSync(path.join(docs, 'participant/next-step/index.html'), 'utf8');
+  assert.ok(n.includes('<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-choonsik-32.png"><link rel="apple-touch-icon" href="../assets/favicon-choonsik-180.png">'), 'next-step: Choonsik favicon links');
+  for (const s of [32, 180]) assert.ok(fs.statSync(path.join(docs, `participant/assets/favicon-choonsik-${s}.png`)).size > 0); }
 // Lead 12/9: Ryan-face favicon (32px tab icon + 180px apple-touch-icon) on every participant page, no empty data: icon
 for (const [f, pre] of [['onepage/index.html', '../assets/'], ['quizshow/index.html', '../assets/'], ['simple/index.html', '../assets/'], ['index.html', 'assets/']]) {
   const h = fs.readFileSync(path.join(docs, 'participant', f), 'utf8');
