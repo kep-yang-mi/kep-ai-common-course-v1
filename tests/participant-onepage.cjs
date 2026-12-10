@@ -42,8 +42,13 @@ const SAFETY = [
   [/[\w.+-]+@[\w-]+\.[\w.]+/g, 'email'],
 ];
 for (const [re, what] of SAFETY) assert.deepEqual(src.match(re) || [], [], what);
-const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('#') && !/^\.\.\/assets\/favicon-(32|180)\.png$/.test(h) && !/\.css$/.test(h) && !h.startsWith('../practice/') && h !== '../quizshow/' && h !== RULES_LINK && h !== GLOSSARY_LINK);
+const links = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('#') && !/^\.\.\/assets\/favicon-(32|180)\.png$/.test(h) && !/\.css$/.test(h) && !h.startsWith('../practice/') && h !== '../quizshow/' && h !== '../next-step/' && h !== RULES_LINK && h !== GLOSSARY_LINK);
 assert.deepEqual(links, [], 'no outside links');
+// 12/10 (lead): follow-up page — no company name, internal address or sheet/web-app address. Its practice
+// material uses made-up example names and *.example addresses on purpose, so the department/email rules don't apply.
+const nextSrc = fs.readFileSync(path.join(docs, 'participant/next-step/index.html'), 'utf8');
+for (const [re, what] of SAFETY.slice(0, 3)) assert.deepEqual(nextSrc.match(re) || [], [], 'next-step ' + what);
+assert.deepEqual([...nextSrc.replace(/https?:\/\/[^"'\s]+/g, '').matchAll(/[\w.+-]+@([\w-]+\.[\w.]+)/g)].map(m => m[1]).filter(d => !d.endsWith('.example')), [], 'next-step emails are *.example only');
 // Lead 12/9: Ryan-face favicon (32px tab icon + 180px apple-touch-icon) on every participant page, no empty data: icon
 for (const [f, pre] of [['onepage/index.html', '../assets/'], ['quizshow/index.html', '../assets/'], ['simple/index.html', '../assets/'], ['index.html', 'assets/']]) {
   const h = fs.readFileSync(path.join(docs, 'participant', f), 'utf8');
@@ -78,7 +83,8 @@ assert.ok(html.includes('<p>같은 내용의 가상 회의 메모를 다른 방�
 const pendingSrc = (html.match(/class="pending"/g) || []).length;
 
 const server = http.createServer((req, res) => {
-  const f = path.join(docs, decodeURIComponent(req.url.split('?')[0]));
+  let f = path.join(docs, decodeURIComponent(req.url.split('?')[0]));
+  if (f.startsWith(docs) && fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); // like GitHub Pages: folder/ → folder/index.html
   if (!f.startsWith(docs) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
   const type = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png' }[path.extname(f)] || 'application/octet-stream';
   res.writeHead(200, { 'content-type': type }); fs.createReadStream(f).pipe(res);
@@ -388,6 +394,17 @@ const server = http.createServer((req, res) => {
   await page.click('#rules .guide-panel > summary');
   const hits = await page.$$eval('.guide-body a, #takeout .sub-note a, .practice-jump a', l => l.filter(a => a.checkVisibility()).map(a => [a.textContent, Math.round(a.getBoundingClientRect().height)]));
   assert.ok(hits.length >= 2 && hits.every(h => h[1] >= 44), '3-모바일 link touch area: ' + JSON.stringify(hits));
+  // 12/10 (lead): '더 공부해 보기!' at the very bottom, after section 7, opens the follow-up page; the 7 chips stay
+  const more = await page.$eval('#more', el => ({ prev: el.previousElementSibling.id, last: !el.nextElementSibling, h: el.querySelector('h2').textContent, a: el.querySelector('a').textContent, href: el.querySelector('a').getAttribute('href'), tap: Math.round(el.querySelector('a').getBoundingClientRect().height) }));
+  assert.deepEqual([more.prev, more.last, more.h, more.a, more.href], ['takeout', true, '더 공부해 보기!', 'AI 에이전트 다음 단계 실습해 보기 →', '../next-step/']);
+  assert.ok(more.tap >= 44, 'more link tap height ' + more.tap);
+  await page.route(/cdn\.jsdelivr\.net/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  await page.click('#more a'); await page.waitForURL(/\/participant\/next-step\/$/);
+  assert.equal(await page.title(), 'AI 에이전트 다음 단계 실습');
+  assert.equal(await page.$eval('.hero .back a', a => a.getAttribute('href')), '../onepage/', 'back link is relative');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'next-step page: no sideways scroll at 390');
+  await page.click('#sim-next'); assert.equal(await page.textContent('#sim-count'), '2 / 8');
+  await page.click('.hero .back a'); await page.waitForURL(/\/participant\/onepage\/$/);
   assert.deepEqual(consoleErrors, [], 'no console errors');
   assert.deepEqual(errors, [], 'page errors / failed requests');
   await browser.close(); server.close();
