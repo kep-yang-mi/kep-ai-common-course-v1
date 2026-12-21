@@ -2,7 +2,7 @@
 // Checks: the 10 main questions only (no sudden-death), answers O7 / X3 (X = 1·7·10), nothing shown before submit,
 // submit disabled with the remaining numbers until all 10 are picked, the result shows score + my answer / answer /
 // right-wrong + explanation, 'why intuition fails' (Q5–Q10) and sources (outside links open in a new tab),
-// retry starts over, keyboard picking works, the checklist hero picture is static, small, beside the title (above on mobile; no ryan-official.png), console clean (no 404),
+// retry starts over, keyboard picking works, the jumping-Ryan hero picture is static, small, beside the title (above on mobile; no ryan-official.png), console clean (no 404),
 // public-safety and event-only wording scan, no horizontal overflow at 1280/390/320.
 // Optional: SHOT_DIR=<dir> saves captures (question · before submit · result × 1280·390).
 const fs = require('fs'), path = require('path'), http = require('http'), assert = require('node:assert/strict');
@@ -53,7 +53,7 @@ const server = http.createServer((req, res) => {
       const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
       assert.ok(await noOverflow(), `${w}: no horizontal overflow`);
       assert.equal(await page.$$eval('.question', l => l.length), 10);
-      assert.deepEqual(await page.$$eval('.hero img', l => l.map(i => [i.getAttribute('src'), i.alt, i.complete && i.naturalWidth])), [['hero.webp', '체크리스트 판을 들고 엄지를 세운 라이언', 600]], 'lead 12/9: checklist picture, static, with alt');
+      assert.deepEqual(await page.$$eval('.hero img', l => l.map(i => [i.getAttribute('src'), i.alt, i.complete && i.naturalWidth])), [['hero.webp', '팔을 벌리고 점프하는 라이언', 600]], 'lead 12/21: jumping Ryan picture, static, with alt');
       const pic = await page.$eval('.hero img', i => { const b = i.getBoundingClientRect(), h = document.querySelector('.hero h1').getBoundingClientRect(); return { w: b.width, above: b.bottom <= h.top + 1, beside: b.left >= h.right - 1 }; });
       assert.ok(w > 640 ? pic.beside && pic.w <= 280 : pic.above && pic.w <= 160, `${w}: picture small, beside the title (above on mobile)`);
       assert.equal(await page.$('#submit-btn[disabled]') !== null, true, 'submit disabled at start');
